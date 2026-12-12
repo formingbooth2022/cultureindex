@@ -235,6 +235,7 @@ def guide_pages(root, art_by_ev):
     defs = [
         ('kids', '아이와 볼 공연·전시', '전체 관람가이거나 만 5세(60개월) 이하도 들어갈 수 있는 공연·전시', [e for e in rows if kid_ok(e.get('age'))]),
         ('free', '무료 공연·전시', '입장료 없이 볼 수 있는 공연·전시. 무료라도 사전 예약이 필요한 곳이 있어요.', [e for e in rows if free(e)]),
+        ('fest', '축제·문화행사', '이번 주 전국에서 열리는 축제와 문화행사. 관광공사·문화정보원 공공데이터 기준이에요.', [e for e in rows if e.get('g') in ('축제', '행사')]),
         ('closing', '이번 주에 끝나는 공연·전시', '지난주 이전부터 이어 오다가 이번 주에 막을 내리는 공연·전시. 놓치기 전에 챙겨 보세요.', [e for e in rows if closing(e)]),
         ('region', '지역별 공연·전시', '이번 주 열리는 공연·전시 전체를 지역별로', rows),
     ]
