@@ -52,7 +52,7 @@ def page(title, body, desc='', canonical='', img='', kind='website'):
             f'<meta property="og:image" content="{ogimg}"><meta property="og:locale" content="ko_KR">'
             f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{ogimg}">')
     return f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{robots}
-<title>{html.escape(title)} | 컬처 인덱스</title><meta name="description" content="{html.escape(desc)}">{can}
+<title>{html.escape(title)} | 컬처 인덱스</title><link rel="icon" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0d0e10"><meta name="description" content="{html.escape(desc)}">{can}
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:site_name" content="컬처 인덱스">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"><style>{CSS}</style></head><body>
 <header class="top"><a class="wm" href="/">Culture Index<span>.</span></a><nav><a href="/news/">기사</a><a href="/guide/">모아보기</a><a href="/#all">전체 행사</a></nav></header>
