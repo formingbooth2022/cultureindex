@@ -156,6 +156,7 @@ const dur=e=>e.e?'자유 관람':e.d?`${e.d}분`:'시간 확인 전';
 const price=e=>e.pm?e.pm.toLocaleString()+'원~':e.free?'무료':(e.p||'가격 확인');
 const GN=[['전체',e=>1],['전시',e=>e.g=='전시'],['음악',e=>e.g=='음악'],['연극·뮤지컬',e=>e.g=='연극·뮤지컬'],['무용',e=>e.g=='무용'],['축제·행사',e=>e.g=='축제'||e.g=='행사'],['아이와',e=>e.kid],['무료',e=>e.free]];
 const EN={'전시':'EXHIBITION','음악':'MUSIC','연극·뮤지컬':'THEATRE','무용':'DANCE','축제':'FESTIVAL','행사':'EVENT'};
+EV.forEach(e=>{if(/전남광주|광주·전남|^광주$|^전남$/.test(e.r||''))e.r='광주·전남'});
 const REG=['전국',...[...new Set(EV.map(e=>e.r))].sort()];
 const pad=n=>String(n+1).padStart(2,'0');
 const tmn=s=>{if(!s)return 9999;const[h,m]=s.split(':').map(Number);return h*60+m};

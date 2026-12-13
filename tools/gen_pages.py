@@ -141,7 +141,12 @@ GUIDE_CSS = """<style>.gnav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
 h2.rg{font-size:20px;margin:34px 0 10px}.cnt{color:var(--a)}.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14.5px;margin:0 0 10px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 28px}
 .cards a{display:block;border:2px solid var(--k);padding:16px;text-decoration:none;color:var(--k);background:#fff}.cards a b{display:block;font-size:19px}.cards a span{display:block;font-size:13.5px;line-height:1.5;color:var(--m);margin-top:6px}.cards a b .cnt{font-size:15px}.cards a:hover{border-color:var(--a)}</style>"""
 
-REG_ORDER = ['서울', '경기', '인천', '부산', '대구', '광주', '대전', '울산', '세종', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주']
+REG_ORDER = ['서울', '경기', '인천', '부산', '대구', '광주·전남', '대전', '울산', '세종', '강원', '충북', '충남', '전북', '경북', '경남', '제주']
+# 2026년 전남·광주 통합 뒤 KOPIS 지역명이 '전남광주통합특별시'로 바뀌어 같은 지역이 여러 이름으로 들어온다. 하나로 묶는다.
+REG_ALIAS = {'전남광주통합특별시': '광주·전남', '광주': '광주·전남', '전남': '광주·전남', '광주·전남': '광주·전남'}
+
+def norm_reg(r):
+    return REG_ALIAS.get(r or '', r or '')
 WD = '월화수목금토일'
 
 
@@ -188,6 +193,8 @@ def guide_pages(root, art_by_ev):
     A = json.load(open(f'{root}/data/all_{iss["no"]}.json'))
     C = {c: i for i, c in enumerate(A['cols'])}
     rows = [dict((c, r[i] if i < len(r) else '') for c, i in C.items()) for r in A['rows']]
+    for e in rows:
+        e['r'] = norm_reg(e.get('r'))
     wk = A.get('week') or []
     sat = datetime.date.fromisoformat(iss['date'])
     mon, sun = sat - datetime.timedelta(days=5), sat + datetime.timedelta(days=1)
