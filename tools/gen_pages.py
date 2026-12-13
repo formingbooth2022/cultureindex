@@ -273,8 +273,10 @@ def main():
                 if isinstance(e, str):
                     art_by_ev.setdefault(e, (fn, a.get('t') or ''))
     items.sort(key=lambda x: x[0], reverse=True)
-    lis = ''.join(f'<li><a href="/news/{fn}">{esc(a["t"])}</a><small>{esc(no)} · {esc(a.get("s"))} · {esc(at[:16])}</small></li>' for at, no, a, fn in items)
-    open(f'{ROOT}/news/index.html', 'w').write(page('기사', f'<main><p class="kick">컬처 인덱스</p><h1>기사</h1><ul class="list">{lis}</ul></main>', '컬처 인덱스 기사 목록', '/news/'))
+    lis = ''.join(f'<li data-at="{esc(at[:16])}"><a href="/news/{fn}">{esc(a["t"])}</a><small>{esc(no)} · {esc(a.get("s"))} · {esc(at[:16])}</small></li>' for at, no, a, fn in items)
+    # 발행 시각이 아직 오지 않은 기사는 목록에서 숨긴다(메인 화면과 같은 기준, 한국 시간)
+    hide = "<script>{const n=new Date(Date.now()+9*36e5).toISOString().slice(0,16).replace('T',' ');document.querySelectorAll('.list li[data-at]').forEach(l=>{const a=l.dataset.at;if(a&&a.length>10&&a>n)l.hidden=true})}</script>"
+    open(f'{ROOT}/news/index.html', 'w').write(page('기사', f'<main><p class="kick">컬처 인덱스</p><h1>기사</h1><ul class="list">{lis}</ul></main>{hide}', '컬처 인덱스 기사 목록', '/news/'))
     os.makedirs(f'{ROOT}/pages', exist_ok=True)
     for name, (title, desc, body) in PAGES.items():
         open(f'{ROOT}/pages/{name}.html', 'w').write(page(title, f'<main class="pol"><p class="kick">컬처 인덱스</p><h1>{title}</h1>{body}</main>', desc, f'/pages/{name}.html'))
