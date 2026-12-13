@@ -30,7 +30,7 @@ h1{font-size:clamp(28px,4.6vw,44px);line-height:1.22;letter-spacing:-.035em;marg
 figure{margin:0 0 26px}figure img{width:min(420px,100%);display:block;border:1px solid #ddd}figcaption{font-size:12.5px;color:var(--m);margin-top:6px}
 article p{margin:0 0 1.15em}article h2{font-size:21px;margin:34px 0 12px;padding-top:12px;border-top:1px solid var(--k)}
 .nt{font-size:14px;color:#444;border-left:3px solid var(--a);padding-left:12px}
-.box{margin:32px 0 0;border-top:3px solid var(--k);padding-top:14px;font-size:15px}.box h3{font-size:13px;letter-spacing:.06em;margin:0 0 8px}.box p,.box li{margin:4px 0;line-height:1.6}
+.box{margin:32px 0 0;border-top:3px solid var(--k);padding-top:14px;font-size:15px}.box h3{font-size:13px;letter-spacing:.06em;margin:0 0 8px}.box p,.box li{margin:4px 0;line-height:1.6;overflow-wrap:anywhere}
 .box ol{padding-left:18px;margin:0}
 .list{list-style:none;padding:0;margin:0;border-top:2px solid var(--k)}.list li{border-bottom:1px solid #ccc;padding:16px 0}.list a{font-weight:800;font-size:19px;color:var(--k);text-decoration:none;line-height:1.4}.list a:hover{color:var(--a)}.list small{display:block;color:var(--m);font-size:13px;margin-top:4px}
 footer{background:var(--k);color:#cfcdc6;font-size:13.5px;line-height:1.7;padding:36px var(--px) 50px}footer a{color:#fff}footer p{max-width:760px;margin:0 auto 8px}
