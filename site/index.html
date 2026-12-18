@@ -469,6 +469,7 @@ body.me-on #me{border-bottom:0}
 #my .yl li{grid-template-columns:84px minmax(0,1fr) auto}
 #my .yl .t{overflow-wrap:anywhere;min-width:0}
 #my .yl .g em{font-style:normal;color:var(--a,#1f3cff)}
+#my .yl .g .yb{display:block;margin-top:3px;font-size:11px;font-weight:700}#my .yl .g .yb.l{color:#c0392b}#my .yl .g .yb.s{color:#777}
 #my .yl .yt{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer;font-weight:inherit}
 #my .yl .yt:hover{text-decoration:underline}
 @media (max-width:480px){#my .yl li{grid-template-columns:minmax(0,1fr) auto}#my .yl .g{grid-column:1/-1}#my .yl .m{grid-column:1/-1}}
@@ -537,18 +538,25 @@ const ago=s=>{if(!s)return'';const d=new Date(s.replace(' ','T'));return `${d.ge
 const aCard=x=>`<button type="button" class="ya" data-f="${esc(x.id)}">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:''}<span><i>${esc(x.s)} · ${esc(ago(x.at))}</i><b>${esc(x.t)}</b><em>${esc(x.d)}</em></span></button>`;
 const row=it=>{const pre=(it.t||'');const per=it.ed?(it.ed.slice(5).replace('-','.')+'까지'):'';
  const t=it.e?`<button type="button" class="yt" data-i="${it.e.i}">${esc(pre)}</button>`:it.u?`<a href="${esc(it.u)}" target="_blank" rel="noopener">${esc(pre)}</a>`:esc(pre);
- return `<li><span class="g">${esc(it.g)}${it.e?' <em>추천</em>':''}</span><span class="t">${t}</span><span class="p${it.free?' fr':''}">${esc(prTxt(it))}</span><span class="m">${esc([vbase(it.v),tmTxt(it),per].filter(Boolean).join(' · '))}</span></li>`};
+ return `<li><span class="g">${esc(it.g)}${it.e?' <em>추천</em>':''}${badge(it)}</span><span class="t">${t}</span><span class="p${it.free?' fr':''}">${esc(prTxt(it))}</span><span class="m">${esc([vbase(it.v),tmTxt(it),per].filter(Boolean).join(' · '))}</span></li>`};
 let SHOWN=30;
 function liveSat(it){return !it.ed||it.ed>=sat}
+const MON=(()=>{const d=new Date(sat+'T00:00:00');d.setDate(d.getDate()-5);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`})();
+const span=it=>(it.sd&&it.ed)?(new Date(it.ed)-new Date(it.sd))/864e5:0;
+const isNew=it=>it.sd&&it.sd>=MON&&it.sd<=sun;
+const isLast=it=>it.ed&&it.ed>=MON&&it.ed<=sun&&span(it)>=7;
+const isLong=it=>span(it)>90&&!isLast(it);
+const rank=it=>it.e?0:isNew(it)?1:isLast(it)?2:isLong(it)?4:3;
+const badge=it=>isNew(it)?'<em class="yb n">이번 주 시작</em>':isLast(it)?'<em class="yb l">마지막 주</em>':isLong(it)?'<em class="yb s">상시</em>':'';
 let PAUSE=false;
 function draw(){const o=on()&&!PAUSE;box.classList.toggle('paused',on()&&PAUSE);document.body.classList.toggle('me-on',o);
  if(!o){my.innerHTML='';my.hidden=true;return}
  my.hidden=false;
  if(!rows){my.innerHTML='<p class="yload">맞춤 지면을 만드는 중…</p>';return}
- idx2();const L=ITEMS.filter(it=>ok(it)).sort((a,b)=>(!!b.e-!!a.e)||(liveSat(b)-liveSat(a))||String(a.g).localeCompare(String(b.g),'ko'));
+ idx2();const L=ITEMS.filter(it=>ok(it)).sort((a,b)=>(rank(a)-rank(b))||(liveSat(b)-liveSat(a))||String(a.g).localeCompare(String(b.g),'ko'));
  const picks=L.filter(it=>it.e),ends=L.filter(it=>it.ed&&it.sd&&it.ed>=sat&&it.ed<=sun&&(new Date(it.ed)-new Date(it.sd))>=7*864e5);
  const A=(ARTS||[]).filter(artOk);
- let h=`<div class="yh"><p class="yk">내 맞춤 · ${esc(D.no)} · ${+sat.slice(5,7)}월 ${+sat.slice(8)}일 토요일 기준 한 주</p><h2>${esc(label())}</h2><p class="ys">공연·전시 <b>${L.length}</b>편${ARTS?` · 기사 <b>${A.length}</b>건`:''}${picks.length?` · 에디터 추천 <b>${picks.length}</b>편`:''}</p></div>`;
+ let h=`<div class="yh"><p class="yk">내 맞춤 · ${esc(D.no)} · ${+sat.slice(5,7)}월 ${+sat.slice(8)}일 토요일 기준 한 주</p><h2>${esc(label())}</h2><p class="ys">공연·전시 <b>${L.length}</b>편${L.filter(isNew).length?` · 이번 주 시작 <b>${L.filter(isNew).length}</b>편`:''}${ARTS?` · 기사 <b>${A.length}</b>건`:''}${picks.length?` · 에디터 추천 <b>${picks.length}</b>편`:''}</p></div>`;
  if(!L.length){const up=(P.r||'').includes(':')?P.r.split(':')[0]:'';const nUp=up?ITEMS.filter(it=>ok(it,{...P,r:up})).length:0;const nNo=(P.i.length||P.o.length)?ITEMS.filter(it=>ok(it,{r:P.r,i:[],o:[]})).length:0;
   h+=`<div class="yz"><b>${esc(meRegLabel(P.r))}에는 이번 주 조건에 맞는 공연·전시가 아직 없어요.</b>${up&&nUp?`<button type="button" class="ylk" data-me="up">${esc(up)} 전체 ${nUp}편 보기</button>`:''}${nNo?`<button type="button" class="ylk" data-me="clr">분야·조건 빼고 ${nNo}편 보기</button>`:''}</div>`}
  if(A.length)h+=`<h3 class="yh3">이 동네 기사 <small>${A.length}건</small></h3><div class="yas">${A.slice(0,6).map(aCard).join('')}</div>`;
