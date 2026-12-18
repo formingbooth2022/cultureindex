@@ -513,12 +513,11 @@ function vB5_(m, sub, wk, L) {
     h += '<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;border-top:1px solid #e6e4de"><tr><td width="84" valign="top" style="padding:14px 0;' + VF + '"><div style="font-size:40px;line-height:1;font-weight:900;color:' + c + ';letter-spacing:-2px">' + d.n + '</div><div style="font-size:12.5px;font-weight:900;color:' + (d.we ? s.color : '#999') + ';margin-top:4px">' + d.lab + '요일</div></td><td style="padding:12px 0">';
     xs.forEach(function (x) {
       var endHere = x.ed === d.iso && vDays_(x) > 1, col = endHere ? '#e2412b' : s.color;
-      var t = (x.tm || '').replace(/, /g, ' · ') || (vDays_(x) === 1 ? '하루만' : '');
+      var dn = nt(x) && nt(x).days ? nt(x).days[d.iso] : ''; var t = dn || (x.tm || '').replace(/, /g, ' · ') || (vDays_(x) === 1 ? '하루만' : '');
       h += '<div style="border-left:3px solid ' + col + ';padding:3px 0 3px 10px;margin:5px 0"><a href="' + H(x) + '" style="font-size:15px;font-weight:900;color:#171717;text-decoration:none">' + mlEsc_(nm(x)) + '</a><div style="font-size:12.5px;font-weight:800;color:' + col + '">' + mlEsc_([t, endHere ? '오늘 끝나요' : ''].filter(String).join(' · ')) + '</div></div>';
     });
     h += '</td></tr></table>';
   });
-  if (exAll.length) h += '<div style="border-top:1px solid #e6e4de;padding:14px 0 4px;font-size:14.5px;line-height:1.8"><b>이번 주 내내 볼 수 있는 전시 ' + exAll.length + '곳</b><br>' + exAll.slice(0, 5).map(function (x) { return '<a href="' + H(x) + '" style="color:#171717;text-decoration:none">' + mlEsc_(nm(x).replace(/^2026\s*/, '')) + '</a> <span style="color:' + (x.ed && x.ed <= wkd[3].iso ? '#e2412b' : '#888') + ';font-size:12.5px;font-weight:800">~' + ymd(x) + '</span>'; }).join('<br>') + '</div>';
   h += '</td></tr>';
   // 나머지: 한 줄
   var more = rest.filter(function (x) { return x; });
@@ -529,7 +528,7 @@ function vB5_(m, sub, wk, L) {
       h += '<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;border-bottom:1px solid #eee"><tr><td width="66" valign="top" style="padding:12px 12px 12px 0"><a href="' + H(x) + '">' + (x.img ? '<img src="' + x.img + '" width="54" style="display:block;width:54px;height:72px;object-fit:cover;border:0" alt="">' : '') + '</a></td><td valign="top" style="padding:12px 0;' + VF + '">'
          + '<div style="font-size:11px;font-weight:900;color:#999;letter-spacing:1px">INDEX ' + (k < 6 ? '0' : '') + (k + 4) + '</div>'
          + '<a href="' + H(x) + '" style="font-size:15.5px;font-weight:900;color:#171717;text-decoration:none">' + mlEsc_(nm(x)) + '</a>'
-         + '<div style="font-size:13.5px;color:#444;margin-top:2px">' + mlEsc_(n2 ? n2.hook : vWhy_(x, m)) + '</div></td></tr></table>';
+         + '<div style="font-size:13.5px;color:#444;margin-top:2px">' + mlEsc_(n2 ? n2.hook : vWhy_(x, m)) + (x.ed ? ' <span style="font-size:12px;font-weight:800;color:' + (x.ed <= wkd[3].iso ? '#e2412b' : '#999') + '">~' + ymd(x) + '</span>' : '') + '</div></td></tr></table>';
     });
     h += '</td></tr>';
   }
