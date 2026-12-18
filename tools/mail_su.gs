@@ -1,3 +1,11 @@
+/* 주간 맞춤 메일 — 매체 계정에서 따로 돌리는 독립 스크립트
+ * 이 계정의 매체: 아래 SITE 한 줄만 'ci'(컬처 인덱스) 또는 'su'(작은 우주)로 둔다.
+ * 처음 한 번: setupMail() 실행 → 구독자 시트를 만들고 목요일 8시 발송을 건다. 그다음 '배포 > 새 배포 > 웹 앱'(실행: 나, 액세스: 모든 사용자).
+ */
+var SITE = 'su';
+var TZ = 'Asia/Seoul';
+function fmt_(d) { return Utilities.formatDate(d, TZ, 'yyyy-MM-dd'); }
+function addDays_(d, n) { return new Date(d.getTime() + n * 86400000); }
 
 /* ============================================================
  * 주간 맞춤 메일 (컬처 인덱스 · 작은 우주)  2026-12-18
@@ -10,7 +18,7 @@ var ML = {
   ci: { name: '컬처 인덱스', site: 'https://cultureindex.co.kr', color: '#1d3df2', all: '/data/all_', base: '/' },
   su: { name: '작은 우주', site: 'https://smalluniverse.co.kr', color: '#EF7D3C', all: '/data/all_', base: '/' }
 };
-var ML_CONTACT = 'formingbooth@gmail.com';
+var ML_CONTACT = Session.getEffectiveUser().getEmail() || 'formingbooth@gmail.com';
 var ML_PUB = '경험제작소 쿠키';
 var SUB_HEAD = ['이메일', '매체', '지역', '관심', '상태', '토큰', '신청일', '확인일', '마지막 발송', '발송 수'];
 
@@ -39,14 +47,20 @@ function mlRegOk_(key, r, c, v) {
 function mlRegLabel_(key) { if (!key) return '전국'; var p = key.split(':'); return p[1] ? p[0] + ' ' + p[1] : p[0]; }
 
 /* ---------- 시트 ---------- */
+function subBook_() {
+  var P = PropertiesService.getScriptProperties(), id = P.getProperty('SUB_BOOK');
+  if (id) { try { return SpreadsheetApp.openById(id); } catch (e) {} }
+  var ss = SpreadsheetApp.create(ML[SITE].name + ' 메일 구독자'); P.setProperty('SUB_BOOK', ss.getId());
+  ss.getSheets()[0].setName('구독자'); ss.insertSheet('발송 기록').appendRow(['시각', '구분', '내용']); return ss;
+}
 function subSheet_() {
-  var ss = SpreadsheetApp.openById(SHEET_ID), sh = ss.getSheetByName('구독자');
+  var ss = subBook_(), sh = ss.getSheetByName('구독자');
   if (!sh) { sh = ss.insertSheet('구독자'); sh.getRange(1, 1, 1, SUB_HEAD.length).setValues([SUB_HEAD]); sh.setFrozenRows(1); }
   return sh;
 }
 function subRows_() { var sh = subSheet_(), n = sh.getLastRow(); return n < 2 ? [] : sh.getRange(2, 1, n - 1, SUB_HEAD.length).getValues(); }
 function mlToday_() { return fmt_(new Date()); }
-function mlLog_(k, msg) { SpreadsheetApp.openById(SHEET_ID).getSheetByName('수집 기록').appendRow([mlNow_(), k, msg]); }
+function mlLog_(k, msg) { subBook_().getSheetByName('발송 기록').appendRow([mlNow_(), k, msg]); }
 function mlNow_() { return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'); }
 function mlToken_() { return Utilities.getUuid().replace(/-/g, ''); }
 function mlUrl_() { return ScriptApp.getService().getUrl(); }
@@ -75,7 +89,7 @@ function mlPage_(o) {
 
 function subscribe_(p) {
   if (p.hp) return { ok: true, msg: '확인 메일을 보냈어요.' };                 // 봇 차단용 빈 칸
-  var email = String(p.email || '').trim().toLowerCase(), m = p.m === 'su' ? 'su' : 'ci';
+  var email = String(p.email || '').trim().toLowerCase(), m = SITE;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 120) return { ok: false, msg: '이메일 주소를 다시 확인해 주세요.' };
   if (String(p.agree) !== '1') return { ok: false, msg: '개인정보 수집·이용과 메일 수신에 동의해 주세요.' };
   var reg = String(p.reg || '').slice(0, 30), interest = String(p.i || '').slice(0, 120);
@@ -131,7 +145,7 @@ function mlWrap_(m, inner, L) {
   return '<div style="background:#f3f2ee;padding:24px 0"><div style="max-width:600px;margin:0 auto;background:#fff;font-family:-apple-system,\'Apple SD Gothic Neo\',\'Malgun Gothic\',sans-serif;color:#171717;line-height:1.6">'
     + '<div style="padding:22px 24px;border-bottom:3px solid #171717"><span style="font-size:22px;font-weight:900;letter-spacing:-1px">' + s.name + '<span style="color:' + s.color + '">.</span></span></div>'
     + '<div style="padding:22px 24px">' + inner + '</div>'
-    + '<div style="padding:18px 24px 24px;border-top:1px solid #ddd;font-size:12.5px;color:#666">' + s.name + ' · 발행처 ' + ML_PUB + ' · 인터넷신문 등록 준비 중<br>문의 ' + ML_CONTACT + '<br>'
+    + '<div style="padding:18px 24px 24px;border-top:1px solid #ddd;font-size:12.5px;color:#666">' + s.name + ' · 발행처 ' + ML_PUB + ' · 인터넷신문 등록 준비 중<br>문의 ' + ML_CONTACT + ' · formingbooth@gmail.com<br>'
     + '이 메일은 ' + s.name + ' 누리집에서 주간 맞춤 메일을 신청하고 확인 버튼을 누른 분께만 보내요. 일정·가격은 바뀔 수 있으니 가기 전에 공식 안내를 꼭 확인해 주세요.<br>'
     + (L ? '<a href="' + L.setting + '" style="color:#666">설정 바꾸기</a> · <a href="' + L.unsub + '" style="color:#666">수신거부</a>' : '') + '</div></div></div>';
 }
@@ -213,7 +227,7 @@ function mlBody_(m, sub, wk, L) {
 /* ---------- 매주 발송 ---------- */
 function weeklyMail() {
   var sh = subSheet_(), rows = subRows_(), sent = 0, skip = 0, fail = 0, W = {};
-  ['ci', 'su'].forEach(function (m) { try { W[m] = mlWeek_(m); } catch (e) { W[m] = null; mlLog_('메일', m + ' 데이터 실패: ' + e); } });
+  [SITE].forEach(function (m) { try { W[m] = mlWeek_(m); } catch (e) { W[m] = null; mlLog_('메일', m + ' 데이터 실패: ' + e); } });
   for (var i = 0; i < rows.length; i++) {
     var r = rows[i]; if (r[4] !== '구독') continue;
     var m = r[1], wk = W[m]; if (!wk) { skip++; continue; }
@@ -231,11 +245,11 @@ function weeklyMail() {
 /* 테스트: 구독자 시트를 건드리지 않고 나에게 견본 메일 2통 */
 function testMail() {
   var me = Session.getEffectiveUser().getEmail();
-  [['ci', '경기:고양', '연극·뮤지컬,전시'], ['su', '서울:강북', 'a1']].forEach(function (x) {
+  [SITE === 'ci' ? ['ci', '경기:고양', '연극·뮤지컬,전시'] : ['su', '서울:강북', 'a1']].forEach(function (x) {
     var wk = mlWeek_(x[0]), row = [me, x[0], x[1], x[2], '구독', 'TEST', '', '', '', 0], L = mlPickFor_(x[0], row, wk);
     MailApp.sendEmail({ to: me, subject: '[견본] [' + ML[x[0]].name + '] 이번 주 ' + mlRegLabel_(x[1]) + ' ' + interestLabel_(x[0], x[2]) + ' ' + L.length + '곳', htmlBody: mlBody_(x[0], row, wk, L), name: ML[x[0]].name });
   });
-  mlLog_('메일', '견본 메일 2통 보냄 → ' + me);
+  mlLog_('메일', '견본 메일 보냄 → ' + me);
 }
 function setupMail() {
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'weeklyMail') ScriptApp.deleteTrigger(t); });
