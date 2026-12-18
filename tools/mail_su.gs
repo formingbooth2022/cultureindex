@@ -256,7 +256,7 @@ function weeklyMail() {
 }
 /* 테스트: 구독자 시트를 건드리지 않고 나에게 견본 메일 2통 */
 function testMail() {
-  var me = Session.getEffectiveUser().getEmail();
+  var me = 'eboyou@naver.com';  // 견본 받는 주소
   [SITE === 'ci' ? ['ci', '경기:고양', '연극·뮤지컬,전시'] : ['su', '서울:강북', 'a1']].forEach(function (x) {
     var wk = mlWeek_(x[0]), row = [me, x[0], x[1], x[2], '구독', 'TEST', '', '', '', 0], L = mlPickFor_(x[0], row, wk);
     MailApp.sendEmail({ to: me, subject: '[견본] [' + ML[x[0]].name + '] 이번 주 ' + mlRegLabel_(x[1]) + ' ' + interestLabel_(x[0], x[2]) + ' ' + L.length + '곳', htmlBody: mlBody_(x[0], row, wk, L), name: ML[x[0]].name });
