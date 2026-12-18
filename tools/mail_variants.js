@@ -177,3 +177,105 @@ function testMail3() {
   });
   mlLog_('메일', '시안 1·2·3안 견본 보냄 → ' + me);
 }
+
+/* ───────── 2안 개정: 큐레이션 글 추가 (편집자 노트 · 고른 기준 · 한 편마다 '왜 골랐나') ─────────
+   모든 문장은 데이터에 있는 사실(기간·회차 시간·가격·관람 연령)에서만 만든다. 없는 내용은 지어내지 않는다. */
+function vD_(s) { var d = new Date(s + 'T00:00:00+09:00'); return Number(s.slice(5, 7)) + '월 ' + Number(s.slice(8)) + '일(' + '일월화수목금토'[d.getUTCDay() === undefined ? 0 : new Date(d.getTime() + 9 * 3600e3).getUTCDay()] + ')'; }
+function vDays_(x) { return (x.sd && x.ed) ? Math.round((new Date(x.ed) - new Date(x.sd)) / 864e5) + 1 : 0; }
+function vFree_(x) { return /무료/.test(x.p || ''); }
+function vMinPrice_(x) { var m = String(x.p || '').replace(/,/g, '').match(/\d{4,6}/g); return m ? Math.min.apply(null, m.map(Number)) : 0; }
+function vWhy_(x, m) {
+  var w = [], n = vDays_(x), t = String(x.tm || '');
+  if (x.rk === 1 && x.ed) w.push(vD_(x.ed) + '에 끝나요. 이번 주말이 마지막 기회예요.');
+  else if (n === 1 && x.sd) w.push(vD_(x.sd) + ' 하루만 열려요.');
+  else if (n >= 2 && n <= 4) w.push(n + '일만 열리는 짧은 일정이에요.');
+  else if (x.rk === 0 && x.sd) w.push(vD_(x.sd) + '에 새로 시작했어요.');
+  else if (x.rk === 3) w.push('오래 열리는 곳이라 이번 주가 바쁘면 다음에 가도 돼요.');
+  else if (x.ed) w.push(vD_(x.ed) + '까지 열려 여유 있게 고를 수 있어요.');
+  if (vFree_(x)) w.push('무료예요.');
+  else { var mp = vMinPrice_(x); if (mp && mp <= 20000) w.push(mp.toLocaleString('ko-KR') + '원부터라 부담이 덜해요.'); }
+  if (/(^|[^\d])(10|11):\d\d/.test(t)) w.push('오전 회차가 있어 오전 나들이로 맞아요.');
+  else if (/(19|20):\d\d/.test(t) && m !== 'su') w.push('저녁 회차가 있어 퇴근 후에도 갈 수 있어요.');
+  if (x.age && /개월|전체|누구나/.test(x.age)) w.push((x.age.indexOf('전체') >= 0 ? '전체 관람가' : x.age + '부터 볼 수 있어') + ' 아이와 함께 가기 좋아요.');
+  return w.slice(0, 2).join(' ');
+}
+function vB2_(m, sub, wk, L) {
+  var P = vPrep_(m, sub, wk, L), s = P.s, H = P.href;
+  if (m === 'su') { P.see = P.see.slice(0, 20); }
+  var days = [-2, -1, 0, 1].map(function (k) { var d = addDays_(P.sat, k); return { iso: fmt_(d), lab: ['목', '금', '토', '일'][k + 2], n: Number(fmt_(d).slice(8)) }; });
+  function on(x, d) { return (!x.sd || x.sd <= d.iso) && (!x.ed || x.ed >= d.iso); }
+  var see = P.see, last = see.filter(function (x) { return x.rk === 1; }), fresh = see.filter(function (x) { return x.rk === 0; });
+  var short = see.filter(function (x) { var n = vDays_(x); return n >= 1 && n <= 4; }), free = see.filter(vFree_);
+  var satN = see.filter(function (x) { return on(x, days[2]); }).length;
+  // 이번 주 주제: 데이터에서 가장 두드러진 흐름 하나
+  var theme;
+  if (short.length >= 2) theme = ['짧게 열리고 닫히는 주말', '이번 주 ' + P.reg + '에는 2~4일만 열리는 무대가 ' + short.length + '편이에요. 다음 주엔 없을 것들부터 챙겼어요.'];
+  else if (last.length >= 2) theme = ['끝나기 전에', '이번 주에 막을 내리는 것이 ' + last.length + '편이에요. 놓치기 아까운 것부터 앞에 뒀어요.'];
+  else if (free.length >= 2) theme = ['돈 안 드는 주말', '무료로 볼 수 있는 곳이 ' + free.length + '곳이에요. 부담 없이 들르기 좋은 곳부터 골랐어요.'];
+  else theme = ['새로 열리는 무대', '이번 주 새로 시작하는 것이 ' + fresh.length + '편이에요. 처음 열리는 주에 먼저 보는 것도 방법이에요.'];
+  var h = '';
+  h += '<tr><td style="padding:28px 26px 24px;' + VF + 'color:#fff">'
+     + '<div style="font-size:14px;font-weight:800;opacity:.85">' + s.name + ' · ' + wk.no + ' · 이번 주 주제</div>'
+     + '<div style="font-size:38px;line-height:1.15;font-weight:900;letter-spacing:-1.5px;margin-top:12px">' + theme[0] + '</div>'
+     + '<div style="font-size:16px;font-weight:800;margin-top:12px">' + mlEsc_(P.reg) + ' · ' + mlEsc_(P.il) + ' · ' + days[0].n + '–' + days[3].n + '일 ' + see.length + P.unit + '</div></td></tr>';
+  var hdr = h; h = '';
+  // 편집자 노트
+  var note = [theme[1]];
+  if (last.length) note.push('특히 ' + last.map(function (x) { return '‘' + String(x.n).replace(/\s*\[[^\]]*\]\s*$/, '') + '’'; }).slice(0, 2).join(', ') + '은(는) 이번 주가 마지막이에요.');
+  note.push('토요일 하루만 놓고 봐도 갈 수 있는 곳이 ' + satN + P.unit + '이라, 아래 달력에서 가능한 날을 먼저 보고 고르시면 돼요.');
+  h += '<tr><td style="background:#fff;padding:26px 26px 6px;' + VF + '"><div style="font-size:12px;font-weight:900;letter-spacing:2px;color:' + s.color + '">편집자 노트</div>'
+     + '<div style="font-size:16.5px;line-height:1.8;color:#222;margin-top:8px">' + note.map(mlEsc_).join(' ').replace(/‘/g, '‘') + '</div>'
+     + '<div style="font-size:13px;color:#888;margin-top:8px">— ' + s.name + ' 편집팀</div></td></tr>';
+  // 고른 기준
+  h += '<tr><td style="background:#fff;padding:14px 26px 4px;' + VF + '"><div style="background:#f4f3ef;padding:14px 16px;font-size:13.5px;line-height:1.75;color:#444"><b style="color:#171717">이렇게 골랐어요</b><br>'
+     + '· ' + mlEsc_(P.reg) + '에서 ' + days[0].n + '~' + days[3].n + '일에 볼 수 있는 ' + mlEsc_(P.il) + ' 중에서<br>'
+     + '· 이번 주에 끝나는 것 → 새로 시작한 것 → 계속 열리는 것 순서로<br>'
+     + '· 정보는 공공 공연·전시 자료(KOPIS 등)와 공식 안내를 기준으로, 일정·가격은 바뀔 수 있어요</div></td></tr>';
+  // 달력표
+  var pool = see.filter(function (x) { return x.rk !== 3; }).slice(0, 14);
+  h += '<tr><td style="background:#fff;padding:24px 16px 6px"><div style="' + VF + 'font-size:12px;font-weight:900;letter-spacing:2px;color:' + s.color + ';padding:0 10px 10px">요일별로 보기</div><table cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;table-layout:fixed">';
+  h += '<tr>' + days.map(function (d) { var we = d.lab === '토' || d.lab === '일'; return '<td style="' + VF + 'padding:0 3px 8px;text-align:center"><div style="font-size:12px;font-weight:800;color:' + (we ? s.color : '#888') + '">' + d.lab + '</div><div style="font-size:22px;font-weight:900;color:' + (we ? s.color : '#171717') + '">' + d.n + '</div></td>'; }).join('') + '</tr><tr>';
+  days.forEach(function (d) {
+    var all = pool.filter(function (x) { return on(x, d); }), xs = all.slice(0, 4);
+    h += '<td valign="top" style="padding:0 3px;' + VF + '">' + xs.map(function (x) {
+      return '<a href="' + H(x) + '" style="display:block;text-decoration:none;color:#171717;margin-bottom:6px;background:' + (x.rk === 1 ? '#fff0ec' : '#f4f3ef') + ';border-top:3px solid ' + (x.rk === 1 ? '#e2412b' : s.color) + '">'
+        + (x.img ? '<img src="' + x.img + '" width="130" style="display:block;width:100%;height:84px;object-fit:cover;border:0" alt="">' : '')
+        + '<div style="padding:5px 6px 7px;font-size:11.5px;line-height:1.35;font-weight:800;word-break:keep-all">' + mlEsc_(String(x.n).replace(/\s*\[[^\]]*\]\s*$/, '').slice(0, 22)) + '</div></a>';
+    }).join('') + (all.length > 4 ? '<div style="font-size:11px;color:#888;text-align:center">+' + (all.length - 4) + '</div>' : '') + '</td>';
+  });
+  h += '</tr></table><div style="' + VF + 'font-size:11.5px;color:#888;padding:4px 10px 0"><span style="color:#e2412b">■</span> 이번 주가 마지막 &nbsp; <span style="color:' + s.color + '">■</span> 진행 중</div></td></tr>';
+  // 묶음별 목록 + 묶음 소개 + 한 편마다 '왜 골랐나'
+  var groups = [[1, '⏰ 이번 주가 마지막', '#e2412b', '다음 주에는 볼 수 없어요. 갈 수 있다면 이것부터.'],
+                [0, '🆕 이번 주 시작', s.color, '막 문을 연 것들이에요. 첫 주라 정보가 가장 정확할 때예요.'],
+                [2, '진행 중', '#171717', '이번 주가 아니어도 되지만, 함께 묶어 가기 좋아요.'],
+                [3, '언제 가도 되는 곳', '#777', '오래 열리는 곳이라 일정이 빌 때 꺼내 보세요.']];
+  groups.forEach(function (g) {
+    var xs = see.filter(function (x) { return x.rk === g[0]; }).slice(0, g[0] === 3 ? 3 : 5);
+    if (!xs.length) return;
+    h += '<tr><td style="background:#fff;padding:26px 26px 2px;' + VF + '"><div style="font-size:18px;font-weight:900;color:' + g[2] + ';border-bottom:2px solid ' + g[2] + ';padding-bottom:8px">' + g[1] + ' <span style="font-size:14px">' + xs.length + '</span></div>'
+       + '<div style="font-size:13.5px;color:#666;padding-top:8px">' + g[3] + '</div>';
+    xs.forEach(function (x) {
+      var why = vWhy_(x, m);
+      h += '<table cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;border-bottom:1px solid #eee"><tr>'
+         + '<td width="118" valign="top" style="padding:14px 14px 14px 0"><a href="' + H(x) + '">' + (x.img ? '<img src="' + x.img + '" width="104" style="display:block;width:104px;height:138px;object-fit:cover;border:0" alt="">' : '<div style="width:104px;height:138px;background:' + s.color + ';color:#fff;' + VF + 'font-size:13px;font-weight:900;line-height:1.3;padding:10px;box-sizing:border-box">' + mlEsc_(x.g || '') + '</div>') + '</a></td>'
+         + '<td valign="top" style="padding:14px 0;' + VF + '"><a href="' + H(x) + '" style="font-size:17px;line-height:1.35;font-weight:900;color:#171717;text-decoration:none">' + mlEsc_(x.n) + '</a>'
+         + (why ? '<div style="font-size:14px;line-height:1.6;color:#171717;margin-top:7px;padding-left:9px;border-left:3px solid ' + g[2] + '"><b>고른 이유</b> ' + mlEsc_(why) + '</div>' : '')
+         + '<div style="font-size:13px;color:#555;margin-top:7px">📍 ' + mlEsc_([x.c || x.r, x.v].filter(String).join(' · ')) + '</div>'
+         + '<div style="font-size:13px;color:#555;margin-top:2px">🗓 ' + mlEsc_([vDate_(x), x.tm].filter(String).join(' | ')) + (x.p ? ' · ' + mlEsc_(x.p) : '') + '</div>'
+         + '<a href="' + H(x) + '" style="display:inline-block;margin-top:8px;font-size:13px;font-weight:800;color:' + s.color + ';text-decoration:none">공식 안내 →</a></td></tr></table>';
+    });
+    h += '</td></tr>';
+  });
+  var arts = wk.feed.filter(function (a) { return a.img; }).slice(0, 2);
+  if (arts.length) h += '<tr><td style="background:#fff;padding:26px 26px 4px;' + VF + '"><div style="font-size:18px;font-weight:900;border-bottom:2px solid #171717;padding-bottom:8px">더 읽을거리</div>'
+     + arts.map(function (a) { var u = s.site + '/news/' + a.id + '.html'; return '<table cellpadding="0" cellspacing="0" width="100%" style="margin-top:12px"><tr><td width="92" valign="top"><a href="' + u + '"><img src="' + s.site + '/' + a.img + '" width="80" style="display:block;width:80px;height:80px;object-fit:cover;border:0" alt=""></a></td><td valign="top" style="' + VF + '"><a href="' + u + '" style="font-size:15px;line-height:1.4;font-weight:800;color:#171717;text-decoration:none">' + mlEsc_(String(a.t).replace(/^\[임시\]\s*/, '')) + '</a></td></tr></table>'; }).join('') + '</td></tr>';
+  h += '<tr><td align="center" style="background:#fff;padding:30px 26px 6px;' + VF + '"><a href="' + P.links.site + '" style="display:inline-block;background:#171717;color:#fff;text-decoration:none;font-size:16px;font-weight:900;padding:16px 28px">전체 ' + L.length + P.unit + ' 달력으로 보기 →</a>'
+     + '<div style="font-size:13px;color:#666;margin-top:12px">같이 갈 사람이 있다면 이 메일을 그대로 전달해 주세요.</div></td></tr>';
+  var T = '<table cellpadding="0" cellspacing="0" width="100%" style="max-width:640px;margin:0 auto;border-collapse:collapse">';
+  return '<table cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse"><tr><td style="background:' + s.color + '">' + T + hdr + '</table></td></tr><tr><td style="background:#fff">' + T + h + vFoot_(P) + '</table></td></tr></table>';
+}
+function testMail2() {
+  var me = 'eboyou@naver.com', x = SITE === 'ci' ? ['ci', '경기:고양', '연극·뮤지컬,전시'] : ['su', '서울:강북', 'a1'];
+  var wk = mlWeek_(x[0]), row = [me, x[0], x[1], x[2], '구독', 'TEST', '', '', '', 0], L = mlPickFor_(x[0], row, wk);
+  MailApp.sendEmail({ to: me, subject: '[견본 2안 수정] 이번 주말 ' + mlRegLabel_(x[1]) + ', 무엇을 왜 골랐는지 적었어요', htmlBody: vB2_(x[0], row, wk, L), name: ML[x[0]].name });
+}
