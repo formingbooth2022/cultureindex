@@ -370,7 +370,10 @@ function testMail2b() {
 
 /* ───────── 2안 확정(가 다이어리형) : 큰 카피 · EDITOR'S INDEX · 다이어리 달력 · INDEX 작품 소개 ─────────
    작품 소개글·편집자 글은 /data/mail_notes.json (매주 기사 작업이 공식 안내를 확인해 씀). 없으면 사실 문장으로 대신함. */
-function vNotes_(s) { try { return mlFetch_(s.site + '/data/mail_notes.json'); } catch (e) { return { editor: {}, items: {} }; } }
+var V_NOTES = {};
+function vNotes_(s) { if (V_NOTES[s.site]) return V_NOTES[s.site]; try { V_NOTES[s.site] = mlFetch_(s.site + '/data/mail_notes.json'); } catch (e) { V_NOTES[s.site] = { items: {}, regions: {} }; } return V_NOTES[s.site]; }
+/* 지역별 글(제목·큰 카피·편집자 글·대표·미리보기)은 그 글이 언급한 작품(ids)이 이 구독자 목록에 모두 있을 때만 쓴다 */
+function vReg_(N, reg, list) { var R = (N.regions || {})[reg]; if (!R) return {}; var have = {}; list.forEach(function (x) { have[x.id] = 1; }); return (R.ids || []).every(function (id) { return have[id]; }) ? R : {}; }
 function vB4_(m, sub, wk, L) {
   var P = vPrep_(m, sub, wk, L), s = P.s, H = P.href, N = vNotes_(s);
   if (m === 'su') P.see = P.see.slice(0, 20);
@@ -454,14 +457,14 @@ function vB5_(m, sub, wk, L) {
   for (i = -2; i <= 1; i++) { var d = addDays_(P.sat, i); wkd.push({ iso: fmt_(d), lab: '목금토일'[i + 2], n: Number(fmt_(d).slice(8)), mo: Number(fmt_(d).slice(5, 7)), we: i >= 0 }); }
   var last = see.filter(function (x) { return x.rk === 1; }), fresh = see.filter(function (x) { return x.rk === 0; });
   var short = see.filter(function (x) { var n = vDays_(x); return n >= 1 && n <= 4; }), free = see.filter(vFree_);
-  var cp = (N.copy || {})[P.reg] || vCopy_(P, see, last, fresh, short, free);
+  var R = vReg_(N, P.reg, see); var cp = R.copy || vCopy_(P, see, last, fresh, short, free);
   function nm(x) { return String(x.n).replace(/\s*\[[^\]]*\]\s*$/, ''); }
   function on(x, d) { return (!x.sd || x.sd <= d.iso) && (!x.ed || x.ed >= d.iso); }
   function nt(x) { return (N.items || {})[x.id] || null; }
   function isEx(x) { return /전시/.test(x.g || '') || (!x.tm && vDays_(x) > 4); }
   function ymd(x) { return x.ed ? Number(x.ed.slice(5, 7)) + '.' + Number(x.ed.slice(8)) : ''; }
   // 순서: 지정 대표 → 글 있는 것(짧은 일정 먼저) → 나머지
-  var heroId = (N.hero || {})[P.reg];
+  var heroId = R.hero;
   var ord = see.slice().sort(function (a, b) {
     var ah = a.id === heroId ? 0 : 1, bh = b.id === heroId ? 0 : 1; if (ah !== bh) return ah - bh;
     var an = nt(a) && nt(a).body && nt(a).body.length ? 0 : 1, bn = nt(b) && nt(b).body && nt(b).body.length ? 0 : 1; if (an !== bn) return an - bn;
@@ -469,7 +472,7 @@ function vB5_(m, sub, wk, L) {
     return (vDays_(a) || 99) - (vDays_(b) || 99);
   });
   var hero = ord[0], two = ord.slice(1, 3), rest = ord.slice(3, 9);
-  var pre = (N.pre || {})[P.reg] || (hero ? nm(hero) + (nt(hero) ? ' — ' + nt(hero).hook : '') : '');
+  var pre = R.pre || (hero ? nm(hero) + (nt(hero) ? ' — ' + nt(hero).hook : '') : '');
   var h = '';
   h += '<tr><td style="padding:30px 26px 30px;' + VF + 'color:#fff">'
      + '<table cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td style="background:#fff;color:' + s.color + ';' + VF + 'font-size:11px;font-weight:900;letter-spacing:2px;padding:4px 9px;border-radius:0 10px 10px 0">' + (m === 'su' ? 'SMALL UNIVERSE' : 'CULTURE INDEX') + '</td><td style="' + VF + 'font-size:12px;font-weight:800;color:#fff;padding-left:10px;opacity:.85">' + wk.no + ' · ' + wkd[0].mo + '월 ' + wkd[0].n + '–' + wkd[3].n + '일</td></tr></table>'
@@ -479,7 +482,7 @@ function vB5_(m, sub, wk, L) {
   // EDITOR'S INDEX: 공통 한 문단 + 지역 한 줄(데이터)
   var exAll = see.filter(isEx), exEnd = exAll.filter(function (x) { return x.ed && x.ed <= wkd[3].iso; });
   var loc = P.reg + '에서는 4일 이하로 짧게 여는 공연이 ' + short.filter(function (x) { return !isEx(x); }).length + '편, 이번 주에 끝나는 전시가 ' + exEnd.length + '곳이에요.';
-  var edp = (N.editor || {})[P.reg] || [N.common, loc].filter(Boolean);
+  var edp = R.editor || [N.common, loc].filter(Boolean);
   h += '<tr><td style="background:#fff;padding:28px 26px 6px;' + VF + '"><div style="font-size:12px;font-weight:900;letter-spacing:2px;color:' + s.color + '">EDITOR’S INDEX</div>'
      + edp.map(function (p) { return '<p style="font-size:16.5px;line-height:1.9;color:#222;margin:10px 0 0">' + mlEsc_(p) + '</p>'; }).join('')
      + '<div style="font-size:13px;color:#888;margin-top:8px">— ' + s.name + ' 편집팀</div></td></tr>';
@@ -547,5 +550,12 @@ function vSubject_(m, sub, wk, L) {
 function testMail5() {
   var me = 'eboyou@naver.com', x = SITE === 'ci' ? ['ci', '경기:고양', '연극·뮤지컬,전시'] : ['su', '서울:강북', 'a1'];
   var wk = mlWeek_(x[0]), row = [me, x[0], x[1], x[2], '구독', 'TEST', '', '', '', 0], L = mlPickFor_(x[0], row, wk);
-  var Nn = vNotes_(ML[x[0]]); MailApp.sendEmail({ to: me, subject: '[견본 압축판] ' + (((Nn.subject || {})[mlRegLabel_(x[1])]) || vSubject_(x[0], row, wk, L)), htmlBody: vB5_(x[0], row, wk, L), name: ML[x[0]].name });
+  MailApp.sendEmail({ to: me, subject: '[견본 압축판] ' + vSubj_(x[0], row, wk, L), htmlBody: vB5_(x[0], row, wk, L), name: ML[x[0]].name });
+}
+
+function vSubj_(m, sub, wk, L) {
+  var N = vNotes_(ML[m]), see = L.filter(function (x) { return x.kind !== '참여·모집'; });
+  if (m === 'su') see = see.slice(0, 20);
+  var R = vReg_(N, mlRegLabel_(sub[2]), see);
+  return R.subject || vSubject_(m, sub, wk, L);
 }

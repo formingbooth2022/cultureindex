@@ -300,7 +300,8 @@ function weeklyMail() {
     var L = mlPickFor_(m, r, wk); if (!L.length) { skip++; continue; }
     try {
       var s = ML[m], lab = mlRegLabel_(r[2]) + ' ' + interestLabel_(m, r[3]);
-      MailApp.sendEmail({ to: r[0], subject: '[' + s.name + '] 이번 주 ' + lab + ' ' + L.length + '곳', htmlBody: mlBody_(m, r, wk, L), name: s.name, replyTo: ML_CONTACT });
+      var subj, html; try { subj = vSubj_(m, r, wk, L); html = vB5_(m, r, wk, JSON.parse(JSON.stringify(L))); } catch (e) { subj = '[' + s.name + '] 이번 주 ' + lab + ' ' + L.length + '곳'; html = mlBody_(m, r, wk, L); mlLog_('메일', '새 형식 실패, 옛 형식으로: ' + e); }
+      MailApp.sendEmail({ to: r[0], subject: subj, htmlBody: html, name: s.name, replyTo: ML_CONTACT });
       sh.getRange(i + 2, 9, 1, 2).setValues([[mlNow_(), (Number(r[9]) || 0) + 1]]); sent++;
     } catch (e) { fail++; }
   }
