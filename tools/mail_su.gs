@@ -199,7 +199,14 @@ function mlPickFor_(m, sub, wk) {
   L.sort(function (a, b) { return (a.rk - b.rk) || ((!!b.img) - (!!a.img)) || String(a.n).localeCompare(String(b.n)); });
   return L;
 }
+function mlImgOk_(u) {
+  if (!u) return false; var c = CacheService.getScriptCache(), k = 'img' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, u)), v = c.get(k);
+  if (v) return v === '1';
+  var ok = false; try { var r = UrlFetchApp.fetch(u, { muteHttpExceptions: true, method: 'get', followRedirects: true }); ok = r.getResponseCode() === 200 && /image/.test(String(r.getHeaders()['Content-Type'] || r.getHeaders()['content-type'] || '')); } catch (e) {}
+  c.put(k, ok ? '1' : '0', 21600); return ok;
+}
 function mlCard_(it, s) {
+  if (it.img && !mlImgOk_(it.img)) it.img = '';
   var b = mlBadge_(it.rk), meta = [it.c || it.r, it.v].filter(String).join(' · ');
   var when = it.kind === '참여·모집' ? ('신청 ' + (it.apply || '공지 확인')) : (it.tm || ((it.sd || '').slice(5).replace('-', '.') + (it.ed && it.ed !== it.sd ? '–' + it.ed.slice(5).replace('-', '.') : '')));
   var href = it.u && /^https?:/.test(it.u) ? it.u : s.site + '/';
@@ -225,7 +232,12 @@ function mlBody_(m, sub, wk, L) {
 }
 
 /* ---------- 매주 발송 ---------- */
+function purgePending_() {
+  var sh = subSheet_(), rows = subRows_(), lim = new Date(Date.now() - 30 * 864e5);
+  for (var i = rows.length - 1; i >= 0; i--) if (rows[i][4] === '대기' && rows[i][6] && new Date(String(rows[i][6]).replace(' ', 'T') + ':00+09:00') < lim) sh.deleteRow(i + 2);
+}
 function weeklyMail() {
+  purgePending_();
   var sh = subSheet_(), rows = subRows_(), sent = 0, skip = 0, fail = 0, W = {};
   [SITE].forEach(function (m) { try { W[m] = mlWeek_(m); } catch (e) { W[m] = null; mlLog_('메일', m + ' 데이터 실패: ' + e); } });
   for (var i = 0; i < rows.length; i++) {
