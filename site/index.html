@@ -212,7 +212,7 @@ function run(){const q=F.q.trim().toLowerCase();let L=EV.filter(e=>GN[F.G][1](e)
  L.sort(F.S=='r'?(a,b)=>(PICK.has(b.i)-PICK.has(a.i))||(!!b.img-!!a.img)||tmn(a.t[0])-tmn(b.t[0])||a.i-b.i:F.S=='n'?(a,b)=>a.i-b.i:F.S=='p'?(a,b)=>a.pm-b.pm||a.i-b.i:(a,b)=>tmn(a.t[0])-tmn(b.t[0])||a.i-b.i);
  $('#gch').innerHTML=GN.map(([g,f],i)=>{const c=EV.filter(e=>f(e)&&(F.R=='전국'||e.r==F.R)).length;return (i&&!c&&F.G!=i)?'':`<button aria-pressed="${F.G==i}" data-g="${i}">${g}<sup>${c}</sup></button>`}).join('');
  const on=[F.G&&['G',GN[F.G][0]],F.R!='전국'&&['R',F.R],q&&['q',`“${F.q}”`],F.M&&['M','내가 담은 것']].filter(Boolean);
- $('#sum').innerHTML=`<b>${L.length}편</b>${on.map(([k,t])=>`<button class="on" data-x="${k}">${t}</button>`).join('')}${on.length?'<button class="rs" data-x="all">모두 지우기</button>':'<span class="hint">12월 12일 토요일 · 전국</span>'}`;
+ $('#sum').innerHTML=`<b>${L.length}편</b>${on.map(([k,t])=>`<button class="on" data-x="${k}">${t}</button>`).join('')}${on.length?'<button class="rs" data-x="all">모두 지우기</button>':`<span class="hint">${+D.date.slice(5,7)}월 ${+D.date.slice(8,10)}일 토요일 · 전국</span>`}`;
  const draw=()=>{$('#res').innerHTML=L.map(CARD).join('');$('#emp').hidden=!!L.length};document.startViewTransition&&!RM?document.startViewTransition(draw):draw();$('#rg').value=F.R;sync()}
 const clear=k=>{if(k=='G'||k=='all')F.G=0;if(k=='R'||k=='all'){F.R='전국';try{localStorage.removeItem('ci_reg')}catch(_){}}if(k=='q'||k=='all'){F.q='';$('#q').value=''}if(k=='M'||k=='all')F.M=false;run()};
 $('#q').oninput=ev=>{F.q=ev.target.value;run()};$('#rg').onchange=ev=>{F.R=ev.target.value;try{localStorage.setItem('ci_reg',F.R)}catch(_){}run()};$('#so').onchange=ev=>{F.S=ev.target.value;run()};
