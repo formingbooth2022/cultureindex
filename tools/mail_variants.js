@@ -403,7 +403,7 @@ function vB4_(m, sub, wk, L) {
     h += '<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;border-top:1px solid #e6e4de"><tr><td width="84" valign="top" style="padding:16px 0;' + VF + '"><div style="font-size:44px;line-height:1;font-weight:900;color:' + c + ';letter-spacing:-2px">' + d.n + '</div><div style="font-size:13px;font-weight:900;color:' + (d.we ? s.color : '#999') + ';margin-top:4px">' + d.mo + '월 · ' + d.lab + '요일</div></td><td style="padding:12px 0">';
     xs.forEach(function (x) {
       var endHere = x.ed === d.iso && vDays_(x) > 1, col = endHere || x.rk === 1 ? '#e2412b' : s.color;
-      var sub2 = endHere ? '오늘 끝나요' : (x.tm ? x.tm.replace(/, /g, ' · ') : (vDays_(x) === 1 ? '하루만' : '전시·상설'));
+      var sub2 = endHere ? '오늘 끝나요' : (x.tm ? x.tm.replace(/, /g, ' · ') : (vDays_(x) === 1 ? '하루만' : (x.ed ? '~' + x.ed.slice(5).replace('-', '.') + '까지' : '상설')));
       if (vDays_(x) === 1 && x.tm) sub2 += ' · 단 하루';
       h += '<a href="' + H(x) + '" style="text-decoration:none;color:#171717"><table width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0"><tr><td width="54">' + (x.img ? '<img src="' + x.img + '" width="44" style="display:block;width:44px;height:58px;object-fit:cover;border:0" alt="">' : '<div style="width:44px;height:58px;background:#f4f3ef"></div>') + '</td><td style="' + VF + 'border-left:3px solid ' + col + ';padding-left:10px"><div style="font-size:15px;font-weight:900;line-height:1.35">' + mlEsc_(nm(x)) + '</div><div style="font-size:12.5px;color:' + col + ';font-weight:800">' + mlEsc_(sub2) + '</div></td></tr></table></a>';
     });
