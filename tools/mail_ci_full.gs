@@ -823,8 +823,8 @@ function vB5_(m, sub, wk, L) {
        + '<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td width="134" valign="top" style="padding-right:16px"><a href="' + H(x) + '">' + (x.img ? '<img src="' + x.img + '" width="118" style="display:block;width:118px;height:158px;object-fit:cover;border:0" alt="">' : '') + '</a></td>'
        + '<td valign="top" style="' + VF + '"><a href="' + H(x) + '" style="font-size:19px;line-height:1.3;font-weight:900;color:#171717;text-decoration:none">' + mlEsc_(nm(x)) + '</a>'
        + '<div style="font-size:15px;font-weight:900;color:' + (x.rk === 1 ? '#e2412b' : s.color) + ';margin-top:6px">' + mlEsc_(n1 ? n1.hook : vWhy_(x, m)) + '</div>'
-       + (n1 && n1.body && n1.body[0] ? '<p style="font-size:14.5px;line-height:1.75;color:#333;margin:8px 0 0">' + mlEsc_(n1.body[0]) + '</p>' : '')
-       + '<div style="font-size:12.5px;color:#777;margin-top:8px">📍 ' + mlEsc_(x.v || x.c) + ' · 🗓 ' + mlEsc_(vWhen_(x)) + (x.p ? ' · ' + mlEsc_(x.p) : '') + '</div></td></tr></table></div></td></tr>';
+       + '<div style="font-size:12.5px;color:#777;margin-top:8px">📍 ' + mlEsc_(x.v || x.c) + '<br>🗓 ' + mlEsc_(vWhen_(x)) + (x.p ? ' · ' + mlEsc_(x.p) : '') + '</div></td></tr></table>'
+       + (n1 && n1.body && n1.body[0] ? '<p style="font-size:15px;line-height:1.8;color:#333;margin:12px 0 0">' + mlEsc_(n1.body[0]) + '</p>' : '') + '</div></td></tr>';
   });
   // THIS WEEK: 공연만 날짜별, 전시는 한 줄
   var perf = see.filter(function (x) { return !isEx(x) && x.rk !== 3; });
