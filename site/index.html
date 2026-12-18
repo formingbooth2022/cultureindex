@@ -114,9 +114,37 @@ footer{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:30px;padding:56px va
 <div class="sec" id="idx"><h2>이번 토요일 색인</h2><p id="en"></p></div><div class="tools" id="find"><label class="sr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input id="q" type="search" placeholder="제목, 도시, 공연장" aria-label="검색"></label><div class="gch" id="gch" role="group" aria-label="분류"></div><div class="rt"><select id="rg" aria-label="지역"></select><select id="so" aria-label="정렬"><option value="r">추천 순</option><option value="t">시간 순</option><option value="p">가격 순</option><option value="n">번호 순</option></select></div></div>
 <div class="sum" id="sum"></div><div id="res"></div><p id="emp" hidden>조건에 맞는 행사가 없어요. <button data-x="all">조건 지우기</button></p><section class="arch"><div><h3>지난 호</h3><div class="iss" id="iss"></div></div></div><div class="nl"><h3>카카오톡 채널 · 준비 중</h3><p>화요일마다 내가 고른 지역의 이번 토요일 공연·전시를 카카오톡으로 미리 보내 드리는 채널을 준비하고 있어요. 지역을 한 번 고르면 이 브라우저에서도 다음에 그 지역부터 보여 드려요.</p></div></section><section class="orgs" id="orgs"></section><section class="about" id="about"><h3>컬처 인덱스는</h3><p>매주 토요일 전국에서 열리는 공연·전시를 공공데이터로 모아 소개합니다. 서울에 몰리지 않도록 전국 17개 시도의 무대를 고르게 다룹니다. AI가 데이터를 모으고 글을 쓰면, 편집부가 고르고 다듬고 사실을 확인합니다. 정정 요청도 받습니다.</p></section><footer><p class="w">Culture<br>Index<span>.</span></p><p><b>확인한 것만 적습니다</b>기사와 행사 정보는 공연예술통합전산망(KOPIS)·한국문화정보원 공공데이터와 주최 측·공식 예매처 안내를 바탕으로 씁니다. 일정, 가격, 연령, 남은 자리는 바뀔 수 있으니 가기 전에 각 행사 상세 페이지의 공식 링크(예매처·기관 누리집)에서 꼭 다시 확인해 주세요.</p><p><b>만드는 곳</b>경험제작소 쿠키 · 인터넷신문 등록 신청 중<br>문의 formingbooth@gmail.com<br>공연 포스터 출처: (재)예술경영지원센터 공연예술통합전산망(www.kopis.or.kr). 전시 정보 출처: 한국문화정보원 문화공공데이터. 전시와 KOPIS에 없는 행사는 기호로 표시합니다.</p><p><b>AI 작성 · 편집부 검토</b>기사와 행사 소개문의 초안은 AI가 공공데이터와 공식 자료를 바탕으로 씁니다. 편집부는 발행 전에 금액·시각·날짜·연령을 원자료와 대조하고 출처를 확인해 고친 뒤 싣습니다. 잘못된 내용을 발견하면 각 기사 아래 '정정·반론 요청'으로 알려 주세요.</p><p><b>운영 원칙</b><a href="/pages/ethics.html">윤리강령</a><br><a href="/pages/correction.html">정정·반론 보도 절차</a><br><a href="/pages/privacy.html">개인정보처리방침</a><br><a href="/pages/youth.html">청소년보호정책</a></p></footer>
 
-<div class="pg" id="pg-all" hidden><header class="pgh"><a href="#" class="pbk">← 이번 호</a><h2>이번 주 공연·전시</h2><p id="allSub"></p></header><div class="dch" id="adch" role="group" aria-label="날짜 고르기"></div><div class="flt"><input id="aq" type="search" placeholder="제목·장소 검색" aria-label="제목·장소 검색"><select id="ar" aria-label="지역"></select><select id="ag2" aria-label="장르"></select><select id="ak" aria-label="누구와"><option value="">누구와 가나요</option><option value="kid">아이와 함께</option></select><select id="at" aria-label="시간대"><option value="">시간 전체</option><option value="day">낮 (오후 5시 전)</option><option value="eve">저녁 (오후 5시부터)</option></select><select id="as" aria-label="정렬"><option value="g">장르순</option><option value="p">가격 낮은 순</option><option value="e">끝나는 날 가까운 순</option></select><label><input type="checkbox" id="afree"> 무료만 보기</label><label><input type="checkbox" id="aend"> 이번 주말에 끝나는 것만</label></div><p class="cnt" id="acnt" aria-live="polite"></p><ol class="al" id="alist"></ol><button class="more" id="amore">더 보기</button><p class="pgn">자료 · KOPIS 공연예술통합전산망 · 한국문화정보원 문화공공데이터 · NOL 티켓. 공연 회차는 KOPIS에 등록된 요일별 시간표 기준이에요. 전시는 기간만 표시해서 휴관일(대개 월요일)이 빠져 있지 않아요. 일정과 가격은 바뀔 수 있으니 가기 전에 예매처·기관 누리집에서 한 번 더 확인해 주세요.</p></div>
+<div class="pg" id="pg-all" hidden><header class="pgh"><a href="#" class="pbk">← 이번 호</a><h2>이번 주 공연·전시</h2><p id="allSub"></p></header><div class="dch" id="adch" role="group" aria-label="날짜 고르기"></div><div class="flt"><input id="aq" type="search" placeholder="제목·장소 검색" aria-label="제목·장소 검색"><select id="ar" aria-label="지역"></select><select id="ag2" aria-label="장르"></select><select id="ak" aria-label="누구와"><option value="">누구와 가나요</option><option value="kid">아이와 함께</option></select><select id="at" aria-label="시간대"><option value="">시간 전체</option><option value="day">낮 (오후 5시 전)</option><option value="eve">저녁 (오후 5시부터)</option></select><select id="as" aria-label="정렬"><option value="g">장르순</option><option value="p">가격 낮은 순</option><option value="e">끝나는 날 가까운 순</option></select><label><input type="checkbox" id="afree"> 무료만 보기</label><label><input type="checkbox" id="acheap"> 1만원 이하</label><label><input type="checkbox" id="aend"> 이번 주말에 끝나는 것만</label></div><p class="cnt" id="acnt" aria-live="polite"></p><ol class="al" id="alist"></ol><button class="more" id="amore">더 보기</button><p class="pgn">자료 · KOPIS 공연예술통합전산망 · 한국문화정보원 문화공공데이터 · NOL 티켓. 공연 회차는 KOPIS에 등록된 요일별 시간표 기준이에요. 전시는 기간만 표시해서 휴관일(대개 월요일)이 빠져 있지 않아요. 일정과 가격은 바뀔 수 있으니 가기 전에 예매처·기관 누리집에서 한 번 더 확인해 주세요.</p></div>
 <div class="pg" id="pg-grants" hidden><header class="pgh"><a href="#" class="pbk">← 이번 호</a><h2>지금 신청할 수 있는 지원사업</h2><p id="grSub"></p></header><div class="flt"><input id="gq" type="search" placeholder="공고명·기관·지역·대상 검색" aria-label="공고명·기관·지역·대상 검색"><select id="gk" aria-label="분류"></select><select id="go" aria-label="기관"></select></div><p class="cnt" id="gcnt" aria-live="polite"></p><ol class="gl" id="glist"></ol><h3 class="gh">곧 열릴 공모도 미리 챙겨 두세요</h3><ul class="gu" id="gup"></ul><p class="pgn" id="gsrc"></p></div>
 <div class="pg" id="pg-submit" hidden><header class="pgh"><a href="#" class="pbk">← 이번 호</a><h2>공연·전시 소식 알리기</h2><p>준비 중인 작품을 컬처 인덱스 독자에게 소개해 보세요.</p></header><div class="sb"><section><h3>이렇게 소개돼요</h3><ul><li><b>전체 행사 목록</b> 보내 주신 정보를 확인한 뒤 그 주의 전체 행사 목록에 올려요.</li><li><b>기사 소개</b> 기사나 에디터 추천으로 소개될 수도 있어요. 어떤 작품을 어떻게 다룰지는 편집부가 정해요.</li><li><b>유료 홍보 게재</b> 비용을 내고 싣는 보도자료에는 ‘홍보’ 표시를 달아 기사와 구분해요. 요금과 절차는 곧 안내할게요.</li></ul></section><section><h3>이런 내용을 보내 주세요</h3><ol class="sf"><li>행사·작품명</li><li>단체·작가명</li><li>분야 (전시 / 연극 / 뮤지컬 / 음악 / 무용 / 기타)</li><li>기간과 회차 시각</li><li>장소 (시·군·구까지)</li><li>관람료 (무료면 무료)</li><li>공식 누리집 또는 예매 링크</li><li>보도자료·이미지 파일 링크</li><li>담당자 연락처</li><li>이미지 사용 허락 여부와 저작권 표기</li></ol><div class="sbb"><a class="cp" id="mto" href="mailto:formingbooth@gmail.com">메일로 바로 보내기</a><button class="cpo" id="cpy">양식만 복사하기</button></div><p class="ok" id="cpok" aria-live="polite"></p></section><section><h3>보내기 전에 확인해 주세요</h3><ul><li>인터뷰나 관객 반응은 직접 들은 말만 실어요. 보도자료 속 인용은 출처를 밝혀서 옮겨요.</li><li>사진·포스터는 사용을 허락받은 것만 실어요.</li><li>보내실 곳: <a href="mailto:formingbooth@gmail.com">formingbooth@gmail.com</a> (제목에 [보도자료]와 행사명을 적어 주세요)</li></ul></section></div></div>
+<script>
+const MEGU=['동대문','서대문','영등포','강남','강동','강북','강서','관악','광진','구로','금천','노원','도봉','동작','마포','서초','성동','성북','송파','양천','용산','은평','종로','중랑','중구'];
+const MEVGU=[[/예술의전당/,'서초'],[/세종문화회관|성균소극장|북촌창우극장|경복궁아트홀|대학로|혜화|아르코|마로니에/,'종로'],[/국립극장|남산국악당|명동|정동|서울시청|덕수궁/,'중구'],[/꿈의숲아트센터/,'강북'],[/어린이대공원|능동|나루아트센터|유니버설아트센터/,'광진'],[/롯데월드|샤롯데|올림픽공원|잠실/,'송파'],[/국립중앙박물관|블루스퀘어|한남/,'용산'],[/홍대|합정|상암|망원/,'마포'],[/광림아트센터|건설회관|코엑스|삼성동|선릉/,'강남'],[/서울라이티움|서울숲|성수/,'성동'],[/영산아트홀|여의도|문래/,'영등포'],[/마곡|LG아트센터 서울/,'강서'],[/천호/,'강동'],[/신림/,'관악'],[/노원|상계/,'노원'],
+[/링크아트센터|링크더스페이스|나인진홀|봄날아트홀|스케치홀|서연아트홀|유니플렉스|여행자극장|설렘아트홀|서울연극창작센터|레드루즈|라온씨어터|씨어터조이|도토리씨어터|아트포레스트|시윤아트홀|지즐소극장|예스24 ?스테이지|티오엠|예술가의 집|인사아트|아라아트|노화랑|국립현대미술관 서울|국립고궁박물관|서울공예박물관|구름아래소극장|브이씨어터|업스테이지|제이원 씨어터|더 씨어터|한바탕 소극장|동숭|R&J씨어터|씨어터 쿰|소극장 창덕궁|JCC 아트센터|드림아트센터|자유극장|아트원씨어터|대학로|두산아트센터|플러스씨어터|자유소극장|학전|굿씨어터|해오름|열린극장|소극장 혜화당/,'종로'],
+[/금호아트홀 연세|연세대학교|이화여자대학교|모두예술극장|신촌/,'서대문'],[/서강대|무신사 개러지/,'마포'],[/롯데콘서트홀/,'송파'],[/국립국악원|반포심산|국립중앙도서관|서초/,'서초'],
+[/명보아트홀|충무아트센터|서울시립미술관|CKL스테이지|정동극장/,'중구'],[/일신홀|후암스테이지|용산아트홀/,'용산'],[/KBS스포츠월드|KBS아레나/,'강서'],[/entry55|사당/,'동작'],
+[/석관동|국민대학교|미아리|NOL 서경스퀘어|서경대/,'성북'],[/서울대학교/,'관악'],[/뚝섬/,'광진'],[/김근태기념도서관|서울시립 사진미술관|창동/,'도봉'],[/서서울미술관/,'금천'],[/경운박물관|세우아트센터|압구정|청담|도산/,'강남'],
+[/안똔체홉|피카소소극장|연우소극장|선돌극장|미마지아트센터|민송아트홀|블라인드아트홀|정극장|보라 ?아트홀|초록씨어터|나온씨어터|파랑씨어터|극장 봄|코델아트홀|플랫폼74|JS아트홀|틴틴홀|하마씨어터|상명아트홀|루미나아트홀|올웨이즈 ?씨어터|제나아트홀|한성아트홀|콘텐츠박스|아스가르드|댕로홀|에이치씨어터|라온아트홀|컬쳐씨어터|뜻밖의 극장|et theatre|큐씨어터|SH아트홀|소극장 공유|명륜아트홀|아루또소극장|예그린씨어터|해피씨어터|비유아트홀|지인시어터|다케이씨어터|서울돈화문국악당|통의동|서울아트센터|옵신 스페이스|부암아트홀/,'종로'],
+[/삼일로창고극장|장충체육관|남산골한옥마을/,'중구'],[/산울림소극장|롤링홀|웨스트브릿지|성미산마을극장|상상마당 B4|연남스페이스|CJ아지트 광흥창|맥거핀 서교|채널 1969|클럽 프리버드/,'마포'],
+[/한전아트센터/,'서초'],[/GS아트센터|백암아트홀|한국문화의집|KOUS|상상마당 대치/,'강남'],[/현대카드 언더스테이지/,'용산'],[/예스24 라이브홀|세종대학교/,'광진'],
+[/삼청각|고려대학교/,'성북'],[/경희대학교|휘경/,'동대문'],[/KBS \[본관\]|KBS홀/,'영등포'],[/연희예술극장/,'서대문']];
+const MEZONE={'강북':'종로 중구 용산 성동 광진 동대문 중랑 성북 강북 도봉 노원','강서':'은평 서대문 마포 양천 강서 구로 금천 영등포','강남':'동작 관악 서초 강남','강동':'송파 강동'};
+const meGu=(c,v)=>{const t=((c||'')+' '+(v||'')).replace(/^서울\s*/,'');const g=MEGU.find(x=>t.includes(x))||(MEVGU.find(([r])=>r.test(t))||[])[1];return g||''};
+const meZone=(c,v)=>{const g=meGu(c,v);if(!g)return '';for(const z in MEZONE)if(MEZONE[z].split(' ').includes(g))return z;return ''};
+const MEGG='수원 고양 용인 성남 부천 화성 안산 남양주 안양 평택 시흥 파주 의정부 김포 광명 군포 하남 오산 이천 양주 안성 구리 포천 의왕 양평 여주 동두천 과천 가평 연천 광주'.split(' ');
+const meGg=(c,v)=>{const t=(c||'')+' '+(v||'');return MEGG.find(k=>t.includes(k))||''};
+const meRegOk=(key,r,c,v)=>{if(!key)return true;const[a,b]=key.split(':');if(r!==a)return false;if(!b)return true;if(a==='서울')return meZone(c,v)===b;if(a==='경기')return meGg(c,v)===b;return true};
+const meRegLabel=key=>{if(!key)return '전국';const[a,b]=key.split(':');return b?a+' '+b:a};
+const meFix=r=>/전남광주|광주·전남|^광주$|^전남$/.test(r||'')?'광주·전남':(r||'');
+function meRegOptions(list,first){/* list: [{r,c,v}] -> select html */
+ const cnt={},sz={},gc={};list.forEach(x=>{if(!x.r)return;cnt[x.r]=(cnt[x.r]||0)+1;if(x.r==='서울'){const z=meZone(x.c,x.v);if(z)sz[z]=(sz[z]||0)+1}if(x.r==='경기'){const k=meGg(x.c,x.v);if(k)gc[k]=(gc[k]||0)+1}});
+ const o=(v,t)=>`<option value="${v}">${t}</option>`;let h=o('',first||'전국');
+ if(cnt['서울'])h+=`<optgroup label="서울">${o('서울','서울 전체 ('+cnt['서울']+')')}${['강남','강북','강서','강동'].map(z=>o('서울:'+z,'서울 '+z+(sz[z]?' ('+sz[z]+')':''))).join('')}</optgroup>`;
+ if(cnt['경기'])h+=`<optgroup label="경기">${o('경기','경기 전체 ('+cnt['경기']+')')}${Object.keys(gc).sort((a,b)=>gc[b]-gc[a]||a.localeCompare(b,'ko')).map(k=>o('경기:'+k,'경기 '+k+' ('+gc[k]+')')).join('')}</optgroup>`;
+ const rest=Object.keys(cnt).filter(r=>r!=='서울'&&r!=='경기').sort((a,b)=>cnt[b]-cnt[a]);
+ if(rest.length)h+=`<optgroup label="그 밖의 지역">${rest.map(r=>o(r,r+' ('+cnt[r]+')')).join('')}</optgroup>`;return h}
+
+</script>
 <script>
 // 접속한 날짜(한국 시간)로 호를 고른다: 토·일까지는 그 주 호, 월요일부터 다음 호. ?no=No.03 으로 특정 호 보기.
 function pickIssue(X){try{const L=(X.issues||[]).filter(x=>x.ev>0);const k=new Date(Date.now()+9*3600e3);k.setUTCDate(k.getUTCDate()-1);const t=k.toISOString().slice(0,10);
@@ -128,7 +156,7 @@ function nextLink(X,no){try{const L=(X.issues||[]).filter(x=>x.ev>0).sort((a,b)=
  m.insertAdjacentElement('afterend',a)}catch(_){}}
 </script><style>.nxp{display:inline-block;margin:6px 0 0;font-size:14px;font-weight:800;color:var(--a);text-decoration:none;border-bottom:2px solid currentColor}.nxp:hover{opacity:.75}</style>
 <script>
-function boot(D,X){
+function boot(D,X){setTimeout(()=>{try{window.__ci&&window.__ci({D,X,EV,F,GN,REG,run,open,CARD})}catch(e){console.error(e)}},0);
 const EV=D.ev.map((e,i)=>({...e,i}));
 const C=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0z`;
 const ICON={
@@ -208,14 +236,14 @@ document.addEventListener('click',ev=>{const k=ev.target.closest('.bk');if(k){ev
 const F={q:'',G:0,R:'전국',S:'r',M:false};
 $('#rg').innerHTML=REG.map(r=>`<option>${r}</option>`).join('');
 try{const q=new URLSearchParams(location.search).get('reg');if(q)localStorage.setItem('ci_reg',q);const v=localStorage.getItem('ci_reg');if(v&&REG.includes(v))F.R=v}catch(_){}
-function run(){const q=F.q.trim().toLowerCase();let L=EV.filter(e=>GN[F.G][1](e)&&(F.R=='전국'||e.r==F.R)&&(!F.M||SAVE.has(e.i))&&(!q||(e.n+e.c+e.v+e.h).toLowerCase().includes(q)));
+function run(){const q=F.q.trim().toLowerCase();let L=EV.filter(e=>GN[F.G][1](e)&&(F.P?F.P(e):(F.R=='전국'||e.r==F.R))&&(!F.M||SAVE.has(e.i))&&(!q||(e.n+e.c+e.v+e.h).toLowerCase().includes(q)));
  L.sort(F.S=='r'?(a,b)=>(PICK.has(b.i)-PICK.has(a.i))||(!!b.img-!!a.img)||tmn(a.t[0])-tmn(b.t[0])||a.i-b.i:F.S=='n'?(a,b)=>a.i-b.i:F.S=='p'?(a,b)=>a.pm-b.pm||a.i-b.i:(a,b)=>tmn(a.t[0])-tmn(b.t[0])||a.i-b.i);
- $('#gch').innerHTML=GN.map(([g,f],i)=>{const c=EV.filter(e=>f(e)&&(F.R=='전국'||e.r==F.R)).length;return (i&&!c&&F.G!=i)?'':`<button aria-pressed="${F.G==i}" data-g="${i}">${g}<sup>${c}</sup></button>`}).join('');
- const on=[F.G&&['G',GN[F.G][0]],F.R!='전국'&&['R',F.R],q&&['q',`“${F.q}”`],F.M&&['M','내가 담은 것']].filter(Boolean);
+ $('#gch').innerHTML=GN.map(([g,f],i)=>{const c=EV.filter(e=>f(e)&&(F.P?F.P(e):(F.R=='전국'||e.r==F.R))).length;return (i&&!c&&F.G!=i)?'':`<button aria-pressed="${F.G==i}" data-g="${i}">${g}<sup>${c}</sup></button>`}).join('');
+ const on=[F.G&&['G',GN[F.G][0]],(F.P?['P','내 맞춤 · '+F.PL]:F.R!='전국'&&['R',F.R]),q&&['q',`“${F.q}”`],F.M&&['M','내가 담은 것']].filter(Boolean);
  $('#sum').innerHTML=`<b>${L.length}편</b>${on.map(([k,t])=>`<button class="on" data-x="${k}">${t}</button>`).join('')}${on.length?'<button class="rs" data-x="all">모두 지우기</button>':`<span class="hint">${+D.date.slice(5,7)}월 ${+D.date.slice(8,10)}일 토요일 · 전국</span>`}`;
- const draw=()=>{$('#res').innerHTML=L.map(CARD).join('');$('#emp').hidden=!!L.length};document.startViewTransition&&!RM?document.startViewTransition(draw):draw();$('#rg').value=F.R;sync()}
-const clear=k=>{if(k=='G'||k=='all')F.G=0;if(k=='R'||k=='all'){F.R='전국';try{localStorage.removeItem('ci_reg')}catch(_){}}if(k=='q'||k=='all'){F.q='';$('#q').value=''}if(k=='M'||k=='all')F.M=false;run()};
-$('#q').oninput=ev=>{F.q=ev.target.value;run()};$('#rg').onchange=ev=>{F.R=ev.target.value;try{localStorage.setItem('ci_reg',F.R)}catch(_){}run()};$('#so').onchange=ev=>{F.S=ev.target.value;run()};
+ const draw=()=>{$('#res').innerHTML=L.map(CARD).join('');$('#emp').hidden=!!L.length};document.startViewTransition&&!RM?(t=>{t.ready.catch(()=>{});t.finished.catch(()=>{});t.updateCallbackDone.catch(()=>{})})(document.startViewTransition(draw)):draw();$('#rg').value=F.R;sync()}
+const clear=k=>{if(F.P&&(k=='P'||k=='R'||k=='all')){window.__ciMeOff&&window.__ciMeOff();if(k!='all')return}if(k=='G'||k=='all')F.G=0;if(k=='R'||k=='all'){F.R='전국';try{localStorage.removeItem('ci_reg')}catch(_){}}if(k=='q'||k=='all'){F.q='';$('#q').value=''}if(k=='M'||k=='all')F.M=false;run()};
+$('#q').oninput=ev=>{F.q=ev.target.value;run()};$('#rg').onchange=ev=>{if(F.P&&window.__ciMeSetR){window.__ciMeSetR(ev.target.value);return}F.R=ev.target.value;try{localStorage.setItem('ci_reg',F.R)}catch(_){}run()};$('#so').onchange=ev=>{F.S=ev.target.value;run()};
 for(const id of['#gch','#sum','#emp'])$(id).addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;ev.stopPropagation();if(b.dataset.g)F.G=+b.dataset.g;if(b.dataset.x)return clear(b.dataset.x);run()},true);
 $$('.mine').forEach(m=>m.addEventListener('click',ev=>{ev.stopPropagation();F.M=!F.M;run();$('#find').scrollIntoView({behavior:RM?'auto':'smooth'})},true));
 const goFind=()=>$('#find').scrollIntoView({behavior:RM?'auto':'smooth'});
@@ -324,8 +352,9 @@ async function loadGr(){if(GR)return GR;try{const r=await fetch('data/grants.jso
 function shareU(){const q=new URLSearchParams(location.search).get('a');return q?new URL(`news/${D.no}-${q}.html`,location.href.split('?')[0].split('#')[0]).href:location.href}
 function ldate(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function popt(sel,label,vals){sel.innerHTML=`<option value="">${label}</option>`+vals.map(v=>`<option>${pesc(v)}</option>`).join('')}
+const CI_C=Object.fromEntries(EV.map(e=>[e.id,e.c||'']));
 function drawAll(){const q=$('#aq').value.trim().toLowerCase(),r=$('#ar').value,g=$('#ag2').value,fr=$('#afree').checked,en=$('#aend').checked;const kd=$('#ak').value,tm=$('#at').value,so=$('#as').value;const kidok=a=>{if(!a)return false;if(/전체/.test(a))return true;let m=a.match(/(\d+)\s*개월/);if(m)return +m[1]<=60;m=a.match(/(\d+)\s*세/);return m?+m[1]<=5:false};const hrs=s=>(s||'').match(/\d{1,2}(?=:\d\d)/g)||[];
- const L=ALL.rows.filter(x=>(!q||(x[2]+' '+x[7]).toLowerCase().includes(q))&&(!r||PRG(x[6])==r)&&(!g||x[3]==g)&&(!fr||x[10]===0||/무료/.test(x[9]))&&(!en||(x[5]&&dd(x[5],D.date)>=0&&dd(x[5],D.date)<=1))&&(!kd||kidok(x[11]))&&(!ALL.week||DAY<0||(x[13]&&x[13][DAY]))&&(!tm||hrs(tmOf(x)).some(h=>tm=='day'?+h<17:+h>=17)));
+ const L=ALL.rows.filter(x=>(!q||(x[2]+' '+x[7]).toLowerCase().includes(q))&&(!r||meRegOk(r,meFix(x[6]),CI_C[x[0]]||'',x[7]))&&(!g||(g=='__me'?(window.__ciG||[]).includes(x[3]):x[3]==g))&&(!fr||x[10]===0||/무료/.test(x[9]))&&(!$('#acheap').checked||x[10]===0||/무료/.test(x[9])||(x[10]>0&&x[10]<=10000))&&(!en||(x[5]&&dd(x[5],D.date)>=0&&dd(x[5],D.date)<=1))&&(!kd||kidok(x[11]))&&(!ALL.week||DAY<0||(x[13]&&x[13][DAY]))&&(!tm||hrs(ALL.week&&DAY<0?[x[8],...(x[13]||[])].filter(t=>t&&t!=='·').join(' '):tmOf(x)).some(h=>tm=='day'?+h<17:+h>=17)));
  if(so=='p')L.sort((a,b)=>(a[10]??1e9)-(b[10]??1e9));else if(so=='e')L.sort((a,b)=>(a[5]||'9').localeCompare(b[5]||'9'));
  $('#acnt').textContent=(ALL.week?(DAY<0?'이번 주 ':`${dlab(DAY)} `):'')+`${L.length}편이 있어요`;
  $('#alist').innerHTML=L.slice(0,shown).map(x=>{const free=x[10]===0||/무료/.test(x[9]);const per=x[4]&&x[5]&&x[4]!=x[5]?`${pmd(x[4])}–${pmd(x[5])}`:pmd(x[5]||x[4]);const t=x[12]&&/^https?:/.test(x[12])?`<a href="${pesc(x[12])}" target="_blank" rel="noopener">${pesc(x[2])}</a>`:pesc(x[2]);
@@ -339,8 +368,8 @@ function chips(){const A=ALL,box=$('#adch');if(!A.week){box.hidden=true;return}c
 function sub(){const A=ALL;if(!A.week){const T2=dt(D.date);$('#allSub').textContent=`${T2.m}월 ${T2.d}일 ${T2.w}요일, 전국에서 ${A.rows.length}편의 공연·전시가 열려요.`;return}
  $('#allSub').textContent=DAY<0?`${dlab(0)}부터 ${dlab(6)}까지, 전국에서 ${A.rows.length}편의 공연·전시가 열려요. 날짜를 누르면 그날 열리는 것만 보여요.`:`${dlab(DAY)}, 전국에서 ${A.rows.filter(x=>x[13]&&x[13][DAY]).length}편의 공연·전시가 열려요.`}
 async function openAll(){const A=await loadAll();chips();sub();
- if(!$('#ar').options.length){popt($('#ar'),'전체 지역',['서울','경기·인천','강원','충청·대전·세종','전라·광주','경상·부산·대구·울산','제주','기타·미상']);popt($('#ag2'),'전체 장르',[...new Set(A.rows.map(x=>x[3]))].sort());
-  ['aq','ar','ag2','afree','aend','ak','at','as'].forEach(id=>$('#'+id).addEventListener('input',()=>{shown=60;drawAll()}));$('#amore').onclick=()=>{shown+=60;drawAll()}}
+ if(!$('#ar').options.length){$('#ar').innerHTML=meRegOptions(A.rows.map(x=>({r:meFix(x[6]),c:CI_C[x[0]]||'',v:x[7]})),'전체 지역');popt($('#ag2'),'전체 장르',[...new Set(A.rows.map(x=>x[3]))].sort());
+  ['aq','ar','ag2','afree','acheap','aend','ak','at','as'].forEach(id=>$('#'+id).addEventListener('input',()=>{shown=60;drawAll()}));$('#amore').onclick=()=>{shown+=60;drawAll()}}
  drawAll()}
 function drawGr(){const q=$('#gq').value.trim().toLowerCase(),k=$('#gk').value,o=$('#go').value,today=ldate();
  const L=GR.open.filter(x=>(!x.e||x.e>=today)&&(!q||(x.t+' '+x.org+' '+x.k+' '+(x.who||'')+' '+(x.reg||'')+' '+(x.typ||'')).toLowerCase().includes(q))&&(!k||x.k==k)&&(!o||x.org==o)).sort((a,b)=>(a.e||'9').localeCompare(b.e||'9'));
@@ -362,4 +391,140 @@ loadGr().then(G=>{const t=ldate();$('#hbGr').textContent=G.open.filter(x=>!x.e||
 $('#cpy').onclick=async()=>{const txt=[...document.querySelectorAll('.sf li')].map(l=>l.textContent+': ').join('\n');try{await navigator.clipboard.writeText(txt);$('#cpok').textContent='복사했어요. 메일이나 메모에 붙여 넣어 채워 주세요.'}catch(_){$('#cpok').textContent='복사가 막혀 있어요. 위 항목을 그대로 옮겨 적어 주세요.'}};
 }
 (async()=>{try{const g=async u=>{const r=await fetch(u,{cache:"no-cache"});if(!r.ok)throw new Error(u+" "+r.status);return r.json()};const X=await g("data/issues.json"),q=new URLSearchParams(location.search).get("no"),no=X.issues.some(x=>x.no==q)?q:pickIssue(X);boot(await g("data/"+no+".json"),X);nextLink(X,no)}catch(err){console.error(err);document.body.insertAdjacentHTML("afterbegin","<p class=lderr>이번 호 데이터를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</p>")}})();
-</script><script>(function(){var c=document.querySelector('section.cov');if(!c||!('IntersectionObserver' in window))return;var io=new IntersectionObserver(function(es){es.forEach(function(e){c.classList.toggle('spread',e.intersectionRatio>0.45)})},{threshold:[0,0.45,0.8]});io.observe(c);})();</script></body></html>
+</script><script>(function(){var c=document.querySelector('section.cov');if(!c||!('IntersectionObserver' in window))return;var io=new IntersectionObserver(function(es){es.forEach(function(e){c.classList.toggle('spread',e.intersectionRatio>0.45)})},{threshold:[0,0.45,0.8]});io.observe(c);})();</script><!-- 맞춤 막대(지역+관심) v4 -->
+<style>
+#me{margin:0;padding:12px clamp(16px,3vw,44px);border-bottom:2px solid var(--k,#111);scroll-margin-top:84px}
+#me .row{display:flex;align-items:center;gap:8px;min-width:0}
+#me .lb{flex:none;font-size:13px;font-weight:900;letter-spacing:-.02em}
+#me select{min-width:0;flex:1 1 auto;max-width:240px;height:38px;padding:0 26px 0 10px;border:1.5px solid var(--k,#111);border-radius:0;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z'/%3E%3C/svg%3E") no-repeat right 9px center;-webkit-appearance:none;appearance:none;font:inherit;font-size:14px;font-weight:800;color:var(--k,#111);text-overflow:ellipsis}
+#me select.on{background-color:var(--a,#1f3cff);color:#fff;border-color:var(--a,#1f3cff)}
+#me .tg{flex:none;height:38px;padding:0 26px 0 12px;border:1.5px solid var(--k,#111);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z'/%3E%3C/svg%3E") no-repeat right 9px center;font:inherit;font-size:14px;font-weight:800;color:var(--k,#111);cursor:pointer;white-space:nowrap}
+#me .tg.on{background-color:var(--a,#1f3cff);border-color:var(--a,#1f3cff);color:#fff}
+#me .ch{display:none;flex-wrap:wrap;gap:6px;margin-top:10px}#me.open .ch{display:flex}
+#me .ch .lbl{flex-basis:100%;font-size:12px;font-weight:900;color:var(--m,#666);margin-top:4px}
+#me .ch button{flex:none;height:38px;padding:0 12px;border:1.5px solid var(--k,#111);background:#fff;font:inherit;font-size:14px;font-weight:750;color:var(--k,#111);cursor:pointer;white-space:nowrap}
+#me .ch button[aria-pressed=true]{background:var(--a,#1f3cff);border-color:var(--a,#1f3cff);color:#fff}
+#me .ch .done{background:var(--k,#111);color:#fff;margin-left:auto}
+#me .hi{margin:8px 0 0;font-size:13px;color:var(--m,#666);line-height:1.5}
+#me .rs{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px;row-gap:2px;margin-top:10px;font-size:14px;font-weight:800}
+#me .rs .tl{flex-basis:100%;line-height:1.4}
+#me .rs .cn{color:var(--m,#666);font-weight:650}
+#me .rs a,#me .lk{color:var(--a,#1f3cff);white-space:nowrap;font:inherit;font-weight:850;background:none;border:0;padding:6px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#me .nt{margin:6px 0 0;font-size:12.5px;color:var(--m,#666);line-height:1.5}
+#me .zero{margin-top:10px;padding:12px 14px;border:1.5px dashed var(--k,#111);font-size:14px;line-height:1.5}
+#me .zero b{display:block;margin-bottom:4px}
+#me .zero .lk{margin-right:14px}
+#me .st{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin-top:8px;padding-bottom:2px}
+#me .st::-webkit-scrollbar{display:none}
+#me .st>*{flex:none;width:176px;padding:10px 12px;border:1.5px solid var(--k,#111);background:#fff;color:inherit;text-decoration:none;text-align:left;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+#me .st b{font-size:14.5px;font-weight:850;letter-spacing:-.02em;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#me .st small{font-size:12px;color:var(--m,#666);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#me .st i{font-style:normal;font-size:12.5px;font-weight:850;margin-top:auto;display:flex;flex-wrap:wrap;column-gap:6px}
+#me .st i span{white-space:nowrap}
+#me .st .pk{border-color:var(--a,#1f3cff)}
+#me .st em{font-style:normal;font-size:11px;font-weight:900;color:var(--a,#1f3cff)}
+#me .st .gp em{color:var(--k,#111)}
+.me-hide{display:none!important}
+#pg-all .flt label{min-height:40px;display:inline-flex;align-items:center;gap:6px;padding:0 4px}
+#pg-all .flt input[type=checkbox]{width:18px;height:18px}
+</style>
+<script>
+window.__ci=function(C){try{
+const {D,EV,F,GN,REG,run}=C;const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const INT=['연극·뮤지컬','음악','무용','전시','축제','행사','기타'];
+const OPT=[['kid','아이와 함께'],['free','무료'],['cheap','1만원 이하'],['end','이번 주말 마감'],['day','낮 공연'],['eve','저녁 공연']];
+const dec=(()=>{const t=document.createElement('textarea');return s=>{if(!/&\w+;|&#/.test(s||''))return s;t.innerHTML=s;return t.value}})();
+const esc=s=>String(s==null?'':dec(String(s))).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let P={r:'',i:[],o:[]};
+try{P=Object.assign(P,JSON.parse(localStorage.getItem('ci_me')||'{}'));P.i=(P.i||[]).filter(x=>INT.includes(x));P.o=(P.o||[]).filter(x=>OPT.some(o=>o[0]===x));const lr=localStorage.getItem('ci_reg');if(!P.r&&lr&&lr!=='전국')P.r=lr}catch(_){}
+const box=document.createElement('section');box.id='me';box.setAttribute('aria-label','내 맞춤');
+const mast=$('#mast');mast&&mast.nextElementSibling?mast.parentNode.insertBefore(box,mast.nextElementSibling):document.body.prepend(box);
+/* 공통 판정 */
+const kidok=a=>{if(!a)return false;if(/전체/.test(a))return true;let m=a.match(/(\d+)\s*개월/);if(m)return +m[1]<=60;m=a.match(/(\d+)\s*세/);return m?+m[1]<=5:false};
+const HS=s=>(String(s||'').match(/\d{1,2}(?=:\d\d)/g)||[]).map(Number);
+const sat=D.date;const sun=(()=>{const d=new Date(sat+'T00:00:00');d.setDate(d.getDate()+1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`})();
+const oOk=(o,it)=>o.every(k=>k==='kid'?it.kid:k==='free'?it.free:k==='cheap'?(it.free||(it.pm>0&&it.pm<=10000)):k==='end'?(it.ed&&it.ed>=sat&&it.ed<=sun):k==='day'?(o.includes('eve')?HS(it.tm).length>0:HS(it.tm).some(h=>h<17)):k==='eve'?(o.includes('day')?HS(it.tm).length>0:HS(it.tm).some(h=>h>=17)):true);
+const ok=(it,p=P)=>meRegOk(p.r,it.r,it.c,it.v)&&(!p.i.length||p.i.includes(it.g))&&oOk(p.o,it);
+/* 행사 목록: 이번 주 전체(rows) 기준, 에디터 추천 표시. 같은 공연은 한 번만 */
+const EVID={};EV.forEach(e=>{if(e.id)EVID[e.id]=e});
+const fromEv=e=>({id:e.id,e,t:e.n,r:meFix(e.r),c:e.c||'',v:e.v||'',g:e.g,kid:!!e.kid,free:!!e.free,pm:e.pm||0,ed:e.ed,tm:(e.t||[])[0]||'',u:e.u||''});
+let ITEMS=EV.map(fromEv),rows=null;
+const vbase=v=>String(v||'').replace(/\s*[\[(].*$/,'').trim();
+function build(rs){const seen=new Set(),out=[];
+ rs.forEach(x=>{const e=EVID[x[0]];const it=e?fromEv(e):{id:x[0],t:x[2],r:meFix(x[6]),c:'',v:x[7]||'',g:x[3],kid:kidok(x[11]),free:x[10]===0||/무료/.test(x[9]||''),pm:x[10]||0,ed:x[5],tm:[x[8],...(x[13]||[])].filter(t=>t&&t!=='·').join(' '),u:/^https?:/.test(x[12]||'')?x[12]:''};
+  const k=(it.t||'').replace(/\s+/g,'')+'|'+vbase(it.v);if(seen.has(k))return;seen.add(k);out.push(it)});
+ EV.forEach(e=>{if(!rs.some(x=>x[0]===e.id))out.push(fromEv(e))});return out}
+fetch('data/all_'+D.no+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{rows=j&&j.rows||[];if(rows.length)ITEMS=build(rows);window.__ciItems=ITEMS;fillSel();apply();res()}).catch(()=>{rows=[]});
+const on=()=>!!(P.r||P.i.length||P.o.length);
+const label=(p=P)=>[meRegLabel(p.r),...p.i,...p.o.map(k=>OPT.find(o=>o[0]==k)[1])].join(' · ');
+/* 막대 */
+box.innerHTML=`<div class="row"><span class="lb">내 맞춤</span><select aria-label="내 동네"></select><button type="button" class="tg" aria-expanded="false">분야·조건</button></div><div class="ch" role="group" aria-label="분야와 조건"><span class="lbl">분야 (여러 개 고를 수 있어요)</span>${INT.map(v=>`<button type="button" data-v="${esc(v)}">${esc(v)}</button>`).join('')}<span class="lbl">조건</span>${OPT.map(([v,t])=>`<button type="button" data-o="${v}">${esc(t)}</button>`).join('')}<button type="button" class="done" data-me="close">닫기</button></div><div class="out" aria-live="polite"></div>`;
+const sel=box.querySelector('select'),tgb=box.querySelector('.tg');
+function fillSel(){sel.innerHTML=meRegOptions(ITEMS.map(it=>({r:it.r,c:it.c,v:it.v})),'전국 (동네 고르기)');sel.value=P.r||'';if(sel.value!==(P.r||'')){sel.value=''}}
+fillSel();
+function sync(){sel.classList.toggle('on',!!P.r);const n=P.i.length+P.o.length;tgb.textContent=n?`분야·조건 ${n}`:'분야·조건';tgb.classList.toggle('on',!!n);
+ box.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',P.i.includes(b.dataset.v)));box.querySelectorAll('[data-o]').forEach(b=>b.setAttribute('aria-pressed',P.o.includes(b.dataset.o)))}
+function save(){try{localStorage.setItem('ci_me',JSON.stringify(P));localStorage.setItem('ci_reg',P.r||'전국')}catch(_){}}
+/* 페이지 다시 짜기: 색인을 커버 아래로 올리고, 색인·마감·추천을 같은 조건으로 거름 */
+const idx=$('#idx'),cov=$('.cov');const MOVE=idx?[idx,$('#find'),$('#sum'),$('#res'),$('#emp')].filter(Boolean):[];
+const mark=document.createComment('me-idx');if(idx)idx.parentNode.insertBefore(mark,idx);
+function lift(o){if(!MOVE.length||!cov)return;if(o){let a=cov;MOVE.forEach(n=>{a.after(n);a=n})}else{let a=mark;MOVE.forEach(n=>{a.after(n);a=n})}}
+function filt(){const o=on();
+ [['#ends','#endh'],['#picks',null]].forEach(([s,h])=>{const box2=$(s);if(!box2)return;let vis=0;box2.querySelectorAll('[data-i]').forEach(b=>{const e=EV[+b.dataset.i];const hide=o&&e&&!ok(fromEv(e));b.classList.toggle('me-hide',!!hide);if(!hide)vis++});
+  const head=h?$(h):box2.previousElementSibling;const none=o&&!vis;box2.classList.toggle('me-hide',none);if(head&&head.classList.contains('sec'))head.classList.toggle('me-hide',none)})}
+let IDXN=0;
+function apply(){IDXN=on()?EV.filter(e=>ok(fromEv(e))).length:0;if(on()&&IDXN){const r0=(P.r||'').split(':')[0];F.R=r0&&REG.includes(r0)?r0:'전국';F.G=0;F.P=e=>ok(fromEv(e));F.PL=label()}else{F.P=null;F.PL='';F.R='전국'}
+ run();lift(on()&&IDXN>0);filt();document.body.classList.toggle('me-on',on())}
+/* 결과 */
+const tmTxt=it=>it.tm?((it.tm.match(/\d{1,2}:\d\d/g)||[]).find(t=>{const h=+t.split(':')[0];return P.o.includes('eve')&&!P.o.includes('day')?h>=17:P.o.includes('day')&&!P.o.includes('eve')?h<17:true})||''):(it.ed?it.ed.slice(5).replace('-','.')+'까지':'');
+const prTxt=it=>it.free?'무료':it.pm?it.pm.toLocaleString()+'원~':'';
+const meta=it=>`<i>${[tmTxt(it),prTxt(it)].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('')}</i>`;
+function cards(L){const groups=new Map(),order=[];
+ L.forEach(it=>{const pre=(it.t||'').split(/,\s+/)[0];const k=pre.replace(/\s+/g,'')+'|'+vbase(it.v);if(!groups.has(k)){groups.set(k,[]);order.push(k)}groups.get(k).push(it)});
+ const live=g=>g.some(it=>!it.ed||it.ed>=sat)?1:0;const S=order.map(k=>groups.get(k)).sort((a,b)=>(!!b.some(x=>x.e)-!!a.some(x=>x.e))||(live(b)-live(a)));
+ return S.slice(0,16).map(g=>{const it=g[0];const where=esc([meRegLabel(it.r)===it.r?it.r:it.r,vbase(it.v)].filter(Boolean).join(' · '));
+  if(g.length>1&&!g[0].e){const pre=(it.t||'').split(/,\s+/)[0];return `<button type="button" class="gp" data-me="grp" data-q="${esc(pre)}"><em>${g.length}편 묶음</em><b>${esc(pre)}</b><small>${where}</small>${meta(it)}</button>`}
+  if(it.e)return `<button type="button" class="pk" data-i="${it.e.i}"><em>에디터 추천</em><b>${esc(it.t)}</b><small>${where}</small>${meta(it)}</button>`;
+  return `<a href="${esc(it.u||'#all')}"${it.u?' target="_blank" rel="noopener"':''}><b>${esc(it.t)}</b><small>${where}</small>${meta(it)}</a>`}).join('')}
+function res(){const out=box.querySelector('.out');
+ if(!on()){out.innerHTML='<p class="hi">동네와 관심 분야를 고르면 이 페이지가 그 조건으로 다시 정리돼요. 이 브라우저에 기억해 둘게요.</p>';return}
+ if(!rows){out.innerHTML=`<div class="rs"><b class="tl">${esc(label())}</b><span class="cn">불러오는 중…</span></div>`;return}
+ const L=ITEMS.filter(it=>ok(it));
+ let h=`<div class="rs"><b class="tl">${esc(label())}</b><span class="cn">이번 주 ${L.length}편</span>${L.length?'<a href="#all" data-me="all">모두 보기 →</a>':''}<button type="button" class="lk" data-me="reset">맞춤 해제</button></div>`;
+ if(L.length)h+=`<div class="st">${cards(L)}</div>`;
+ else{const up=(P.r||'').includes(':')?P.r.split(':')[0]:'';const nUp=up?ITEMS.filter(it=>ok(it,{...P,r:up})).length:0;const nNoCond=(P.i.length||P.o.length)?ITEMS.filter(it=>ok(it,{r:P.r,i:[],o:[]})).length:0;
+  h+=`<div class="zero"><b>${esc(meRegLabel(P.r))}에는 이번 주 조건에 맞는 공연·전시가 아직 없어요.</b>${up&&nUp?`<button type="button" class="lk" data-me="up">${esc(up)} 전체 ${nUp}편 보기</button>`:''}${nNoCond?`<button type="button" class="lk" data-me="clr">분야·조건 빼고 ${nNoCond}편 보기</button>`:''}${!nUp&&!nNoCond?'<button type="button" class="lk" data-me="reset">맞춤 해제</button>':''}</div>`}
+ if(P.r&&P.r.startsWith('서울:')){const unk=ITEMS.filter(it=>it.r==='서울'&&!meZone(it.c,it.v)&&ok(it,{...P,r:'서울'})).length;if(unk)h+=`<p class="nt">공연장 위치(구)를 확인하지 못한 서울 행사 ${unk}편은 <button type="button" class="lk" data-me="up">서울 전체</button>에서 보여요.</p>`}
+ if(L.length)h+=IDXN?`<p class="nt">아래 '에디터가 고른 작품'도 이 조건에 맞는 ${IDXN}편으로 추렸어요.</p>`:`<p class="nt">에디터가 고른 작품 중에는 이 조건에 맞는 게 없어서, 아래 색인은 전체로 보여요.</p>`;
+ out.innerHTML=h}
+function setR(v){P.r=v||'';sel.value=P.r;save();sync();apply();res()}
+window.__ciMeSetR=v=>setR(v==='전국'?'':v);
+window.__ciMeOff=()=>{P={r:'',i:[],o:[]};save();sync();apply();res()};
+sel.addEventListener('change',()=>setR(sel.value));
+box.addEventListener('click',ev=>{const b=ev.target.closest('button,a');if(!b||!box.contains(b))return;
+ if(b===tgb){const o=!box.classList.contains('open');box.classList.toggle('open',o);tgb.setAttribute('aria-expanded',o);ev.stopPropagation();return}
+ const m=b.dataset.me;
+ if(b.dataset.v){const i=P.i.indexOf(b.dataset.v);i<0?P.i.push(b.dataset.v):P.i.splice(i,1)}
+ else if(b.dataset.o){const i=P.o.indexOf(b.dataset.o);i<0?P.o.push(b.dataset.o):P.o.splice(i,1)}
+ else if(m==='close'){box.classList.remove('open');tgb.setAttribute('aria-expanded',false);ev.stopPropagation();return}
+ else if(m==='all'){presetAll('');return}
+ else if(m==='grp'){ev.preventDefault();ev.stopPropagation();location.hash='#all';presetAll(b.dataset.q);return}
+ else if(m==='up'){ev.stopPropagation();return setR(P.r.split(':')[0])}
+ else if(m==='clr'){P.i=[];P.o=[]}
+ else if(m==='reset'){ev.stopPropagation();return window.__ciMeOff()}
+ else return;
+ ev.stopPropagation();save();sync();apply();res()},true);
+/* 전체 목록(#all)으로 같은 조건 넘기기 */
+function presetAll(q){let n=0;const t=setInterval(()=>{const ar=document.getElementById('ar'),ag=document.getElementById('ag2');if(location.hash!=='#all'||!ar||!ar.options.length||!ag.options.length||!document.querySelector('#adch button')){if(++n>60)clearInterval(t);return}clearInterval(t);
+ const set=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v};const chk=(id,v)=>{const el=document.getElementById(id);if(el)el.checked=v};
+ ar.value=P.r||'';if(ar.value!==(P.r||''))ar.value=(P.r||'').split(':')[0];
+ if(P.i.length===1&&[...ag.options].some(o=>o.value===P.i[0]))ag.value=P.i[0];else if(P.i.length>1){let o=ag.querySelector('option[value="__me"]');if(!o){o=document.createElement('option');o.value='__me';ag.insertBefore(o,ag.options[1])}o.textContent='내 관심 분야 ('+P.i.join(', ')+')';ag.value='__me';window.__ciG=P.i.slice()}else ag.value='';
+ set('ak',P.o.includes('kid')?'kid':'');chk('afree',P.o.includes('free'));chk('acheap',P.o.includes('cheap'));chk('aend',P.o.includes('end'));
+ set('at',P.o.includes('day')&&!P.o.includes('eve')?'day':P.o.includes('eve')&&!P.o.includes('day')?'eve':'');set('aq',q||'');
+ const wk=document.querySelector('#adch [data-d="-1"]');if(wk&&wk.getAttribute('aria-pressed')!=='true')wk.click();
+ ar.dispatchEvent(new Event('input',{bubbles:true}))},100)}
+sync();apply();res();
+}catch(err){console.error('ci_me',err)}};
+</script>
+
+</body></html>
