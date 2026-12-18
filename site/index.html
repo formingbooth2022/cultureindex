@@ -354,7 +354,7 @@ function ldate(){const d=new Date();return `${d.getFullYear()}-${String(d.getMon
 function popt(sel,label,vals){sel.innerHTML=`<option value="">${label}</option>`+vals.map(v=>`<option>${pesc(v)}</option>`).join('')}
 const CI_C=Object.fromEntries(EV.map(e=>[e.id,e.c||'']));
 function drawAll(){const q=$('#aq').value.trim().toLowerCase(),r=$('#ar').value,g=$('#ag2').value,fr=$('#afree').checked,en=$('#aend').checked;const kd=$('#ak').value,tm=$('#at').value,so=$('#as').value;const kidok=a=>{if(!a)return false;if(/전체/.test(a))return true;let m=a.match(/(\d+)\s*개월/);if(m)return +m[1]<=60;m=a.match(/(\d+)\s*세/);return m?+m[1]<=5:false};const hrs=s=>(s||'').match(/\d{1,2}(?=:\d\d)/g)||[];
- const L=ALL.rows.filter(x=>(!q||(x[2]+' '+x[7]).toLowerCase().includes(q))&&(!r||meRegOk(r,meFix(x[6]),CI_C[x[0]]||'',x[7]))&&(!g||(g=='__me'?(window.__ciG||[]).includes(x[3]):x[3]==g))&&(!fr||x[10]===0||/무료/.test(x[9]))&&(!$('#acheap').checked||x[10]===0||/무료/.test(x[9])||(x[10]>0&&x[10]<=10000))&&(!en||(x[5]&&dd(x[5],D.date)>=0&&dd(x[5],D.date)<=1))&&(!kd||kidok(x[11]))&&(!ALL.week||DAY<0||(x[13]&&x[13][DAY]))&&(!tm||hrs(ALL.week&&DAY<0?[x[8],...(x[13]||[])].filter(t=>t&&t!=='·').join(' '):tmOf(x)).some(h=>tm=='day'?+h<17:+h>=17)));
+ const L=ALL.rows.filter(x=>(!q||(x[2]+' '+x[7]).toLowerCase().includes(q))&&(!r||meRegOk(r,meFix(x[6]),CI_C[x[0]]||x[14]||'',x[7]))&&(!g||(g=='__me'?(window.__ciG||[]).includes(x[3]):x[3]==g))&&(!fr||x[10]===0||/무료/.test(x[9]))&&(!$('#acheap').checked||x[10]===0||/무료/.test(x[9])||(x[10]>0&&x[10]<=10000))&&(!en||(x[5]&&dd(x[5],D.date)>=0&&dd(x[5],D.date)<=1))&&(!kd||kidok(x[11]))&&(!ALL.week||DAY<0||(x[13]&&x[13][DAY]))&&(!tm||hrs(ALL.week&&DAY<0?[x[8],...(x[13]||[])].filter(t=>t&&t!=='·').join(' '):tmOf(x)).some(h=>tm=='day'?+h<17:+h>=17)));
  if(so=='p')L.sort((a,b)=>(a[10]??1e9)-(b[10]??1e9));else if(so=='e')L.sort((a,b)=>(a[5]||'9').localeCompare(b[5]||'9'));
  $('#acnt').textContent=(ALL.week?(DAY<0?'이번 주 ':`${dlab(DAY)} `):'')+`${L.length}편이 있어요`;
  $('#alist').innerHTML=L.slice(0,shown).map(x=>{const free=x[10]===0||/무료/.test(x[9]);const per=x[4]&&x[5]&&x[4]!=x[5]?`${pmd(x[4])}–${pmd(x[5])}`:pmd(x[5]||x[4]);const t=x[12]&&/^https?:/.test(x[12])?`<a href="${pesc(x[12])}" target="_blank" rel="noopener">${pesc(x[2])}</a>`:pesc(x[2]);
@@ -368,7 +368,7 @@ function chips(){const A=ALL,box=$('#adch');if(!A.week){box.hidden=true;return}c
 function sub(){const A=ALL;if(!A.week){const T2=dt(D.date);$('#allSub').textContent=`${T2.m}월 ${T2.d}일 ${T2.w}요일, 전국에서 ${A.rows.length}편의 공연·전시가 열려요.`;return}
  $('#allSub').textContent=DAY<0?`${dlab(0)}부터 ${dlab(6)}까지, 전국에서 ${A.rows.length}편의 공연·전시가 열려요. 날짜를 누르면 그날 열리는 것만 보여요.`:`${dlab(DAY)}, 전국에서 ${A.rows.filter(x=>x[13]&&x[13][DAY]).length}편의 공연·전시가 열려요.`}
 async function openAll(){const A=await loadAll();chips();sub();
- if(!$('#ar').options.length){$('#ar').innerHTML=meRegOptions(A.rows.map(x=>({r:meFix(x[6]),c:CI_C[x[0]]||'',v:x[7]})),'전체 지역');popt($('#ag2'),'전체 장르',[...new Set(A.rows.map(x=>x[3]))].sort());
+ if(!$('#ar').options.length){$('#ar').innerHTML=meRegOptions(A.rows.map(x=>({r:meFix(x[6]),c:CI_C[x[0]]||x[14]||'',v:x[7]})),'전체 지역');popt($('#ag2'),'전체 장르',[...new Set(A.rows.map(x=>x[3]))].sort());
   ['aq','ar','ag2','afree','acheap','aend','ak','at','as'].forEach(id=>$('#'+id).addEventListener('input',()=>{shown=60;drawAll()}));$('#amore').onclick=()=>{shown+=60;drawAll()}}
  drawAll()}
 function drawGr(){const q=$('#gq').value.trim().toLowerCase(),k=$('#gk').value,o=$('#go').value,today=ldate();
@@ -499,7 +499,7 @@ let ITEMS=EV.map(fromEv),rows=null;
 const vbase=v=>String(v||'').replace(/\s*[\[(].*$/,'').trim();
 const TODAY=(()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`})();
 function build(rs){const seen=new Set(),out=[];
- rs.forEach(x=>{const e=EVID[x[0]];const it=e?fromEv(e):{id:x[0],t:x[2],r:meFix(x[6]),c:'',v:x[7]||'',g:x[3],kid:kidok(x[11]),free:x[10]===0||/무료/.test(x[9]||''),pm:x[10]||0,sd:x[4],ed:x[5],tm:[x[8],...(x[13]||[])].filter(t=>t&&t!=='·').join(' '),u:/^https?:/.test(x[12]||'')?x[12]:''};
+ rs.forEach(x=>{const e=EVID[x[0]];const it=e?fromEv(e):{id:x[0],t:x[2],r:meFix(x[6]),c:x[14]||'',v:x[7]||'',g:x[3],kid:kidok(x[11]),free:x[10]===0||/무료/.test(x[9]||''),pm:x[10]||0,sd:x[4],ed:x[5],tm:[x[8],...(x[13]||[])].filter(t=>t&&t!=='·').join(' '),u:/^https?:/.test(x[12]||'')?x[12]:''};
   if(it.ed&&it.ed<TODAY&&!it.e)return;const k=(it.t||'').replace(/\s+/g,'')+'|'+vbase(it.v);if(seen.has(k))return;seen.add(k);out.push(it)});
  EV.forEach(e=>{if(!rs.some(x=>x[0]===e.id))out.push(fromEv(e))});return out}
 fetch('data/all_'+D.no+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{rows=j&&j.rows||[];if(rows.length)ITEMS=build(rows);window.__ciItems=ITEMS;fillSel();apply();res()}).catch(()=>{rows=[];draw()});
