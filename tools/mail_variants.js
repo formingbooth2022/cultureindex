@@ -221,7 +221,7 @@ function vB2_(m, sub, wk, L) {
   var hdr = h; h = '';
   // 편집자 노트
   var note = [theme[1]];
-  if (last.length) note.push('특히 ' + last.map(function (x) { return '‘' + String(x.n).replace(/\s*\[[^\]]*\]\s*$/, '') + '’'; }).slice(0, 2).join(', ') + '은(는) 이번 주가 마지막이에요.');
+  if (last.length) note.push('이번 주가 마지막인 것도 있어요. ' + last.map(function (x) { return '‘' + String(x.n).replace(/\s*\[[^\]]*\]\s*$/, '') + '’'; }).slice(0, 2).join(', ') + '.');
   note.push('토요일 하루만 놓고 봐도 갈 수 있는 곳이 ' + satN + P.unit + '이라, 아래 달력에서 가능한 날을 먼저 보고 고르시면 돼요.');
   h += '<tr><td style="background:#fff;padding:26px 26px 6px;' + VF + '"><div style="font-size:12px;font-weight:900;letter-spacing:2px;color:' + s.color + '">편집자 노트</div>'
      + '<div style="font-size:16.5px;line-height:1.8;color:#222;margin-top:8px">' + note.map(mlEsc_).join(' ').replace(/‘/g, '‘') + '</div>'
