@@ -19,6 +19,17 @@ article p{margin:0 0 1.15em}article h2{font-size:21px;margin:34px 0 12px;padding
 .list{list-style:none;padding:0;margin:0;border-top:2px solid var(--k)}.list li{border-bottom:1px solid #ccc;padding:16px 0}.list a{font-weight:800;font-size:19px;color:var(--k);text-decoration:none;line-height:1.4}.list a:hover{color:var(--a)}.list small{display:block;color:var(--m);font-size:13px;margin-top:4px}
 footer{background:var(--k);color:#cfcdc6;font-size:13.5px;line-height:1.7;padding:36px var(--px) 50px}footer a{color:#fff}footer p{max-width:760px;margin:0 auto 8px}
 .pol h2{font-size:20px;margin:30px 0 10px}.pol li{margin:4px 0}
+
+.ecards{margin:40px 0 0;border-top:2px solid var(--k);padding-top:14px}.ecards h3{font-size:19px;font-weight:900;letter-spacing:-.03em;margin:0 0 14px}
+.egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.ecard{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:start;padding:12px;border:1px solid #0002;background:#fff;text-decoration:none;color:var(--k);transition:border-color .2s,transform .2s}
+a.ecard:hover{border-color:var(--k);transform:translateY(-2px)}
+.ecard .eimg{display:block;width:96px}.ecard .eimg img{width:96px;aspect-ratio:3/4;object-fit:cover;display:block;background:#e7e5df}.ecard .noimg{display:flex;width:96px;aspect-ratio:3/4;align-items:center;justify-content:center;background:#e7e5df;font-size:13px;font-weight:800;color:var(--m)}
+.ecard .etx{display:flex;flex-direction:column;gap:3px;min-width:0}.ecard b{font-size:16.5px;line-height:1.35;letter-spacing:-.02em}
+.ecard .ewh{font-size:14px;font-weight:800;color:var(--a)}.ecard .epl{font-size:13.5px;color:var(--m);line-height:1.45}
+.ecard .ech{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.ecard .ech i{font-style:normal;font-size:12px;font-weight:700;background:var(--bg);border:1px solid #0001;padding:1px 8px}
+.ecard .emo{font-size:12.5px;font-weight:800;margin-top:4px}
+@media(max-width:600px){.egrid{grid-template-columns:1fr}.ecard{grid-template-columns:80px 1fr}.ecard .eimg,.ecard .eimg img,.ecard .noimg{width:80px}}
 </style></head><body>
 <header class="top"><a class="wm" href="/">Culture Index<span>.</span></a><nav><a href="/news/">기사</a><a href="/guide/">모아보기</a><a href="/#all">전체 행사</a></nav></header>
 <main class="pol"><p class="kick">컬처 인덱스</p><h1>청소년보호정책</h1>

@@ -35,6 +35,17 @@ article p{margin:0 0 1.15em}article h2{font-size:21px;margin:34px 0 12px;padding
 .list{list-style:none;padding:0;margin:0;border-top:2px solid var(--k)}.list li{border-bottom:1px solid #ccc;padding:16px 0}.list a{font-weight:800;font-size:19px;color:var(--k);text-decoration:none;line-height:1.4}.list a:hover{color:var(--a)}.list small{display:block;color:var(--m);font-size:13px;margin-top:4px}
 footer{background:var(--k);color:#cfcdc6;font-size:13.5px;line-height:1.7;padding:36px var(--px) 50px}footer a{color:#fff}footer p{max-width:760px;margin:0 auto 8px}
 .pol h2{font-size:20px;margin:30px 0 10px}.pol li{margin:4px 0}
+
+.ecards{margin:40px 0 0;border-top:2px solid var(--k);padding-top:14px}.ecards h3{font-size:19px;font-weight:900;letter-spacing:-.03em;margin:0 0 14px}
+.egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.ecard{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:start;padding:12px;border:1px solid #0002;background:#fff;text-decoration:none;color:var(--k);transition:border-color .2s,transform .2s}
+a.ecard:hover{border-color:var(--k);transform:translateY(-2px)}
+.ecard .eimg{display:block;width:96px}.ecard .eimg img{width:96px;aspect-ratio:3/4;object-fit:cover;display:block;background:#e7e5df}.ecard .noimg{display:flex;width:96px;aspect-ratio:3/4;align-items:center;justify-content:center;background:#e7e5df;font-size:13px;font-weight:800;color:var(--m)}
+.ecard .etx{display:flex;flex-direction:column;gap:3px;min-width:0}.ecard b{font-size:16.5px;line-height:1.35;letter-spacing:-.02em}
+.ecard .ewh{font-size:14px;font-weight:800;color:var(--a)}.ecard .epl{font-size:13.5px;color:var(--m);line-height:1.45}
+.ecard .ech{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.ecard .ech i{font-style:normal;font-size:12px;font-weight:700;background:var(--bg);border:1px solid #0001;padding:1px 8px}
+.ecard .emo{font-size:12.5px;font-weight:800;margin-top:4px}
+@media(max-width:600px){.egrid{grid-template-columns:1fr}.ecard{grid-template-columns:80px 1fr}.ecard .eimg,.ecard .eimg img,.ecard .noimg{width:80px}}
 """
 
 FOOT_LINKS = ('<a href="/pages/ethics.html">윤리강령</a> · <a href="/pages/correction.html">정정·반론 보도 절차</a> · '
@@ -64,6 +75,54 @@ def esc(s):
     return html.escape(str(s or ''))
 
 
+EVM = {}
+def load_evm(root):
+    for f in glob.glob(f'{root}/data/all_*.json'):
+        try:
+            j = json.load(open(f)); C = j.get('cols') or []
+            for r in j.get('rows', []):
+                d = dict(zip(C, r)); EVM.setdefault(d.get('id'), {'id': d.get('id'), 'n': d.get('t'), 'g': d.get('g'), 'r': d.get('r'), 'c': d.get('c'), 'v': d.get('v'), 'p': d.get('p'), 'pm': d.get('pm'), 'a': d.get('age'), 'sd': d.get('sd'), 'ed': d.get('ed'), 'tm': d.get('tm'), 'u': d.get('u')})
+        except Exception:
+            pass
+    for f in glob.glob(f'{root}/data/No.*.json'):
+        try:
+            d = json.load(open(f))
+            for e in (d.get('ev') or []) + (d.get('xev') or []):
+                if isinstance(e, dict) and e.get('id'):
+                    EVM[e['id']] = {**EVM.get(e['id'], {}), **e}
+        except Exception:
+            pass
+
+def ev_cards(a, root):
+    ids = [i for i in (a.get('ids') or []) if isinstance(i, str)]
+    infos = [l.split(' | ') for l in (a.get('info') or []) if isinstance(l, str)]
+    nz = lambda x: ''.join(ch for ch in (x or '') if ch.isalnum())
+    def inf(n):
+        for f in infos:
+            k = nz(f[0])
+            if k and (k in nz(n) or nz(n) in k): return f
+        return None
+    cards = []; used = set()
+    for i in ids:
+        e = EVM.get(i) or EVM.get(i.split('@')[0])
+        if not e: continue
+        f = inf(e.get('n')) or []
+        if f: used.add(id(f))
+        img = e.get('img') or (f'posters/{i.split("@")[0]}.jpg' if os.path.exists(f'{root}/posters/{i.split("@")[0]}.jpg') else '')
+        pic = f'<img src="/{esc(img)}" alt="{esc(e.get("n"))} 포스터" loading="lazy">' if img else f'<span class="noimg">{esc(e.get("g") or "공연")}</span>'
+        when = f[1] if len(f) > 1 else (e.get('tm') or ', '.join(e.get('t') or []) if isinstance(e.get('t'), list) else e.get('tm') or '') or ((e.get('sd') or '')[5:].replace('-', '.') + ('–' + (e.get('ed') or '')[5:].replace('-', '.') if e.get('ed') and e.get('ed') != e.get('sd') else ''))
+        place = ' · '.join(x for x in [e.get('c') or e.get('r'), e.get('v')] if x)
+        chips = [x for x in (f[3:] if len(f) > 3 else [e.get('a'), e.get('p')]) if x]
+        href = e.get('u') or ''
+        tag = f'<a class="ecard" href="{esc(href)}" target="_blank" rel="noopener">' if href.startswith('http') else '<div class="ecard">'
+        cards.append(tag + f'<span class="eimg">{pic}</span><span class="etx"><b>{esc(e.get("n"))}</b><span class="ewh">{esc(when)}</span><span class="epl">{esc(place)}</span><span class="ech">' + ''.join(f'<i>{esc(c)}</i>' for c in chips) + '</span>' + ('<span class="emo">공식 안내·예매 ↗</span>' if href.startswith('http') else '') + '</span>' + ('</a>' if href.startswith('http') else '</div>'))
+    for f in infos:
+        if id(f) in used: continue
+        cards.append('<div class="ecard"><span class="eimg"><span class="noimg">정보</span></span><span class="etx"><b>' + esc(f[0]) + '</b>' + (f'<span class="ewh">{esc(f[1])}</span>' if len(f) > 1 else '') + (f'<span class="epl">{esc(f[2])}</span>' if len(f) > 2 else '') + '<span class="ech">' + ''.join(f'<i>{esc(x)}</i>' for x in f[3:]) + '</span></span></div>')
+    if not cards: return ''
+    head = f'이 기사에 나온 {len(cards)}편' if len(cards) > 1 else '관람 정보'
+    return f'<section class="ecards"><h3>{head}</h3><div class="egrid">' + ''.join(cards) + '</div></section>'
+
 def article_html(no, a):
     paras = []
     for p in a.get('b') or []:
@@ -80,10 +139,7 @@ def article_html(no, a):
     fig = ''
     if a.get('img'):
         fig = f'<figure><img src="/{esc(a["img"])}" alt="{esc(a.get("t"))} 관련 포스터"><figcaption>포스터 · KOPIS 공연예술통합전산망</figcaption></figure>'
-    info = ''
-    if a.get('info'):
-        rows = ''.join(f'<p>{esc(l.replace(" | ", " · "))}</p>' for l in a['info'])
-        info = f'<div class="box"><h3>관람 정보</h3>{rows}</div>'
+    info = ev_cards(a, ROOT)
     src = ''
     if a.get('src'):
         src = '<div class="box"><h3>출처</h3><ol>' + ''.join(f'<li>{esc(s)}</li>' for s in a['src']) + '</ol></div>'
@@ -265,6 +321,7 @@ def main():
     os.makedirs(f'{ROOT}/news', exist_ok=True)
     for f in glob.glob(f'{ROOT}/news/*.html'):
         os.remove(f)
+    load_evm(ROOT)
     items = []
     art_by_ev = {}
     for f in sorted(glob.glob(f'{ROOT}/data/No.*.json')):
