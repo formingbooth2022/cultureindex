@@ -605,7 +605,7 @@ function testMail2() {
 /* ───────── 2안 3차: 진짜 달력(월~일 7칸, 기간 막대) · 큰 카피 · INDEX 탭 ───────── */
 function vCopy_(P, see, last, fresh, short, free) {
   // [큰 카피, 작은 설명] — 문장은 카피, 숫자는 모두 데이터
-  if (short.length >= 2) return ['이번 주말만<br>열리는 무대.', P.reg + '에서 2~4일만 여는 ' + mlEsc_(P.il) + ' ' + short.length + '편. 다음 주엔 없어요.'];
+  if (short.length >= 2) return ['이번 주말만<br>열리는 무대.', P.reg + '에서 4일 이하로 짧게 여는 ' + mlEsc_(P.il) + ' ' + short.length + '편. 다음 주엔 없어요.'];
   if (last.length >= 2) return ['이번 주,<br>막이 내린다.', P.reg + '에서 이번 주에 끝나는 ' + last.length + '편부터 골랐어요.'];
   if (free.length >= 2) return ['0원으로<br>꽉 찬 주말.', P.reg + '에서 무료로 볼 수 있는 ' + free.length + '곳.'];
   return ['막 열린<br>무대부터.', P.reg + '에서 이번 주 새로 시작한 ' + fresh.length + '편.'];
