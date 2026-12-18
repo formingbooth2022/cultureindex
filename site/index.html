@@ -427,6 +427,53 @@ $('#cpy').onclick=async()=>{const txt=[...document.querySelectorAll('.sf li')].m
 .me-hide{display:none!important}
 #pg-all .flt label{min-height:40px;display:inline-flex;align-items:center;gap:6px;padding:0 4px}
 #pg-all .flt input[type=checkbox]{width:18px;height:18px}
+
+#me .off{display:none;flex:none;height:38px;padding:0 10px;border:0;background:none;font:inherit;font-size:13px;font-weight:800;color:var(--m,#666);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+body.me-on #me .off{display:block}
+body.me-on .me-x{display:none!important}
+body.me-on #mast .dock{display:none}
+@media (max-width:400px){header.nav .wm{white-space:nowrap;font-size:19px!important;letter-spacing:-.03em}header.nav .mine{white-space:nowrap;font-size:12px!important;padding:6px 9px!important}.nm{font-size:44px!important}}
+body.me-on #mast .nm{font-size:clamp(44px,7vw,96px)!important;padding-bottom:6px}
+#my{max-width:1040px}
+body.me-on #me{border-bottom:0}
+#my{padding:0 var(--px,20px) 56px;max-width:1240px;margin:0 auto}
+#my[hidden]{display:none}
+#my .yh{padding:26px 0 18px;border-bottom:2px solid var(--k,#111)}
+#my .yk{margin:0 0 6px;font-size:12.5px;font-weight:800;color:var(--m,#666)}
+#my .yh h2{margin:0;font-size:clamp(28px,6vw,52px);font-weight:900;letter-spacing:-.04em;line-height:1.08;word-break:keep-all}
+#my .ys{margin:10px 0 0;font-size:15px;color:var(--m,#555)}#my .ys b{color:var(--k,#111);font-weight:900}
+#my .yh3{display:flex;align-items:baseline;gap:8px;margin:40px 0 12px;padding-bottom:10px;border-bottom:1px solid var(--k,#111);font-size:20px;font-weight:900;letter-spacing:-.03em}
+#my .yh3 small{font-size:13px;font-weight:700;color:var(--m,#666)}
+#my .yn{margin:10px 0 0;font-size:14px;line-height:1.6;color:var(--m,#555)}
+#my .yload{padding:40px 0;color:var(--m,#666)}
+#my .yz{margin-top:20px;padding:14px 16px;border:1.5px dashed var(--k,#111);font-size:15px;line-height:1.6}#my .yz b{display:block;margin-bottom:6px}
+#my .ylk{font:inherit;font-weight:850;color:var(--a,#1f3cff);background:none;border:0;padding:8px 0;margin-right:16px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-align:left}
+#my .yas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px 24px}
+#my .ya{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:start;padding:12px 0;border:0;border-bottom:1px solid #ccc;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer;min-width:0}
+#my .ya:not(:has(img)){grid-template-columns:minmax(0,1fr)}
+#my .ya img{width:96px;aspect-ratio:3/4;object-fit:cover;display:block;background:#ddd}
+#my .ya>span{display:flex;flex-direction:column;gap:5px;min-width:0}
+#my .ya i{font-style:normal;font-size:12px;font-weight:800;color:var(--a,#1f3cff)}
+#my .ya b{font-size:17px;font-weight:850;line-height:1.38;letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere}
+#my .ya em{font-style:normal;font-size:13.5px;line-height:1.55;color:#444;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#my .ya:hover b{text-decoration:underline}
+#my .yg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:36px 20px;overflow-x:clip}
+@media (max-width:560px){#my .yg{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 14px}}
+#my .yl{list-style:none;margin:0;padding:0}
+#my .yl li{display:grid;gap:4px 16px;padding:13px 0;border-bottom:1px solid #ccc;align-items:baseline}
+#my .yl .g{font-size:12px;font-weight:800}
+#my .yl .t{font-size:16.5px;font-weight:700;line-height:1.4;word-break:keep-all}
+#my .yl .t a{color:inherit;text-decoration:none}#my .yl .t a::after{content:" ↗";font-size:.8em;color:var(--a)}
+#my .yl .m{grid-column:2;font-size:13px;color:#444;line-height:1.5}
+#my .yl .p{font-size:13px;font-weight:700;text-align:right;white-space:nowrap}#my .yl .p.fr{color:var(--a)}
+#my .yl li{grid-template-columns:84px minmax(0,1fr) auto}
+#my .yl .t{overflow-wrap:anywhere;min-width:0}
+#my .yl .g em{font-style:normal;color:var(--a,#1f3cff)}
+#my .yl .yt{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer;font-weight:inherit}
+#my .yl .yt:hover{text-decoration:underline}
+@media (max-width:480px){#my .yl li{grid-template-columns:minmax(0,1fr) auto}#my .yl .g{grid-column:1/-1}#my .yl .m{grid-column:1/-1}}
+#my .ymore{display:block;width:100%;margin-top:16px;height:48px;border:1.5px solid var(--k,#111);background:#fff;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+#my .yf{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:40px;padding-top:16px;border-top:2px solid var(--k,#111)}
 </style>
 <script>
 window.__ci=function(C){try{
@@ -447,56 +494,80 @@ const oOk=(o,it)=>o.every(k=>k==='kid'?it.kid:k==='free'?it.free:k==='cheap'?(it
 const ok=(it,p=P)=>meRegOk(p.r,it.r,it.c,it.v)&&(!p.i.length||p.i.includes(it.g))&&oOk(p.o,it);
 /* 행사 목록: 이번 주 전체(rows) 기준, 에디터 추천 표시. 같은 공연은 한 번만 */
 const EVID={};EV.forEach(e=>{if(e.id)EVID[e.id]=e});
-const fromEv=e=>({id:e.id,e,t:e.n,r:meFix(e.r),c:e.c||'',v:e.v||'',g:e.g,kid:!!e.kid,free:!!e.free,pm:e.pm||0,ed:e.ed,tm:(e.t||[])[0]||'',u:e.u||''});
+const fromEv=e=>({id:e.id,e,t:e.n,r:meFix(e.r),c:e.c||'',v:e.v||'',g:e.g,kid:!!e.kid,free:!!e.free,pm:e.pm||0,sd:e.sd,ed:e.ed,tm:(e.t||[])[0]||'',u:e.u||''});
 let ITEMS=EV.map(fromEv),rows=null;
 const vbase=v=>String(v||'').replace(/\s*[\[(].*$/,'').trim();
+const TODAY=(()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`})();
 function build(rs){const seen=new Set(),out=[];
- rs.forEach(x=>{const e=EVID[x[0]];const it=e?fromEv(e):{id:x[0],t:x[2],r:meFix(x[6]),c:'',v:x[7]||'',g:x[3],kid:kidok(x[11]),free:x[10]===0||/무료/.test(x[9]||''),pm:x[10]||0,ed:x[5],tm:[x[8],...(x[13]||[])].filter(t=>t&&t!=='·').join(' '),u:/^https?:/.test(x[12]||'')?x[12]:''};
-  const k=(it.t||'').replace(/\s+/g,'')+'|'+vbase(it.v);if(seen.has(k))return;seen.add(k);out.push(it)});
+ rs.forEach(x=>{const e=EVID[x[0]];const it=e?fromEv(e):{id:x[0],t:x[2],r:meFix(x[6]),c:'',v:x[7]||'',g:x[3],kid:kidok(x[11]),free:x[10]===0||/무료/.test(x[9]||''),pm:x[10]||0,sd:x[4],ed:x[5],tm:[x[8],...(x[13]||[])].filter(t=>t&&t!=='·').join(' '),u:/^https?:/.test(x[12]||'')?x[12]:''};
+  if(it.ed&&it.ed<TODAY&&!it.e)return;const k=(it.t||'').replace(/\s+/g,'')+'|'+vbase(it.v);if(seen.has(k))return;seen.add(k);out.push(it)});
  EV.forEach(e=>{if(!rs.some(x=>x[0]===e.id))out.push(fromEv(e))});return out}
-fetch('data/all_'+D.no+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{rows=j&&j.rows||[];if(rows.length)ITEMS=build(rows);window.__ciItems=ITEMS;fillSel();apply();res()}).catch(()=>{rows=[]});
+fetch('data/all_'+D.no+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{rows=j&&j.rows||[];if(rows.length)ITEMS=build(rows);window.__ciItems=ITEMS;fillSel();apply();res()}).catch(()=>{rows=[];draw()});
 const on=()=>!!(P.r||P.i.length||P.o.length);
 const label=(p=P)=>[meRegLabel(p.r),...p.i,...p.o.map(k=>OPT.find(o=>o[0]==k)[1])].join(' · ');
 /* 막대 */
-box.innerHTML=`<div class="row"><span class="lb">내 맞춤</span><select aria-label="내 동네"></select><button type="button" class="tg" aria-expanded="false">분야·조건</button></div><div class="ch" role="group" aria-label="분야와 조건"><span class="lbl">분야 (여러 개 고를 수 있어요)</span>${INT.map(v=>`<button type="button" data-v="${esc(v)}">${esc(v)}</button>`).join('')}<span class="lbl">조건</span>${OPT.map(([v,t])=>`<button type="button" data-o="${v}">${esc(t)}</button>`).join('')}<button type="button" class="done" data-me="close">닫기</button></div><div class="out" aria-live="polite"></div>`;
+box.innerHTML=`<div class="row"><span class="lb">내 맞춤</span><select aria-label="내 동네"></select><button type="button" class="tg" aria-expanded="false">분야·조건</button><button type="button" class="off" data-me="reset" aria-label="맞춤 해제">해제</button></div><div class="ch" role="group" aria-label="분야와 조건"><span class="lbl">분야 (여러 개 고를 수 있어요)</span>${INT.map(v=>`<button type="button" data-v="${esc(v)}">${esc(v)}</button>`).join('')}<span class="lbl">조건</span>${OPT.map(([v,t])=>`<button type="button" data-o="${v}">${esc(t)}</button>`).join('')}<button type="button" class="done" data-me="close">닫기</button></div><div class="out" aria-live="polite"></div>`;
 const sel=box.querySelector('select'),tgb=box.querySelector('.tg');
 function fillSel(){sel.innerHTML=meRegOptions(ITEMS.map(it=>({r:it.r,c:it.c,v:it.v})),'전국 (동네 고르기)');sel.value=P.r||'';if(sel.value!==(P.r||'')){sel.value=''}}
 fillSel();
 function sync(){sel.classList.toggle('on',!!P.r);const n=P.i.length+P.o.length;tgb.textContent=n?`분야·조건 ${n}`:'분야·조건';tgb.classList.toggle('on',!!n);
  box.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',P.i.includes(b.dataset.v)));box.querySelectorAll('[data-o]').forEach(b=>b.setAttribute('aria-pressed',P.o.includes(b.dataset.o)))}
 function save(){try{localStorage.setItem('ci_me',JSON.stringify(P));localStorage.setItem('ci_reg',P.r||'전국')}catch(_){}}
-/* 페이지 다시 짜기: 색인을 커버 아래로 올리고, 색인·마감·추천을 같은 조건으로 거름 */
-const idx=$('#idx'),cov=$('.cov');const MOVE=idx?[idx,$('#find'),$('#sum'),$('#res'),$('#emp')].filter(Boolean):[];
-const mark=document.createComment('me-idx');if(idx)idx.parentNode.insertBefore(mark,idx);
-function lift(o){if(!MOVE.length||!cov)return;if(o){let a=cov;MOVE.forEach(n=>{a.after(n);a=n})}else{let a=mark;MOVE.forEach(n=>{a.after(n);a=n})}}
-function filt(){const o=on();
- [['#ends','#endh'],['#picks',null]].forEach(([s,h])=>{const box2=$(s);if(!box2)return;let vis=0;box2.querySelectorAll('[data-i]').forEach(b=>{const e=EV[+b.dataset.i];const hide=o&&e&&!ok(fromEv(e));b.classList.toggle('me-hide',!!hide);if(!hide)vis++});
-  const head=h?$(h):box2.previousElementSibling;const none=o&&!vis;box2.classList.toggle('me-hide',none);if(head&&head.classList.contains('sec'))head.classList.toggle('me-hide',none)})}
-let IDXN=0;
-function apply(){IDXN=on()?EV.filter(e=>ok(fromEv(e))).length:0;if(on()&&IDXN){const r0=(P.r||'').split(':')[0];F.R=r0&&REG.includes(r0)?r0:'전국';F.G=0;F.P=e=>ok(fromEv(e));F.PL=label()}else{F.P=null;F.PL='';F.R='전국'}
- run();lift(on()&&IDXN>0);filt();document.body.classList.toggle('me-on',on())}
+/* 맞춤일 때 숨길 기존 지면 */
+{const HQ=['#tick','.cov','#news','#ag','#nums','.hub','#endh','#ends','#picks','#idx','#find','#sum','#res','#emp','.calall','.arch','.nl','#orgs','#about'];HQ.forEach(q=>document.querySelectorAll(q).forEach(n=>n.classList.add('me-x')));const st=document.createElement('style');st.textContent='body.me-on :is('+HQ.join(',')+'){display:none!important}';document.head.append(st)}
+{const pk=$('#picks');if(pk&&pk.previousElementSibling&&pk.previousElementSibling.classList.contains('sec'))pk.previousElementSibling.classList.add('me-x')}
+/* 맞춤 중에 숨긴 지면으로 가는 링크를 누르면 맞춤을 풀고 그곳으로 */
+document.addEventListener('click',ev=>{if(!document.body.classList.contains('me-on'))return;const a=ev.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute('href').slice(1);if(!id||['all','grants','submit'].includes(id))return;const t=document.getElementById(id);if(t&&t.closest('.me-x,[class*="me-x"]')||t&&getComputedStyle(t).display==='none'){PAUSE=true;draw();res();setTimeout(()=>t.scrollIntoView(),50)}},true);
+/* 맞춤 지면: 고르면 홈페이지 전체를 그 사람 것만으로 다시 짠다 */
+const my=document.createElement('section');my.id='my';my.setAttribute('aria-label','내 맞춤 지면');box.after(my);
+let ARTS=null;const ISS={};
+function loadArts(){if(ARTS)return Promise.resolve(ARTS);
+ return fetch('data/feed.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{items:[]}).then(f=>{const items=(f.items||[]).filter(x=>{const d=x.at&&new Date(x.at.replace(' ','T'));return !d||d<=new Date()});
+  const nos=[...new Set(items.map(x=>x.no))];
+  return Promise.all(nos.map(no=>no===D.no?Promise.resolve(D):fetch('data/'+no+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null))).then(ds=>{ds.forEach((d,k)=>{if(d)ISS[nos[k]]=d});
+   ARTS=items.map(x=>{const d=ISS[x.no];const a=d&&(d.art||[]).find(y=>y.id===x.aid)||{};return {...x,ids:a.ids||[],txt:[x.t,x.d,...(a.info||[])].join(' ')}});return ARTS})}).catch(()=>{ARTS=[];return ARTS})}
+const byId={};const idx2=()=>{ITEMS.forEach(it=>{byId[it.id]=it})};
+const regWords=r=>{if(!r)return [];const[a,b]=r.split(':');if(!b)return a==='광주·전남'?['광주','전남','전라남도']:[a];if(a==='서울')return MEZONE[b].split(' ').map(g=>g+'구').concat(MEVGU.filter(([re,g])=>MEZONE[b].split(' ').includes(g)).length?[]:[]);return [b]};
+function artOk(x){const rel=(x.ids||[]).map(id=>byId[id]||byId[String(id).split('@')[0]]).filter(Boolean);
+ const pr={...P,o:[]};
+ if(x.s!=='기획'&&rel.length)return rel.some(it=>ok(it,pr));
+ if(!P.r)return !P.i.length||rel.some(it=>P.i.includes(it.g));
+ const t=x.txt||'';return regWords(P.r).some(w=>t.includes(w))}
+const ago=s=>{if(!s)return'';const d=new Date(s.replace(' ','T'));return `${d.getMonth()+1}.${d.getDate()}`};
+const aCard=x=>`<button type="button" class="ya" data-f="${esc(x.id)}">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:''}<span><i>${esc(x.s)} · ${esc(ago(x.at))}</i><b>${esc(x.t)}</b><em>${esc(x.d)}</em></span></button>`;
+const row=it=>{const pre=(it.t||'');const per=it.ed?(it.ed.slice(5).replace('-','.')+'까지'):'';
+ const t=it.e?`<button type="button" class="yt" data-i="${it.e.i}">${esc(pre)}</button>`:it.u?`<a href="${esc(it.u)}" target="_blank" rel="noopener">${esc(pre)}</a>`:esc(pre);
+ return `<li><span class="g">${esc(it.g)}${it.e?' <em>추천</em>':''}</span><span class="t">${t}</span><span class="p${it.free?' fr':''}">${esc(prTxt(it))}</span><span class="m">${esc([vbase(it.v),tmTxt(it),per].filter(Boolean).join(' · '))}</span></li>`};
+let SHOWN=30;
+function liveSat(it){return !it.ed||it.ed>=sat}
+let PAUSE=false;
+function draw(){const o=on()&&!PAUSE;box.classList.toggle('paused',on()&&PAUSE);document.body.classList.toggle('me-on',o);
+ if(!o){my.innerHTML='';my.hidden=true;return}
+ my.hidden=false;
+ if(!rows){my.innerHTML='<p class="yload">맞춤 지면을 만드는 중…</p>';return}
+ idx2();const L=ITEMS.filter(it=>ok(it)).sort((a,b)=>(!!b.e-!!a.e)||(liveSat(b)-liveSat(a))||String(a.g).localeCompare(String(b.g),'ko'));
+ const picks=L.filter(it=>it.e),ends=L.filter(it=>it.ed&&it.sd&&it.ed>=sat&&it.ed<=sun&&(new Date(it.ed)-new Date(it.sd))>=7*864e5);
+ const A=(ARTS||[]).filter(artOk);
+ let h=`<div class="yh"><p class="yk">내 맞춤 · ${esc(D.no)} · ${+sat.slice(5,7)}월 ${+sat.slice(8)}일 토요일 기준 한 주</p><h2>${esc(label())}</h2><p class="ys">공연·전시 <b>${L.length}</b>편${ARTS?` · 기사 <b>${A.length}</b>건`:''}${picks.length?` · 에디터 추천 <b>${picks.length}</b>편`:''}</p></div>`;
+ if(!L.length){const up=(P.r||'').includes(':')?P.r.split(':')[0]:'';const nUp=up?ITEMS.filter(it=>ok(it,{...P,r:up})).length:0;const nNo=(P.i.length||P.o.length)?ITEMS.filter(it=>ok(it,{r:P.r,i:[],o:[]})).length:0;
+  h+=`<div class="yz"><b>${esc(meRegLabel(P.r))}에는 이번 주 조건에 맞는 공연·전시가 아직 없어요.</b>${up&&nUp?`<button type="button" class="ylk" data-me="up">${esc(up)} 전체 ${nUp}편 보기</button>`:''}${nNo?`<button type="button" class="ylk" data-me="clr">분야·조건 빼고 ${nNo}편 보기</button>`:''}</div>`}
+ if(A.length)h+=`<h3 class="yh3">이 동네 기사 <small>${A.length}건</small></h3><div class="yas">${A.slice(0,6).map(aCard).join('')}</div>`;
+ else if(ARTS)h+=`<h3 class="yh3">이 동네 기사</h3><p class="yn">이번 주에는 ${esc(meRegLabel(P.r))} 관련 기사가 아직 없어요. 새 기사가 나오면 여기에 먼저 보여 드려요.</p>`;
+ if(picks.length)h+=`<h3 class="yh3">에디터 추천 <small>${picks.length}편</small></h3><div class="yg">${picks.map(it=>C.CARD(it.e)).join('')}</div>`;
+ if(ends.length)h+=`<h3 class="yh3">이번 주말에 끝나요 <small>${ends.length}편</small></h3><ol class="yl">${ends.slice(0,10).map(row).join('')}</ol>`;
+ if(L.length){const ES=new Set(ends);const rest=L.filter(it=>!it.e&&!ES.has(it));h+=`<h3 class="yh3">${picks.length||ends.length?'그 밖의 ':''}이번 주 공연·전시 <small>${rest.length}편</small></h3><ol class="yl">${rest.slice(0,SHOWN).map(row).join('')}</ol>${rest.length>SHOWN?`<button type="button" class="ymore" data-me="more">${Math.min(30,rest.length-SHOWN)}편 더 보기 (남은 ${rest.length-SHOWN}편)</button>`:''}`}
+ if(P.r&&P.r.startsWith('서울:')){const unk=ITEMS.filter(it=>it.r==='서울'&&!meZone(it.c,it.v)&&ok(it,{...P,r:'서울'})).length;if(unk)h+=`<p class="yn">공연장 위치(구)를 확인하지 못한 서울 행사 ${unk}편은 <button type="button" class="ylk" data-me="up">서울 전체</button>에서 보여요.</p>`}
+ h+=`<div class="yf"><button type="button" class="ylk" data-me="all">전체 목록에서 직접 찾기 →</button><button type="button" class="ylk" data-me="pause">전체 지면 보기 (맞춤은 기억해 둬요)</button></div>`;
+ my.innerHTML=h}
+my.addEventListener('click',ev=>{const b=ev.target.closest('[data-me]');if(!b)return;const m=b.dataset.me;ev.preventDefault();ev.stopPropagation();
+ if(m==='more'){SHOWN+=30;draw();return}if(m==='all'){location.hash='#all';presetAll('');return}if(m==='up')return setR(P.r.split(':')[0]);if(m==='clr'){P.i=[];P.o=[];save();sync();apply();res();return}if(m==='pause'){PAUSE=true;draw();res();scrollTo(0,0);return}if(m==='reset')return window.__ciMeOff()},true);
+loadArts().then(()=>{if(on())draw()});
+function apply(){PAUSE=false;F.P=null;F.PL='';if(!on()){let v='전국';try{const x=localStorage.getItem('ci_reg');if(x&&REG.includes(x))v=x}catch(_){}F.R=v}run();SHOWN=30;draw();if(on()&&apply.done)window.scrollTo({top:Math.max(0,box.getBoundingClientRect().top+scrollY-70),behavior:'auto'});apply.done=1}
 /* 결과 */
-const tmTxt=it=>it.tm?((it.tm.match(/\d{1,2}:\d\d/g)||[]).find(t=>{const h=+t.split(':')[0];return P.o.includes('eve')&&!P.o.includes('day')?h>=17:P.o.includes('day')&&!P.o.includes('eve')?h<17:true})||''):(it.ed?it.ed.slice(5).replace('-','.')+'까지':'');
+const tmTxt=it=>it.tm?((it.tm.match(/\d{1,2}:\d\d/g)||[]).find(t=>{const h=+t.split(':')[0];return P.o.includes('eve')&&!P.o.includes('day')?h>=17:P.o.includes('day')&&!P.o.includes('eve')?h<17:true})||''):(it.ed?'':'');
 const prTxt=it=>it.free?'무료':it.pm?it.pm.toLocaleString()+'원~':'';
-const meta=it=>`<i>${[tmTxt(it),prTxt(it)].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('')}</i>`;
-function cards(L){const groups=new Map(),order=[];
- L.forEach(it=>{const pre=(it.t||'').split(/,\s+/)[0];const k=pre.replace(/\s+/g,'')+'|'+vbase(it.v);if(!groups.has(k)){groups.set(k,[]);order.push(k)}groups.get(k).push(it)});
- const live=g=>g.some(it=>!it.ed||it.ed>=sat)?1:0;const S=order.map(k=>groups.get(k)).sort((a,b)=>(!!b.some(x=>x.e)-!!a.some(x=>x.e))||(live(b)-live(a)));
- return S.slice(0,16).map(g=>{const it=g[0];const where=esc([meRegLabel(it.r)===it.r?it.r:it.r,vbase(it.v)].filter(Boolean).join(' · '));
-  if(g.length>1&&!g[0].e){const pre=(it.t||'').split(/,\s+/)[0];return `<button type="button" class="gp" data-me="grp" data-q="${esc(pre)}"><em>${g.length}편 묶음</em><b>${esc(pre)}</b><small>${where}</small>${meta(it)}</button>`}
-  if(it.e)return `<button type="button" class="pk" data-i="${it.e.i}"><em>에디터 추천</em><b>${esc(it.t)}</b><small>${where}</small>${meta(it)}</button>`;
-  return `<a href="${esc(it.u||'#all')}"${it.u?' target="_blank" rel="noopener"':''}><b>${esc(it.t)}</b><small>${where}</small>${meta(it)}</a>`}).join('')}
 function res(){const out=box.querySelector('.out');
- if(!on()){out.innerHTML='<p class="hi">동네와 관심 분야를 고르면 이 페이지가 그 조건으로 다시 정리돼요. 이 브라우저에 기억해 둘게요.</p>';return}
- if(!rows){out.innerHTML=`<div class="rs"><b class="tl">${esc(label())}</b><span class="cn">불러오는 중…</span></div>`;return}
- const L=ITEMS.filter(it=>ok(it));
- let h=`<div class="rs"><b class="tl">${esc(label())}</b><span class="cn">이번 주 ${L.length}편</span>${L.length?'<a href="#all" data-me="all">모두 보기 →</a>':''}<button type="button" class="lk" data-me="reset">맞춤 해제</button></div>`;
- if(L.length)h+=`<div class="st">${cards(L)}</div>`;
- else{const up=(P.r||'').includes(':')?P.r.split(':')[0]:'';const nUp=up?ITEMS.filter(it=>ok(it,{...P,r:up})).length:0;const nNoCond=(P.i.length||P.o.length)?ITEMS.filter(it=>ok(it,{r:P.r,i:[],o:[]})).length:0;
-  h+=`<div class="zero"><b>${esc(meRegLabel(P.r))}에는 이번 주 조건에 맞는 공연·전시가 아직 없어요.</b>${up&&nUp?`<button type="button" class="lk" data-me="up">${esc(up)} 전체 ${nUp}편 보기</button>`:''}${nNoCond?`<button type="button" class="lk" data-me="clr">분야·조건 빼고 ${nNoCond}편 보기</button>`:''}${!nUp&&!nNoCond?'<button type="button" class="lk" data-me="reset">맞춤 해제</button>':''}</div>`}
- if(P.r&&P.r.startsWith('서울:')){const unk=ITEMS.filter(it=>it.r==='서울'&&!meZone(it.c,it.v)&&ok(it,{...P,r:'서울'})).length;if(unk)h+=`<p class="nt">공연장 위치(구)를 확인하지 못한 서울 행사 ${unk}편은 <button type="button" class="lk" data-me="up">서울 전체</button>에서 보여요.</p>`}
- if(L.length)h+=IDXN?`<p class="nt">아래 '에디터가 고른 작품'도 이 조건에 맞는 ${IDXN}편으로 추렸어요.</p>`:`<p class="nt">에디터가 고른 작품 중에는 이 조건에 맞는 게 없어서, 아래 색인은 전체로 보여요.</p>`;
- out.innerHTML=h}
+ out.innerHTML=on()?(PAUSE?'<p class="hi">지금은 전체 지면을 보고 있어요. <button type="button" class="lk" data-me="resume">내 맞춤 지면으로 →</button></p>':''):'<p class="hi">동네와 관심 분야를 고르면 홈페이지가 그 사람 것만으로 다시 짜여요. 이 브라우저에 기억해 둘게요.</p>'}
 function setR(v){P.r=v||'';sel.value=P.r;save();sync();apply();res()}
 window.__ciMeSetR=v=>setR(v==='전국'?'':v);
 window.__ciMeOff=()=>{P={r:'',i:[],o:[]};save();sync();apply();res()};
@@ -512,6 +583,7 @@ box.addEventListener('click',ev=>{const b=ev.target.closest('button,a');if(!b||!
  else if(m==='up'){ev.stopPropagation();return setR(P.r.split(':')[0])}
  else if(m==='clr'){P.i=[];P.o=[]}
  else if(m==='reset'){ev.stopPropagation();return window.__ciMeOff()}
+ else if(m==='resume'){ev.stopPropagation();PAUSE=false;draw();res();return}
  else return;
  ev.stopPropagation();save();sync();apply();res()},true);
 /* 전체 목록(#all)으로 같은 조건 넘기기 */
