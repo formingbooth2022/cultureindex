@@ -75,6 +75,7 @@ function doGet(e) {
   if (p.a === 'sub') return mlJson_(subscribe_(p));
   if (p.a === 'confirm') return mlPage_(confirm_(p.t));
   if (p.a === 'unsub') return mlPage_(unsub_(p.t));
+  if (p.a === 'preview') { var wk = mlWeek_(SITE), row = ['', SITE, String(p.reg || ''), String(p.i || ''), '구독', 'PREVIEW', '', '', '', 0]; return HtmlService.createHtmlOutput(mlBody_(SITE, row, wk, mlPickFor_(SITE, row, wk))).setTitle('미리보기'); }
   return mlPage_({ title: '주간 맞춤 메일', msg: '컬처 인덱스·작은 우주 주간 맞춤 메일 주소예요.' });
 }
 function mlJson_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -171,7 +172,7 @@ function mlWeek_(m) {
   if (!pick) return null;
   var j = mlFetch_(s.site + '/data/all_' + pick.no + '.json'), items = [];
   if (m === 'ci') {
-    var C = j.cols; (j.rows || []).forEach(function (r) { var o = {}; C.forEach(function (k, i) { o[k] = r[i]; }); items.push({ id: o.id, n: o.t, g: o.g, r: mlFix_(o.r), c: o.c, v: o.v, tm: o.tm, p: o.p, pm: o.pm, age: o.age, u: o.u, sd: o.sd, ed: o.ed, img: /^KOPIS-/.test(o.id) ? s.site + '/posters/' + String(o.id).split('@')[0] + '.jpg' : '' }); });
+    var C = j.cols; (j.rows || []).forEach(function (r) { var o = {}; C.forEach(function (k, i) { o[k] = r[i]; }); items.push({ id: o.id, n: o.t, g: o.g, r: mlFix_(o.r), c: o.c, v: o.v, tm: o.tm, p: o.p, pm: o.pm, age: o.age, u: o.u, sd: o.sd, ed: o.ed, img: o.pi || (/^KOPIS-/.test(o.id) ? s.site + '/posters/' + String(o.id).split('@')[0] + '.jpg' : '') }); });
   } else {
     (j.ev || []).forEach(function (e) { items.push({ id: e.id, n: e.n, g: e.g, r: mlFix_(e.r), c: e.c, v: e.v, tm: (e.t || []).join(', '), p: e.free ? '무료' : (e.p || ''), pm: e.pm, age: e.a || (e.agel || []).join('·'), ages: e.ages || [], kind: e.kind, apply: e.apply, u: e.u, sd: e.sd, ed: e.ed, img: e.img ? s.site + '/' + e.img : '' }); });
   }
@@ -218,17 +219,68 @@ function mlCard_(it, s) {
 function mlEsc_(x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function mlBody_(m, sub, wk, L) {
   var s = ML[m], links = mlLinks_(m, sub[2], sub[3], sub[5]);
-  var lab = mlRegLabel_(sub[2]) + ' · ' + interestLabel_(m, sub[3]), d = wk.date.slice(5).replace('-', '월 ') + '일';
-  var see = L.filter(function (x) { return x.kind !== '참여·모집'; }).slice(0, 10), ap = L.filter(function (x) { return x.kind === '참여·모집'; }).slice(0, 5);
-  var h = '<p style="font-size:13px;font-weight:800;color:' + s.color + ';margin:0">' + wk.no + ' · ' + d + ' 토요일이 있는 한 주</p>'
-    + '<h1 style="font-size:24px;line-height:1.3;margin:6px 0 6px">' + mlEsc_(lab) + '</h1>'
-    + '<p style="margin:0 0 14px;color:#444">조건에 맞는 곳이 이번 주 <b>' + L.length + '</b>곳 있어요.' + (L.length > see.length + ap.length ? ' 그중 먼저 볼 곳을 골랐어요.' : '') + '</p>';
-  if (see.length) h += '<table cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;border-top:2px solid #171717">' + see.map(function (x) { return mlCard_(x, s); }).join('') + '</table>';
-  if (ap.length) h += '<h2 style="font-size:18px;margin:24px 0 6px">지금 신청 받는 프로그램</h2><table cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;border-top:2px solid #171717">' + ap.map(function (x) { return mlCard_(x, s); }).join('') + '</table>';
-  var arts = wk.feed.slice(0, 3);
-  if (arts.length) h += '<h2 style="font-size:18px;margin:24px 0 6px">이번 주 기사</h2>' + arts.map(function (a) { return '<p style="margin:0 0 10px"><a href="' + s.site + '/news/' + a.id + '.html" style="font-weight:800;color:#171717">' + mlEsc_(a.t) + '</a><br><span style="font-size:13px;color:#555">' + mlEsc_(a.d) + '</span></p>'; }).join('');
-  h += '<p style="margin:24px 0 0"><a href="' + links.site + '" style="background:' + s.color + ';color:#fff;text-decoration:none;font-weight:800;padding:12px 20px;display:inline-block">' + s.name + '에서 전체 ' + L.length + '곳 보기 →</a></p>';
-  return mlWrap_(m, h, links);
+  var reg = mlRegLabel_(sub[2]), il = interestLabel_(m, sub[3]);
+  var dd = Number(wk.date.slice(5, 7)) + '월 ' + Number(wk.date.slice(8, 10)) + '일';
+  var see = L.filter(function (x) { return x.kind !== '참여·모집'; }), ap = L.filter(function (x) { return x.kind === '참여·모집'; }).slice(0, 4);
+  see.forEach(function (x) { if (x.img && !mlImgOk_(x.img)) x.img = ''; });
+  var withImg = see.filter(function (x) { return x.img; });
+  var hero = withImg[0] || see[0], rest = see.filter(function (x) { return x !== hero; });
+  rest.sort(function (a, b) { return (!!b.img) - (!!a.img) || a.rk - b.rk; });
+  var grid = rest.slice(0, 8), more = L.length - 1 - grid.length - ap.length;
+  var F = "font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;";
+  function when(x) { return x.tm || ((x.sd || '').slice(5).replace('-', '.') + (x.ed && x.ed !== x.sd ? '–' + x.ed.slice(5).replace('-', '.') : '')); }
+  function href(x) { return x.u && /^https?:/.test(x.u) ? x.u : links.site; }
+  function badge(x) { var b = mlBadge_(x.rk); return b ? '<span style="display:inline-block;' + F + 'font-size:11px;font-weight:800;color:#fff;background:' + (x.rk === 1 ? '#e2412b' : s.color) + ';padding:3px 8px;margin-bottom:6px">' + b + '</span><br>' : ''; }
+  var h = '';
+  // 머리띠
+  h += '<tr><td style="background:' + s.color + ';padding:30px 28px 26px;' + F + 'color:#fff">'
+     + '<div style="font-size:13px;font-weight:800;letter-spacing:1px;opacity:.85">' + wk.no + ' · ' + dd + ' 토요일이 있는 한 주</div>'
+     + '<div style="font-size:30px;line-height:1.2;font-weight:900;letter-spacing:-1px;margin-top:10px">이번 주말, ' + mlEsc_(reg) + '에서<br>' + (m === 'su' ? '아이와 갈 곳 ' : '볼 ' + mlEsc_(il) + ' ') + L.length + (m === 'su' ? '곳' : '편') + '</div>'
+     + '<div style="font-size:14px;margin-top:10px;opacity:.9">' + mlEsc_(reg) + ' · ' + mlEsc_(il) + ' 조건으로 골랐어요</div></td></tr>';
+  // 대표 한 편
+  if (hero) {
+    h += '<tr><td style="padding:24px 28px 8px;' + F + '">'
+       + (hero.img ? '<a href="' + href(hero) + '"><img src="' + hero.img + '" width="544" style="display:block;width:100%;max-width:544px;height:auto;max-height:640px;object-fit:cover;border:0" alt=""></a>' : '')
+       + '<div style="padding-top:16px">' + badge(hero) + '<a href="' + href(hero) + '" style="font-size:24px;line-height:1.3;font-weight:900;color:#171717;text-decoration:none;letter-spacing:-.5px">' + mlEsc_(hero.n) + '</a>'
+       + '<div style="font-size:14.5px;color:#555;margin-top:6px">' + mlEsc_([hero.c || hero.r, hero.v].filter(String).join(' · ')) + '</div>'
+       + '<div style="font-size:15px;font-weight:800;margin-top:4px">' + mlEsc_([when(hero), hero.age, hero.p].filter(String).join(' · ')) + '</div>'
+       + '<a href="' + href(hero) + '" style="display:inline-block;margin-top:12px;font-size:14px;font-weight:800;color:' + s.color + ';text-decoration:none">공식 안내·예매 보기 →</a></div></td></tr>';
+  }
+  // 2열 포스터 그리드
+  if (grid.length) {
+    h += '<tr><td style="padding:22px 28px 4px;' + F + '"><div style="font-size:19px;font-weight:900;border-top:3px solid #171717;padding-top:12px">이번 주 더 볼 곳</div></td></tr><tr><td style="padding:8px 20px 0"><table cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse">';
+    for (var i = 0; i < grid.length; i += 2) {
+      h += '<tr>';
+      [grid[i], grid[i + 1]].forEach(function (x) {
+        h += '<td width="50%" valign="top" style="padding:8px;' + F + '">';
+        if (x) h += '<a href="' + href(x) + '" style="text-decoration:none;color:#171717">' + (x.img ? '<img src="' + x.img + '" width="256" style="display:block;width:100%;max-width:256px;height:320px;object-fit:cover;border:0;background:#eee" alt="">' : '<div style="height:120px;background:' + s.color + ';color:#fff;font-size:15px;font-weight:900;padding:14px;box-sizing:border-box">' + mlEsc_(x.g || '') + '</div>')
+            + '<div style="padding-top:8px">' + badge(x) + '<span style="font-size:15.5px;line-height:1.35;font-weight:800">' + mlEsc_(x.n) + '</span><br><span style="font-size:12.5px;color:#666">' + mlEsc_([x.c || x.r, x.v].filter(String).join(' · ')) + '</span><br><span style="font-size:13px;font-weight:800">' + mlEsc_([when(x), x.p].filter(String).join(' · ')) + '</span></div></a>';
+        h += '</td>';
+      });
+      h += '</tr>';
+    }
+    h += '</table></td></tr>';
+  }
+  if (ap.length) {
+    h += '<tr><td style="padding:22px 28px 4px;' + F + '"><div style="font-size:19px;font-weight:900;border-top:3px solid #171717;padding-top:12px">지금 신청 받는 프로그램</div>'
+       + ap.map(function (x) { return '<div style="padding:12px 0;border-bottom:1px solid #eee"><a href="' + href(x) + '" style="font-size:15.5px;font-weight:800;color:#171717;text-decoration:none">' + mlEsc_(x.n) + '</a><br><span style="font-size:13px;color:#555">' + mlEsc_([x.c || x.r, x.v].filter(String).join(' · ')) + '</span><br><span style="font-size:13px;font-weight:800;color:' + s.color + '">신청 ' + mlEsc_(x.apply || '공지 확인') + '</span></div>'; }).join('') + '</td></tr>';
+  }
+  var arts = wk.feed.filter(function (a) { return a.img; }).slice(0, 2).concat(wk.feed.filter(function (a) { return !a.img; })).slice(0, 2);
+  if (arts.length) {
+    h += '<tr><td style="padding:22px 28px 4px;' + F + '"><div style="font-size:19px;font-weight:900;border-top:3px solid #171717;padding-top:12px">이번 주 기사</div>'
+       + arts.map(function (a) { var u = s.site + '/news/' + a.id + '.html'; return '<table cellpadding="0" cellspacing="0" width="100%" style="margin-top:12px"><tr>' + (a.img ? '<td width="96" valign="top"><a href="' + u + '"><img src="' + s.site + '/' + a.img + '" width="84" style="display:block;width:84px;height:112px;object-fit:cover;border:0" alt=""></a></td>' : '') + '<td valign="top" style="' + F + '"><a href="' + u + '" style="font-size:15.5px;line-height:1.4;font-weight:800;color:#171717;text-decoration:none">' + mlEsc_(a.t) + '</a><div style="font-size:13px;color:#555;margin-top:4px">' + mlEsc_(String(a.d || '').slice(0, 90)) + '…</div></td></tr></table>'; }).join('') + '</td></tr>';
+  }
+  h += '<tr><td align="center" style="padding:28px 28px 30px;' + F + '"><a href="' + links.site + '" style="display:inline-block;background:#171717;color:#fff;text-decoration:none;font-size:16px;font-weight:900;padding:16px 28px">' + (more > 0 ? '나머지 ' + more + '곳까지 모두 보기 →' : s.name + '에서 자세히 보기 →') + '</a></td></tr>';
+  return mlShell_(m, h, links);
+}
+function mlShell_(m, rows, L) {
+  var s = ML[m], F = "font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;";
+  return '<div style="background:#efede7;padding:20px 0"><table cellpadding="0" cellspacing="0" width="100%" style="max-width:600px;margin:0 auto;background:#fff;border-collapse:collapse">'
+    + '<tr><td style="padding:16px 28px;' + F + 'border-bottom:1px solid #eee"><span style="font-size:20px;font-weight:900;letter-spacing:-1px;color:#171717">' + s.name + '<span style="color:' + s.color + '">.</span></span><span style="float:right;font-size:12px;color:#888;padding-top:6px">주간 맞춤 메일</span></td></tr>'
+    + rows
+    + '<tr><td style="padding:18px 28px 26px;border-top:1px solid #ddd;' + F + 'font-size:12px;line-height:1.7;color:#777">' + s.name + ' · 발행처 ' + ML_PUB + ' · 인터넷신문 등록 준비 중 · 문의 ' + ML_CONTACT + '<br>'
+    + '누리집에서 주간 맞춤 메일을 신청하고 확인 버튼을 누른 분께만 보내요. 일정·가격은 바뀔 수 있으니 가기 전에 공식 안내를 꼭 확인해 주세요.<br>'
+    + (L ? '<a href="' + L.setting + '" style="color:#777">조건 바꾸기</a> · <a href="' + L.unsub + '" style="color:#777">수신거부</a>' : '') + '</td></tr></table></div>';
 }
 
 /* ---------- 매주 발송 ---------- */
