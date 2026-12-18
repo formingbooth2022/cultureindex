@@ -468,6 +468,7 @@ function vB5_(m, sub, wk, L) {
   var ord = see.slice().sort(function (a, b) {
     var ah = a.id === heroId ? 0 : 1, bh = b.id === heroId ? 0 : 1; if (ah !== bh) return ah - bh;
     var an = nt(a) && nt(a).body && nt(a).body.length ? 0 : 1, bn = nt(b) && nt(b).body && nt(b).body.length ? 0 : 1; if (an !== bn) return an - bn;
+    if (!!a.img !== !!b.img) return a.img ? -1 : 1;
     if ((a.rk === 3) !== (b.rk === 3)) return a.rk === 3 ? 1 : -1;
     return (vDays_(a) || 99) - (vDays_(b) || 99);
   });
@@ -528,7 +529,7 @@ function vB5_(m, sub, wk, L) {
     h += '<tr><td style="background:#fff;padding:30px 26px 4px;' + VF + '"><div style="font-size:12px;font-weight:900;letter-spacing:2px;color:' + s.color + '">MORE INDEX</div>';
     more.forEach(function (x, k) {
       var n2 = nt(x);
-      h += '<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;border-bottom:1px solid #eee"><tr><td width="66" valign="top" style="padding:12px 12px 12px 0"><a href="' + H(x) + '">' + (x.img ? '<img src="' + x.img + '" width="54" style="display:block;width:54px;height:72px;object-fit:cover;border:0" alt="">' : '') + '</a></td><td valign="top" style="padding:12px 0;' + VF + '">'
+      h += '<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;border-bottom:1px solid #eee"><tr>' + (x.img ? '<td width="66" valign="top" style="padding:12px 12px 12px 0"><a href="' + H(x) + '"><img src="' + x.img + '" width="54" style="display:block;width:54px;height:72px;object-fit:cover;border:0" alt=""></a></td>' : '') + '<td valign="top" style="padding:12px 0;' + VF + '">'
          + '<div style="font-size:11px;font-weight:900;color:#999;letter-spacing:1px">INDEX ' + (k < 6 ? '0' : '') + (k + 4) + '</div>'
          + '<a href="' + H(x) + '" style="font-size:15.5px;font-weight:900;color:#171717;text-decoration:none">' + mlEsc_(nm(x)) + '</a>'
          + '<div style="font-size:13.5px;color:#444;margin-top:2px">' + mlEsc_(n2 ? n2.hook : vWhy_(x, m)) + (x.ed ? ' <span style="font-size:12px;font-weight:800;color:' + (x.ed <= wkd[3].iso ? '#e2412b' : '#999') + '">~' + ymd(x) + '</span>' : '') + '</div></td></tr></table>';
