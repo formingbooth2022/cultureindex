@@ -1,6 +1,6 @@
 // 메일 시안 1·2·3안 — mail_ci.gs의 데이터 함수(mlWeek_, mlPickFor_ 등)를 그대로 쓰고 본문 모양만 바꾼다.
 // 공통: 네이버 등 넓은 메일 화면에서 양옆이 회색으로 비지 않도록 바깥 배경을 '의도된 면'으로 채운다.
-var VF = "font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;";
+var VF = "font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;";
 function vWhen_(x) { return x.tm || ((x.sd || '').slice(5).replace('-', '.') + (x.ed && x.ed !== x.sd ? '–' + x.ed.slice(5).replace('-', '.') : '')); }
 function vDate_(x) { return (x.sd || '').slice(5).replace('-', '.') + (x.ed && x.ed !== x.sd ? '–' + x.ed.slice(5).replace('-', '.') : ''); }
 function vPrep_(m, sub, wk, L) {
@@ -473,7 +473,7 @@ function vB5_(m, sub, wk, L) {
   var h = '';
   h += '<tr><td style="padding:30px 26px 30px;' + VF + 'color:#fff">'
      + '<table cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td style="background:#fff;color:' + s.color + ';' + VF + 'font-size:11px;font-weight:900;letter-spacing:2px;padding:4px 9px;border-radius:0 10px 10px 0">' + (m === 'su' ? 'SMALL UNIVERSE' : 'CULTURE INDEX') + '</td><td style="' + VF + 'font-size:12px;font-weight:800;color:#fff;padding-left:10px;opacity:.85">' + wk.no + ' · ' + wkd[0].mo + '월 ' + wkd[0].n + '–' + wkd[3].n + '일</td></tr></table>'
-     + '<div style="font-size:46px;line-height:1.08;font-weight:900;letter-spacing:-2px;margin-top:18px">' + cp[0] + '</div>'
+     + '<div style="font-size:34px;line-height:1.18;font-weight:900;letter-spacing:-1.5px;margin-top:18px;word-break:keep-all">' + cp[0] + '</div>'
      + '<div style="font-size:17px;line-height:1.5;font-weight:800;margin-top:14px">' + cp[1] + '</div></td></tr>';
   var hdr = h; h = '';
   // EDITOR'S INDEX: 공통 한 문단 + 지역 한 줄(데이터)
@@ -547,5 +547,5 @@ function vSubject_(m, sub, wk, L) {
 function testMail5() {
   var me = 'eboyou@naver.com', x = SITE === 'ci' ? ['ci', '경기:고양', '연극·뮤지컬,전시'] : ['su', '서울:강북', 'a1'];
   var wk = mlWeek_(x[0]), row = [me, x[0], x[1], x[2], '구독', 'TEST', '', '', '', 0], L = mlPickFor_(x[0], row, wk);
-  MailApp.sendEmail({ to: me, subject: '[견본 압축판] ' + vSubject_(x[0], row, wk, L), htmlBody: vB5_(x[0], row, wk, L), name: ML[x[0]].name });
+  var Nn = vNotes_(ML[x[0]]); MailApp.sendEmail({ to: me, subject: '[견본 압축판] ' + (((Nn.subject || {})[mlRegLabel_(x[1])]) || vSubject_(x[0], row, wk, L)), htmlBody: vB5_(x[0], row, wk, L), name: ML[x[0]].name });
 }
