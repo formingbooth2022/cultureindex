@@ -601,3 +601,91 @@ function testMail2() {
   var wk = mlWeek_(x[0]), row = [me, x[0], x[1], x[2], '구독', 'TEST', '', '', '', 0], L = mlPickFor_(x[0], row, wk);
   MailApp.sendEmail({ to: me, subject: '[견본 2안 수정] 이번 주말 ' + mlRegLabel_(x[1]) + ', 무엇을 왜 골랐는지 적었어요', htmlBody: vB2_(x[0], row, wk, L), name: ML[x[0]].name });
 }
+
+/* ───────── 2안 3차: 진짜 달력(월~일 7칸, 기간 막대) · 큰 카피 · INDEX 탭 ───────── */
+function vCopy_(P, see, last, fresh, short, free) {
+  // [큰 카피, 작은 설명] — 문장은 카피, 숫자는 모두 데이터
+  if (short.length >= 2) return ['이번 주말만<br>열리는 무대.', P.reg + '에서 2~4일만 여는 ' + mlEsc_(P.il) + ' ' + short.length + '편. 다음 주엔 없어요.'];
+  if (last.length >= 2) return ['이번 주,<br>막이 내린다.', P.reg + '에서 이번 주에 끝나는 ' + last.length + '편부터 골랐어요.'];
+  if (free.length >= 2) return ['0원으로<br>꽉 찬 주말.', P.reg + '에서 무료로 볼 수 있는 ' + free.length + '곳.'];
+  return ['막 열린<br>무대부터.', P.reg + '에서 이번 주 새로 시작한 ' + fresh.length + '편.'];
+}
+function vTab_(no, color) {
+  return '<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-bottom:8px"><tr>'
+    + '<td style="background:#171717;color:#fff;' + VF + 'font-size:10.5px;font-weight:900;letter-spacing:2px;padding:4px 8px 4px 9px;border-radius:0 10px 10px 0">INDEX</td>'
+    + '<td style="background:' + color + ';color:#fff;' + VF + 'font-size:10.5px;font-weight:900;padding:4px 9px;border-radius:0 10px 10px 0">' + no + '</td></tr></table>';
+}
+function vB3_(m, sub, wk, L) {
+  var P = vPrep_(m, sub, wk, L), s = P.s, H = P.href;
+  if (m === 'su') P.see = P.see.slice(0, 20);
+  var see = P.see, wkd = [], i;
+  for (i = -5; i <= 1; i++) { var d = addDays_(P.sat, i); wkd.push({ iso: fmt_(d), lab: '월화수목금토일'[i + 5], n: Number(fmt_(d).slice(8)), we: i >= 0 }); }
+  var last = see.filter(function (x) { return x.rk === 1; }), fresh = see.filter(function (x) { return x.rk === 0; });
+  var short = see.filter(function (x) { var n = vDays_(x); return n >= 1 && n <= 4; }), free = see.filter(vFree_);
+  var cp = vCopy_(P, see, last, fresh, short, free), tint = m === 'su' ? '#fff3ea' : '#eef1ff';
+  function nm(x) { return String(x.n).replace(/\s*\[[^\]]*\]\s*$/, ''); }
+  var h = '';
+  // 머리: 큰 카피
+  h += '<tr><td style="padding:30px 26px 30px;' + VF + 'color:#fff">'
+     + '<table cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td style="background:#fff;color:' + s.color + ';' + VF + 'font-size:11px;font-weight:900;letter-spacing:2px;padding:4px 9px;border-radius:0 10px 10px 0">' + (m === 'su' ? 'SMALL UNIVERSE' : 'CULTURE INDEX') + '</td><td style="' + VF + 'font-size:12px;font-weight:800;color:#fff;padding-left:10px;opacity:.85">' + wk.no + ' · ' + wkd[3].n + '–' + wkd[6].n + '일</td></tr></table>'
+     + '<div style="font-size:46px;line-height:1.08;font-weight:900;letter-spacing:-2px;margin-top:18px">' + cp[0] + '</div>'
+     + '<div style="font-size:17px;line-height:1.5;font-weight:800;margin-top:14px">' + cp[1] + '</div></td></tr>';
+  var hdr = h; h = '';
+  // 편집자 노트(짧게)
+  var note = [];
+  if (last.length) note.push('이번 주가 마지막: ' + last.slice(0, 2).map(function (x) { return '‘' + nm(x) + '’'; }).join(', ') + '.');
+  note.push('토요일에 갈 수 있는 곳은 ' + see.filter(function (x) { return (!x.sd || x.sd <= wkd[5].iso) && (!x.ed || x.ed >= wkd[5].iso); }).length + P.unit + '. 달력에서 되는 날부터 보세요.');
+  h += '<tr><td style="background:#fff;padding:24px 26px 4px;' + VF + '"><div style="font-size:15.5px;line-height:1.75;color:#222">' + note.map(mlEsc_).join(' ') + ' <span style="color:#999">— 편집팀</span></div></td></tr>';
+  // 달력: 월~일 7칸, 일정은 기간만큼 이어진 막대
+  var bars = see.filter(function (x) { return x.rk !== 3; }).slice(0, 9);
+  var C = 'border:1px solid #e3e1db;';
+  h += '<tr><td style="background:#fff;padding:20px 18px 4px"><table cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;table-layout:fixed;' + C + '">';
+  h += '<tr>' + wkd.map(function (d) { return '<td style="' + C + 'background:' + (d.we ? tint : '#fafaf7') + ';padding:7px 6px 6px;' + VF + 'text-align:left;vertical-align:top"><div style="font-size:11px;font-weight:800;color:' + (d.we ? s.color : '#999') + '">' + d.lab + '</div><div style="font-size:20px;line-height:1.1;font-weight:900;color:' + (d.we ? s.color : '#171717') + '">' + d.n + '</div></td>'; }).join('') + '</tr>';
+  bars.forEach(function (x) {
+    var a = 0, b = 6;
+    while (a < 7 && x.sd && x.sd > wkd[a].iso) a++;
+    while (b >= 0 && x.ed && x.ed < wkd[b].iso) b--;
+    if (a > b) return;
+    var span = b - a + 1, col = x.rk === 1 ? '#e2412b' : s.color, cut = Math.max(5, span * 6);
+    var label = (x.sd && x.sd < wkd[0].iso ? '◀ ' : '') + nm(x).slice(0, cut) + (nm(x).length > cut ? '…' : '') + (x.ed && x.ed > wkd[6].iso ? ' ▶' : '');
+    h += '<tr>';
+    for (var k = 0; k < 7; k++) {
+      if (k === a) { h += '<td colspan="' + span + '" style="border-left:1px solid #e3e1db;border-right:1px solid #e3e1db;padding:3px 3px;background:' + (wkd[k].we && span === 1 ? tint : 'transparent') + '"><a href="' + H(x) + '" style="display:block;background:' + col + ';color:#fff;text-decoration:none;' + VF + 'font-size:11.5px;font-weight:800;line-height:1.3;padding:5px 7px;border-radius:4px;white-space:nowrap;overflow:hidden">' + mlEsc_(label) + '</a></td>'; k = b; }
+      else if (k < a || k > b) h += '<td style="border-left:1px solid #e3e1db;border-right:1px solid #e3e1db;background:' + (wkd[k].we ? tint : '#fff') + ';padding:3px">&nbsp;</td>';
+    }
+    h += '</tr>';
+  });
+  h += '<tr>' + wkd.map(function (d) { return '<td style="border-left:1px solid #e3e1db;border-right:1px solid #e3e1db;border-bottom:1px solid #e3e1db;background:' + (d.we ? tint : '#fff') + ';height:8px"></td>'; }).join('') + '</tr></table>'
+     + '<div style="' + VF + 'font-size:11.5px;color:#888;padding:6px 2px 0"><span style="color:#e2412b">■</span> 이번 주가 마지막 &nbsp; <span style="color:' + s.color + '">■</span> 열리는 기간 &nbsp; ◀▶ 이번 주 밖으로 이어짐</div></td></tr>';
+  // 묶음
+  var groups = [[1, '놓치면 끝.', '이번 주가 마지막', '#e2412b'], [0, '막 열렸다.', '이번 주 시작', s.color], [2, '같이 묶어 가기.', '진행 중', '#171717'], [3, '아무 때나, 언제든.', '오래 여는 곳', '#777']];
+  var no = 0;
+  groups.forEach(function (g) {
+    var xs = see.filter(function (x) { return x.rk === g[0]; }).slice(0, g[0] === 3 ? 3 : 5);
+    if (!xs.length) return;
+    h += '<tr><td style="background:#fff;padding:34px 26px 4px;' + VF + '"><div style="font-size:12px;font-weight:900;letter-spacing:1px;color:' + g[3] + '">' + g[2] + ' · ' + xs.length + '</div>'
+       + '<div style="font-size:30px;line-height:1.15;font-weight:900;letter-spacing:-1px;color:#171717;margin-top:4px;border-bottom:3px solid #171717;padding-bottom:12px">' + g[1] + '</div>';
+    xs.forEach(function (x) {
+      no++; var why = vWhy_(x, m);
+      h += '<table cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;border-bottom:1px solid #eee"><tr>'
+         + '<td width="128" valign="top" style="padding:16px 14px 16px 0"><a href="' + H(x) + '">' + (x.img ? '<img src="' + x.img + '" width="114" style="display:block;width:114px;height:152px;object-fit:cover;border:0" alt="">' : '<div style="width:114px;height:152px;background:' + s.color + ';color:#fff;' + VF + 'font-size:13px;font-weight:900;padding:10px;box-sizing:border-box">' + mlEsc_(x.g || '') + '</div>') + '</a></td>'
+         + '<td valign="top" style="padding:16px 0;' + VF + '">' + vTab_((no < 10 ? '0' : '') + no, g[3])
+         + '<a href="' + H(x) + '" style="font-size:18px;line-height:1.3;font-weight:900;color:#171717;text-decoration:none">' + mlEsc_(x.n) + '</a>'
+         + (why ? '<div style="font-size:14.5px;line-height:1.6;font-weight:700;color:' + g[3] + ';margin-top:7px">' + mlEsc_(why) + '</div>' : '')
+         + '<div style="font-size:13px;color:#555;margin-top:7px">📍 ' + mlEsc_([x.c || x.r, x.v].filter(String).join(' · ')) + '</div>'
+         + '<div style="font-size:13px;color:#555;margin-top:2px">🗓 ' + mlEsc_([vDate_(x), x.tm].filter(String).join(' | ')) + (x.p ? ' · ' + mlEsc_(x.p) : '') + '</div>'
+         + '<a href="' + H(x) + '" style="display:inline-block;margin-top:9px;font-size:13px;font-weight:800;color:' + s.color + ';text-decoration:none">공식 안내 →</a></td></tr></table>';
+    });
+    h += '</td></tr>';
+  });
+  h += '<tr><td style="background:#fff;padding:26px 26px 4px;' + VF + '"><div style="background:#f4f3ef;padding:13px 15px;font-size:12.5px;line-height:1.7;color:#555"><b style="color:#171717">INDEX 기준</b> ' + mlEsc_(P.reg) + '·' + mlEsc_(P.il) + ' 조건으로 ' + wkd[0].n + '~' + wkd[6].n + '일에 볼 수 있는 것을 끝나는 것 → 새로 시작한 것 → 계속 열리는 것 순서로 골랐어요. 정보는 KOPIS 등 공공 자료와 공식 안내 기준이고, 일정·가격은 바뀔 수 있어요.</div></td></tr>';
+  h += '<tr><td align="center" style="background:#fff;padding:28px 26px 6px;' + VF + '"><a href="' + P.links.site + '" style="display:inline-block;background:#171717;color:#fff;text-decoration:none;font-size:16px;font-weight:900;padding:16px 28px">전체 ' + L.length + P.unit + ' 달력으로 보기 →</a>'
+     + '<div style="font-size:13px;color:#666;margin-top:12px">같이 갈 사람이 있다면 이 메일을 그대로 전달해 주세요.</div></td></tr>';
+  var T = '<table cellpadding="0" cellspacing="0" width="100%" style="max-width:640px;margin:0 auto;border-collapse:collapse">';
+  return '<table cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse"><tr><td style="background:' + s.color + '">' + T + hdr + '</table></td></tr><tr><td style="background:#fff">' + T + h + vFoot_(P) + '</table></td></tr></table>';
+}
+function testMail2b() {
+  var me = 'eboyou@naver.com', x = SITE === 'ci' ? ['ci', '경기:고양', '연극·뮤지컬,전시'] : ['su', '서울:강북', 'a1'];
+  var wk = mlWeek_(x[0]), row = [me, x[0], x[1], x[2], '구독', 'TEST', '', '', '', 0], L = mlPickFor_(x[0], row, wk);
+  MailApp.sendEmail({ to: me, subject: '[견본 2안 3차] 이번 주말만 열리는 무대 — ' + mlRegLabel_(x[1]), htmlBody: vB3_(x[0], row, wk, L), name: ML[x[0]].name });
+}
