@@ -799,6 +799,13 @@ function testMail4() {
 }
 
 /* ───────── 2안 가 · 압축판: 대표 1편 크게, 2편 한 문단, 나머지 한 줄 / 달력은 공연만, 전시는 한 줄 / 미리보기 문장 ───────── */
+/* 메일 앱 호환: object-fit 을 못 쓰는 앱(지메일·아웃룩)에서도 포스터가 찌그러지지 않게,
+   이미지는 가로만 고정하고 높이는 비율대로 두며 바깥 상자에서 잘라 보인다.
+   overflow 를 무시하는 앱(아웃룩 데스크톱)은 잘리지 않은 전체 포스터가 보인다(찌그러지지는 않음). */
+function vCrop_(u, w, h, extra, maxOnly) {
+  return '<div style="width:' + w + 'px;max-width:100%;' + (maxOnly ? 'max-' : '') + 'height:' + h + 'px;overflow:hidden;background:#f4f3ef' + (extra || '') + '">'
+    + '<img src="' + u + '" width="' + w + '" style="display:block;width:' + w + 'px;max-width:100%;height:auto;border:0" alt=""></div>';
+}
 function vB5_(m, sub, wk, L) {
   var P = vPrep_(m, sub, wk, L), s = P.s, H = P.href, N = vNotes_(s);
   if (m === 'su') P.see = P.see.slice(0, 20);
@@ -840,7 +847,7 @@ function vB5_(m, sub, wk, L) {
   if (hero) {
     var n0 = nt(hero);
     h += '<tr><td style="background:#fff;padding:30px 26px 6px;' + VF + '">' + vTab_('01', s.color)
-       + '<a href="' + H(hero) + '">' + (hero.img ? vImg_(hero.img, 588, 0, ';max-height:460px;object-fit:cover') : '') + '</a>'
+       + '<a href="' + H(hero) + '">' + (hero.img ? vCrop_(hero.img, 588, 460, ';width:100%', true) : '') + '</a>'
        + '<div style="font-size:26px;line-height:1.3;font-weight:900;letter-spacing:-.5px;margin-top:16px"><a href="' + H(hero) + '" style="color:#171717;text-decoration:none">' + mlEsc_(nm(hero)) + '</a></div>'
        + '<div style="font-size:17px;font-weight:900;color:' + s.color + ';margin-top:6px">' + mlEsc_(n0 ? n0.hook : vWhy_(hero, m)) + '</div>'
        + (n0 ? n0.body.map(function (p) { return '<p style="font-size:16px;line-height:1.85;color:#222;margin:12px 0 0">' + mlEsc_(p) + '</p>'; }).join('') : '')
@@ -851,7 +858,7 @@ function vB5_(m, sub, wk, L) {
   two.forEach(function (x, k) {
     var n1 = nt(x);
     h += '<tr><td style="background:#fff;padding:30px 26px 6px;' + VF + '"><div style="border-top:1px solid #e6e4de;padding-top:24px">' + vTab_('0' + (k + 2), x.rk === 1 ? '#e2412b' : s.color)
-       + '<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td width="134" valign="top" style="padding-right:16px"><a href="' + H(x) + '">' + (x.img ? '<img src="' + x.img + '" width="118" style="display:block;width:118px;height:158px;object-fit:cover;border:0" alt="">' : '') + '</a></td>'
+       + '<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td width="134" valign="top" style="padding-right:16px"><a href="' + H(x) + '">' + (x.img ? vCrop_(x.img, 118, 158) : '') + '</a></td>'
        + '<td valign="top" style="' + VF + '"><a href="' + H(x) + '" style="font-size:19px;line-height:1.3;font-weight:900;color:#171717;text-decoration:none">' + mlEsc_(nm(x)) + '</a>'
        + '<div style="font-size:15px;font-weight:900;color:' + (x.rk === 1 ? '#e2412b' : s.color) + ';margin-top:6px">' + mlEsc_(n1 ? n1.hook : vWhy_(x, m)) + '</div>'
        + '<div style="font-size:12.5px;color:#777;margin-top:8px">📍 ' + mlEsc_(x.v || x.c) + '<br>🗓 ' + mlEsc_(vWhen_(x)) + (x.p ? ' · ' + mlEsc_(x.p) : '') + '</div></td></tr></table>'
@@ -879,7 +886,7 @@ function vB5_(m, sub, wk, L) {
     h += '<tr><td style="background:#fff;padding:30px 26px 4px;' + VF + '"><div style="font-size:12px;font-weight:900;letter-spacing:2px;color:' + s.color + '">MORE INDEX</div>';
     more.forEach(function (x, k) {
       var n2 = nt(x);
-      h += '<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;border-bottom:1px solid #eee"><tr>' + (x.img ? '<td width="66" valign="top" style="padding:12px 12px 12px 0"><a href="' + H(x) + '"><img src="' + x.img + '" width="54" style="display:block;width:54px;height:72px;object-fit:cover;border:0" alt=""></a></td>' : '') + '<td valign="top" style="padding:12px 0;' + VF + '">'
+      h += '<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;border-bottom:1px solid #eee"><tr>' + (x.img ? '<td width="66" valign="top" style="padding:12px 12px 12px 0"><a href="' + H(x) + '">' + vCrop_(x.img, 54, 72) + '</a></td>' : '') + '<td valign="top" style="padding:12px 0;' + VF + '">'
          + '<div style="font-size:11px;font-weight:900;color:#999;letter-spacing:1px">INDEX ' + (k < 6 ? '0' : '') + (k + 4) + '</div>'
          + '<a href="' + H(x) + '" style="font-size:15.5px;font-weight:900;color:#171717;text-decoration:none">' + mlEsc_(nm(x)) + '</a>'
          + '<div style="font-size:13.5px;color:#444;margin-top:2px">' + mlEsc_(n2 ? n2.hook : vWhy_(x, m)) + (x.ed ? ' <span style="font-size:12px;font-weight:800;color:' + (x.ed <= wkd[3].iso ? '#e2412b' : '#999') + '">~' + ymd(x) + '</span>' : '') + '</div></td></tr></table>';
