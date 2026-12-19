@@ -174,7 +174,7 @@ function mlWeek_(m) {
   if (m === 'ci') {
     var C = j.cols; (j.rows || []).forEach(function (r) { var o = {}; C.forEach(function (k, i) { o[k] = r[i]; }); items.push({ id: o.id, n: o.t, g: o.g, r: mlFix_(o.r), c: o.c, v: o.v, tm: o.tm, p: o.p, pm: o.pm, age: o.age, u: o.u, sd: o.sd, ed: o.ed, img: o.pi || (/^KOPIS-/.test(o.id) ? s.site + '/posters/' + String(o.id).split('@')[0] + '.jpg' : '') }); });
   } else {
-    (j.ev || []).forEach(function (e) { items.push({ id: e.id, n: e.n, g: e.g, r: mlFix_(e.r), c: e.c, v: e.v, tm: (e.t || []).join(', '), p: e.free ? '무료' : (e.p || ''), pm: e.pm, age: e.a || (e.agel || []).join('·'), ages: e.ages || [], kind: e.kind, apply: e.apply, u: e.u, sd: e.sd, ed: e.ed, img: e.img ? s.site + '/' + e.img : '' }); });
+    (j.ev || []).forEach(function (e) { items.push({ id: e.id, n: e.n, g: e.g, r: mlFix_(e.r), c: e.c, v: e.v, tm: (e.t || []).join(', '), p: e.free ? '무료' : (e.p || ''), pm: e.pm, age: e.a || (e.agel || []).join('·'), ages: e.ages || [], kind: e.kind, apply: e.apply, u: e.u, sd: e.sd, ed: e.ed, img: e.img ? s.site + '/' + e.img : (e.pi || '') }); });
   }
   var feed = []; try { feed = (mlFetch_(s.site + '/data/feed.json').items || []).filter(function (x) { return !x.at || x.at <= mlNow_(); }); } catch (e) {}
   return { no: pick.no, date: pick.date, items: items, feed: feed };
