@@ -187,11 +187,12 @@ function mlKey_(it) {
   var core = function (x, n) { return String(x || '').toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]|<[^>]*>|＜[^＞]*＞|〈[^〉]*〉|사단법인/g, '').replace(/[^0-9a-z가-힣]/g, '').replace(/^\d+/, '').replace(/20\d\d/g, '').slice(0, n); };
   return core(it.v, 4) + '|' + it.sd + '|' + it.ed + '|' + core(it.n, 6);
 }
-function mlNorm_(x) { return String(x || '').toLowerCase().replace(/사단법인|\(사\)|20\d\d|크리스마스|콘서트|공연|서울|경기|\[[가-힣]{2,3}\]/g, '').replace(/[^0-9a-z가-힣]/g, ''); }
-function mlSame_(a, b) {   // 같은 장소·날짜에서 제목이 6글자 이상 겹치면 같은 공연
-  var x = mlNorm_(a.n), y = mlNorm_(b.n); if (x.length < 6 || y.length < 6) return x === y;
-  for (var i = 0; i + 6 <= x.length; i++) if (y.indexOf(x.substr(i, 6)) >= 0) return true;
-  return false;
+function mlNorm_(x) { return String(x || '').toLowerCase().replace(/^\s*(\[[^\]]*\]\s*)+/, '').replace(/&[a-z]+;|사단법인|\(사\)|20\d\d|\d+월|크리스마스|콘서트|공연|서울|경기/g, '').replace(/[^0-9a-z가-힣]/g, ''); }
+function mlLcs_(x, y) { var b = 0, p = new Array(y.length + 1).fill(0); for (var i = 0; i < x.length; i++) { var q = new Array(y.length + 1).fill(0); for (var j = 0; j < y.length; j++) if (x[i] === y[j]) { q[j + 1] = p[j] + 1; if (q[j + 1] > b) b = q[j + 1]; } p = q; } return b; }
+function mlSame_(a, b) {   // 같은 장소·날짜에서 제목이 길게(짧은 쪽의 60%·7글자 이상) 겹치면 같은 공연
+  var x = mlNorm_(a.n), y = mlNorm_(b.n); if (Math.min(x.length, y.length) < 6) return x === y;
+  var dx = x.match(/(\d+)$/), dy = y.match(/(\d+)$/); if (dx && dy && dx[1] !== dy[1]) return false;
+  return mlLcs_(x, y) >= Math.max(7, Math.min(x.length, y.length) * 0.6);
 }
 function mlDedup_(items) {
   var grp = {}, out = [];
