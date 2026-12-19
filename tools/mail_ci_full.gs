@@ -55,7 +55,11 @@ function subBook_() {
 }
 function subSheet_() {
   var ss = subBook_(), sh = ss.getSheetByName('구독자');
-  if (!sh) { sh = ss.insertSheet('구독자'); sh.getRange(1, 1, 1, SUB_HEAD.length).setValues([SUB_HEAD]); sh.setFrozenRows(1); }
+  if (!sh) sh = ss.insertSheet('구독자');
+  if (String(sh.getRange(1, 1).getValue()) !== SUB_HEAD[0]) {   // 1행은 항상 머리글: 없으면 끼워 넣는다(첫 구독자가 1행에 들어가 토큰을 못 찾던 문제)
+    if (sh.getLastRow() > 0) sh.insertRowBefore(1);
+    sh.getRange(1, 1, 1, SUB_HEAD.length).setValues([SUB_HEAD]); sh.setFrozenRows(1);
+  }
   return sh;
 }
 function subRows_() { var sh = subSheet_(), n = sh.getLastRow(); return n < 2 ? [] : sh.getRange(2, 1, n - 1, SUB_HEAD.length).getValues(); }
