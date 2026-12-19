@@ -73,8 +73,8 @@ function doPost(e) {
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.a === 'sub') return mlJson_(subscribe_(p));
-  if (p.a === 'confirm') return mlPage_(confirm_(p.t));
-  if (p.a === 'unsub') return mlPage_(unsub_(p.t));
+  if (p.a === 'confirm') return p.j ? mlJson_(confirm_(p.t)) : mlPage_(confirm_(p.t));
+  if (p.a === 'unsub') return p.j ? mlJson_(unsub_(p.t)) : mlPage_(unsub_(p.t));
   if (p.a === 'preview') { var wk = mlWeek_(SITE), row = ['', SITE, String(p.reg || ''), String(p.i || ''), '구독', 'PREVIEW', '', '', '', 0]; return HtmlService.createHtmlOutput(mlBody_(SITE, row, wk, mlPickFor_(SITE, row, wk))).setTitle('미리보기'); }
   return mlPage_({ title: '주간 맞춤 메일', msg: '컬처 인덱스·작은 우주 주간 맞춤 메일 주소예요.' });
 }
@@ -139,7 +139,8 @@ function interestLabel_(m, s) {
 function mlLinks_(m, reg, interest, tok) {
   var s = ML[m], u = mlUrl_();
   var q = m === 'su' ? ('?reg=' + encodeURIComponent(reg) + '&age=' + encodeURIComponent(String(interest).split(',')[0] || '')) : ('?reg=' + encodeURIComponent(reg) + '&g=' + encodeURIComponent(interest));
-  return { unsub: u + '?a=unsub&t=' + tok, confirm: u + '?a=confirm&t=' + tok, setting: s.site + '/' + q + '#mail', site: s.site + '/' + q };
+  var ok = s.site + '/mail/ok.html';   // 구글 다중 로그인(/u/N/) 오류를 피하려고 우리 누리집 페이지를 거친다
+  return { unsub: ok + '?a=unsub&t=' + tok, confirm: ok + '?a=confirm&t=' + tok, setting: s.site + '/' + q + '#mail', site: s.site + '/' + q };
 }
 function mlWrap_(m, inner, L) {
   var s = ML[m];
