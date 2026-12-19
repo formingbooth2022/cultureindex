@@ -1,6 +1,8 @@
 // 메일 글 작성용 후보 목록: 지역마다 이번 호 메일에 들어갈 작품(관심 분야 없이 전부) 상위 9편
-// 사용: node tools/mail_candidates.js > /tmp/cand.json   (site/ 폴더의 데이터를 읽음)
+// 사용: node tools/mail_candidates.js [YYYY-MM-DD] > /tmp/cand.json   (site/ 폴더의 데이터를 읽음)
 const fs = require('fs'), path = require('path');
+// 날짜를 줘서 미리 뽑기: node tools/mail_candidates.js 2026-12-23
+if (process.argv[2]) { const fix = new Date(process.argv[2] + 'T09:00:00+09:00').getTime(), RD = Date; global.Date = class extends RD { constructor(...x) { x.length ? super(...x) : super(fix); } static now() { return fix; } }; }
 const root = path.join(__dirname, '..', 'site');
 const code = fs.readFileSync(path.join(__dirname, 'mail_ci_full.gs'), 'utf8');
 global.Utilities = { formatDate: (d, tz, f) => { const k = new Date(d.getTime() + 9 * 3600e3); const p = n => String(n).padStart(2, '0'); return f.replace('yyyy', k.getUTCFullYear()).replace('MM', p(k.getUTCMonth() + 1)).replace('dd', p(k.getUTCDate())).replace('HH', p(k.getUTCHours())).replace('mm', p(k.getUTCMinutes())); }, getUuid: () => 'x', base64EncodeWebSafe: x => String(x), computeDigest: (a, u) => u, DigestAlgorithm: { MD5: 1 } };

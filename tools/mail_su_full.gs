@@ -177,8 +177,32 @@ function mlWeek_(m) {
   } else {
     (j.ev || []).forEach(function (e) { items.push({ id: e.id, n: e.n, g: e.g, r: mlFix_(e.r), c: e.c, v: e.v, tm: (e.t || []).join(', '), p: e.free ? '무료' : (e.p || ''), pm: e.pm, age: e.a || (e.agel || []).join('·'), ages: e.ages || [], kind: e.kind, apply: e.apply, u: e.u, sd: e.sd, ed: e.ed, img: e.img ? s.site + '/' + e.img : (e.pi || '') }); });
   }
+  items = mlDedup_(items);
   var feed = []; try { feed = (mlFetch_(s.site + '/data/feed.json').items || []).filter(function (x) { return !x.at || x.at <= mlNow_(); }); } catch (e) {}
   return { no: pick.no, date: pick.date, items: items, feed: feed };
+}
+/* 출처가 달라 제목 표기만 다른 같은 공연을 하나로 합친다(장소 앞 4글자 + 날짜 + 제목 핵심 6글자).
+   사진 있는 쪽을 남기고, 빈 칸은 다른 쪽 값으로 채운다. */
+function mlKey_(it) {
+  var core = function (x, n) { return String(x || '').toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]|<[^>]*>|＜[^＞]*＞|〈[^〉]*〉|사단법인/g, '').replace(/[^0-9a-z가-힣]/g, '').replace(/^\d+/, '').replace(/20\d\d/g, '').slice(0, n); };
+  return core(it.v, 4) + '|' + it.sd + '|' + it.ed + '|' + core(it.n, 6);
+}
+function mlNorm_(x) { return String(x || '').toLowerCase().replace(/사단법인|\(사\)|20\d\d|크리스마스|콘서트|공연|서울|경기|\[[가-힣]{2,3}\]/g, '').replace(/[^0-9a-z가-힣]/g, ''); }
+function mlSame_(a, b) {   // 같은 장소·날짜에서 제목이 6글자 이상 겹치면 같은 공연
+  var x = mlNorm_(a.n), y = mlNorm_(b.n); if (x.length < 6 || y.length < 6) return x === y;
+  for (var i = 0; i + 6 <= x.length; i++) if (y.indexOf(x.substr(i, 6)) >= 0) return true;
+  return false;
+}
+function mlDedup_(items) {
+  var grp = {}, out = [];
+  items.forEach(function (it) {
+    var g = mlKey_(it).split('|').slice(0, 3).join('|'), L = grp[g] || (grp[g] = []), o = null;
+    for (var i = 0; i < L.length; i++) if (mlKey_(L[i]) === mlKey_(it) || mlSame_(L[i], it)) { o = L[i]; break; }
+    if (!o) { L.push(it); out.push(it); return; }
+    if (!o.img && it.img) { out[out.indexOf(o)] = it; L[L.indexOf(o)] = it; var t = o; o = it; it = t; }
+    for (var f in it) if (o[f] === '' || o[f] == null) o[f] = it[f];
+  });
+  return out;
 }
 function mlCat_(g) { return /음악|클래식|국악|대중/.test(g) ? '음악' : g; }
 function mlRank_(it, W) {
