@@ -125,7 +125,7 @@ function confirm_(t) {
   var f = findTok_(t); if (!f) return { title: '링크가 맞지 않아요', msg: '이미 처리됐거나 오래된 링크예요. 사이트에서 다시 신청해 주세요.' };
   var sh = subSheet_(); sh.getRange(f.i + 2, 5).setValue('구독'); sh.getRange(f.i + 2, 8).setValue(mlNow_());
   var s = ML[f.r[1]];
-  return { m: f.r[1], title: '구독이 시작됐어요', msg: '매주 목요일 아침 8시에 <b>' + mlRegLabel_(f.r[2]) + '</b> ' + interestLabel_(f.r[1], f.r[3]) + ' 소식을 ' + s.name + '이(가) 골라 보내 드려요. 메일마다 아래에 수신거부와 설정 바꾸기 링크가 있어요.' };
+  return { m: f.r[1], title: '구독이 시작됐어요', msg: '매주 목요일 아침 8시에 <b>' + mlRegLabel_(f.r[2]) + '</b> ' + interestLabel_(f.r[1], f.r[3]) + ' 소식을 골라 보내 드려요. 메일마다 아래에 수신거부와 설정 바꾸기 링크가 있어요.' };
 }
 function unsub_(t) {
   var f = findTok_(t); if (!f) return { title: '이미 수신거부됐어요', msg: '더 이상 메일을 보내지 않아요.' };
