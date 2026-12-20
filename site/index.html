@@ -153,7 +153,7 @@ const meFix=r=>/전남광주|광주·전남|^광주$|^전남$/.test(r||'')?'광�
 function meRegOptions(list,first){/* list: [{r,c,v}] -> select html */
  const cnt={},sz={},gc={};list.forEach(x=>{if(!x.r)return;cnt[x.r]=(cnt[x.r]||0)+1;if(x.r==='서울'){const z=meZone(x.c,x.v);if(z)sz[z]=(sz[z]||0)+1}if(x.r==='경기'){const k=meGg(x.c,x.v);if(k)gc[k]=(gc[k]||0)+1}});
  const o=(v,t)=>`<option value="${v}">${t}</option>`;let h=o('',first||'전국');
- if(cnt['서울'])h+=`<optgroup label="서울">${o('서울','서울 전체 ('+cnt['서울']+')')}${['강남','강북','강서','강동'].map(z=>o('서울:'+z,'서울 '+z+(sz[z]?' ('+sz[z]+')':''))).join('')}</optgroup>`;
+ if(cnt['서울'])h+=`<optgroup label="서울">${o('서울','서울 전체 ('+cnt['서울']+')')}${['강남','강북','강서','강동'].map(z=>o('서울:'+z,'서울 '+z+' · '+MEZONE[z].split(' ').slice(0,4).join('·')+(MEZONE[z].split(' ').length>4?' 등':'')+(sz[z]?' ('+sz[z]+')':''))).join('')}</optgroup>`;
  if(cnt['경기'])h+=`<optgroup label="경기">${o('경기','경기 전체 ('+cnt['경기']+')')}${Object.keys(gc).sort((a,b)=>gc[b]-gc[a]||a.localeCompare(b,'ko')).map(k=>o('경기:'+k,'경기 '+k+' ('+gc[k]+')')).join('')}</optgroup>`;
  const rest=Object.keys(cnt).filter(r=>r!=='서울'&&r!=='경기').sort((a,b)=>cnt[b]-cnt[a]);
  if(rest.length)h+=`<optgroup label="그 밖의 지역">${rest.map(r=>o(r,r+' ('+cnt[r]+')')).join('')}</optgroup>`;return h}
@@ -340,13 +340,13 @@ const NOW=new Date(),pat=s=>{if(!s)return null;const m=s.match(/(\d{4})-(\d\d)-(
 const ago=s=>{const d=pat(s);if(!d)return'';const m=Math.round((NOW-d)/6e4);if(/\d\d:\d\d/.test(s)&&m<60)return m<=1?'방금 전':m+'분 전';if(/\d\d:\d\d/.test(s)&&m<1440)return Math.floor(m/60)+'시간 전';return`${d.getMonth()+1}.${d.getDate()}`+(/\d\d:\d\d/.test(s)?` ${s.slice(11,16)}`:'')};
 const isNew=s=>{const d=pat(s);return d&&NOW-d<864e5&&/\d\d:\d\d/.test(s)};
 const goA=x=>{if(x.no==D.no&&AM[x.aid])openA(AM[x.aid],null);else location.href=`?no=${encodeURIComponent(x.no)}&a=${encodeURIComponent(x.aid)}`};
-let FEED=[],FN=20;
+let FEED=[],FN=6;
 function drawFeed(){const live=FEED.filter(x=>{const d=pat(x.at);return !d||d<=NOW});
  const FE=live.filter(x=>x.s=='기획'&&!(x.no==D.no&&x.aid=='cover')).slice(0,2),NW=live.filter(x=>x.s!='기획');
  $('#ag').className='ag2';
  $('#ag').innerHTML=(FE.length?`<div class="fe">${FE.map(x=>`<button class="fc" data-f="${x.id}">${x.img?`<img src="${x.img}" alt="" loading="lazy">`:''}<i>기획${isNew(x.at)?' <em class="nb">NEW</em>':''}</i><b>${x.t}</b><span>${x.d}</span></button>`).join('')}</div>`:'')
   +`<h3 class="fh">최신 뉴스 <small>${NW.length}건 · ${ago(live[0]&&live[0].at)} 업데이트</small></h3><ol class="nw">${NW.slice(0,FN).map(x=>`<li><button data-f="${x.id}">${x.img?`<img src="${x.img}" alt="" loading="lazy">`:''}<span><b>${isNew(x.at)?'<em class="nb">NEW</em> ':''}${x.t}</b><em>${x.d}</em><small>${ago(x.at)} · 컬처 인덱스</small></span></button></li>`).join('')}</ol>${NW.length>FN?'<button class="more" id="fmore">뉴스 더 보기</button>':''}`;
- const fm=$('#fmore');if(fm)fm.onclick=()=>{FN+=20;drawFeed()};
+ const fm=$('#fmore');if(fm)fm.onclick=()=>{FN+=10;drawFeed()};
  $('#an').textContent=`기획 ${live.filter(x=>x.s=='기획').length}편 · 뉴스 ${NW.length}건`;
  const tk=$('#tick');if(tk&&live.length){tk.innerHTML=`<b>최신</b><div class="tkw"><div class="tkr">${live.slice(0,8).concat(live.slice(0,8)).map(x=>`<button data-f="${x.id}"><time>${ago(x.at)}</time>${x.t}</button>`).join('')}</div></div>`;tk.hidden=false}}
 document.addEventListener('click',ev=>{const f=ev.target.closest('[data-f]');if(f){ev.stopPropagation();const x=FEED.find(y=>y.id==f.dataset.f);if(x)goA(x)}},true);
@@ -529,7 +529,7 @@ let ITEMS=EV.map(fromEv),rows=null;
 const vbase=v=>String(v||'').replace(/\s*[\[(].*$/,'').trim();
 const TODAY=(()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`})();
 function build(rs){const seen=new Set(),out=[];
- rs.forEach(x=>{const e=EVID[x[0]];const it=e?fromEv(e):{id:x[0],t:x[2],r:meFix(x[6]),c:x[14]||'',v:x[7]||'',g:x[3],kid:kidok(x[11]),free:x[10]===0||/무료/.test(x[9]||''),pm:x[10]||0,sd:x[4],ed:x[5],tm:[x[8],...(x[13]||[])].filter(t=>t&&t!=='·').join(' '),u:/^https?:/.test(x[12]||'')?x[12]:''};
+ rs.forEach(x=>{const e=EVID[x[0]];const it=e?fromEv(e):{id:x[0],t:x[2],r:meFix(x[6]),c:x[14]||'',v:x[7]||'',g:x[3],kid:kidok(x[11]),free:x[10]===0||/무료/.test(x[9]||''),pm:x[10]||0,sd:x[4],ed:x[5],tm:[x[8],...(x[13]||[])].filter(t=>t&&t!=='·').join(' '),u:/^https?:/.test(x[12]||'')?x[12]:'',dy:Array.isArray(x[13])?x[13]:null,age:x[11]||''};
   if(it.ed&&it.ed<TODAY&&!it.e)return;const k=(it.t||'').replace(/\s+/g,'')+'|'+vbase(it.v);if(seen.has(k))return;seen.add(k);out.push(it)});
  EV.forEach(e=>{if(!rs.some(x=>x[0]===e.id))out.push(fromEv(e))});return out}
 fetch('data/all_'+D.no+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{rows=j&&j.rows||[];if(rows.length)ITEMS=build(rows);window.__ciItems=ITEMS;fillSel();apply();res()}).catch(()=>{rows=[];draw()});
@@ -565,14 +565,18 @@ function artOk(x){const rel=(x.ids||[]).map(id=>byId[id]||byId[String(id).split(
  const t=x.txt||'';return regWords(P.r).some(w=>t.includes(w))}
 const ago=s=>{if(!s)return'';const d=new Date(s.replace(' ','T'));return `${d.getMonth()+1}.${d.getDate()}`};
 const aCard=x=>`<button type="button" class="ya" data-f="${esc(x.id)}">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:''}<span><i>${esc(x.s)} · ${esc(ago(x.at))}</i><b>${esc(x.t)}</b><em>${esc(x.d)}</em></span></button>`;
-const row=it=>{const pre=(it.t||'');const per=it.ed?(it.ed.slice(5).replace('-','.')+'까지'):'';
+const WDN='월화수목금토일';
+const dayTxt=it=>{const d=it.dy;if(!d)return '';const k=d.map((v,i)=>v!==''&&v!=null?i:-1).filter(i=>i>=0);if(!k.length||k.length==7)return k.length==7?'매일':'';const run=k.every((v,i)=>!i||v==k[i-1]+1);return run&&k.length>=3?WDN[k[0]]+'~'+WDN[k[k.length-1]]:k.map(i=>WDN[i]).join('·')};
+const ageTxt=it=>{const a=String(it.age||'').trim();return !a||/전체|누구나|제한\s*없|모두/.test(a)?'':a.replace(/\s*관람\s*가?능?$/,'').slice(0,14)};
+const row=it=>{const pre=(it.t||'');const per=it.ed&&it.sd&&(new Date(it.ed)-new Date(it.sd))>=7*864e5?('~'+it.ed.slice(5).replace('-','.')):'';
  const t=it.e?`<button type="button" class="yt" data-i="${it.e.i}">${esc(pre)}</button>`:it.u?`<a href="${esc(it.u)}" target="_blank" rel="noopener">${esc(pre)}</a>`:esc(pre);
- return `<li><span class="g">${esc(it.g)}${it.e?' <em>추천</em>':''}${badge(it)}</span><span class="t">${t}</span><span class="p${it.free?' fr':''}">${esc(prTxt(it))}</span><span class="m">${esc([vbase(it.v),tmTxt(it),per].filter(Boolean).join(' · '))}</span></li>`};
+ return `<li><span class="g">${esc(it.g)}${it.e?' <em>추천</em>':''}${badge(it)}</span><span class="t">${t}</span><span class="p${it.free?' fr':''}">${esc(prTxt(it))}</span><span class="m">${esc([vbase(it.v),dayTxt(it),tmTxt(it),ageTxt(it),per].filter(Boolean).join(' · '))}</span></li>`};
 let SHOWN=30;
 function liveSat(it){return !it.ed||it.ed>=sat}
 const MON=(()=>{const d=new Date(sat+'T00:00:00');d.setDate(d.getDate()-5);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`})();
+const wkd=it=>it.dy?((it.dy[5]!==''&&it.dy[5]!=null)||(it.dy[6]!==''&&it.dy[6]!=null)?1:0):1;
 const span=it=>(it.sd&&it.ed)?(new Date(it.ed)-new Date(it.sd))/864e5:0;
-const isNew=it=>it.sd&&it.sd>=MON&&it.sd<=sun;
+const isNew=it=>it.sd&&it.sd>=MON&&it.sd<=sun&&span(it)>=7;
 const isLast=it=>it.ed&&it.ed>=MON&&it.ed<=sun&&span(it)>=7;
 const isLong=it=>span(it)>90&&!isLast(it);
 const rank=it=>it.e?0:isNew(it)?1:isLast(it)?2:isLong(it)?4:3;
@@ -582,7 +586,7 @@ function draw(){const o=on()&&!PAUSE;box.classList.toggle('paused',on()&&PAUSE);
  if(!o){my.innerHTML='';my.hidden=true;return}
  my.hidden=false;
  if(!rows){my.innerHTML='<p class="yload">맞춤 지면을 만드는 중…</p>';return}
- idx2();const L=ITEMS.filter(it=>ok(it)).sort((a,b)=>(rank(a)-rank(b))||(liveSat(b)-liveSat(a))||String(a.g).localeCompare(String(b.g),'ko'));
+ idx2();const L=ITEMS.filter(it=>ok(it)).sort((a,b)=>(rank(a)-rank(b))||(liveSat(b)-liveSat(a))||(wkd(b)-wkd(a))||String(a.g).localeCompare(String(b.g),'ko'));
  const picks=L.filter(it=>it.e),ends=L.filter(it=>it.ed&&it.sd&&it.ed>=sat&&it.ed<=sun&&(new Date(it.ed)-new Date(it.sd))>=7*864e5);
  const A=(ARTS||[]).filter(artOk);
  let h=`<div class="yh"><p class="yk">내 맞춤 · ${esc(D.no)} · ${+sat.slice(5,7)}월 ${+sat.slice(8)}일 토요일 기준 한 주</p><h2>${esc(label())}</h2><p class="ys">공연·전시 <b>${L.length}</b>편${L.filter(isNew).length?` · 이번 주 시작 <b>${L.filter(isNew).length}</b>편`:''}${ARTS?` · 기사 <b>${A.length}</b>건`:''}${picks.length?` · 에디터 추천 <b>${picks.length}</b>편`:''}</p></div>`;
