@@ -571,7 +571,7 @@ const aCard=x=>`<button type="button" class="ya" data-f="${esc(x.id)}">${x.img?`
 const WDN='월화수목금토일';
 const dayTxt=it=>{const d=it.dy;if(!d)return '';const k=d.map((v,i)=>v!==''&&v!=null?i:-1).filter(i=>i>=0);if(!k.length||k.length==7)return k.length==7?'매일':'';const run=k.every((v,i)=>!i||v==k[i-1]+1);return run&&k.length>=3?WDN[k[0]]+'~'+WDN[k[k.length-1]]:k.map(i=>WDN[i]).join('·')};
 const ageTxt=it=>{const a=String(it.age||'').trim();return !a||/전체|누구나|제한\s*없|모두/.test(a)?'':a.replace(/\s*관람\s*가?능?$/,'').slice(0,14)};
-const row=it=>{const pre=(it.t||'');const per=it.ed&&it.sd&&(new Date(it.ed)-new Date(it.sd))>=7*864e5?('~'+it.ed.slice(5).replace('-','.')):'';
+const row=it=>{const pre=(it.t||'').replace(/\s*\[[^\]]*\]\s*$/,'');const per=it.ed&&it.sd&&(new Date(it.ed)-new Date(it.sd))>=7*864e5?('~'+it.ed.slice(5).replace('-','.')):'';
  const t=it.e?`<button type="button" class="yt" data-i="${it.e.i}">${esc(pre)}</button>`:it.u?`<a href="${esc(it.u)}" target="_blank" rel="noopener">${esc(pre)}</a>`:esc(pre);
  return `<li><span class="g">${esc(it.g)}${it.e?' <em>추천</em>':''}${badge(it)}</span><span class="t">${t}</span><span class="p${it.free?' fr':''}">${esc(prTxt(it))}</span><span class="m">${esc([vbase(it.v),dayTxt(it),tmTxt(it),ageTxt(it),per].filter(Boolean).join(' · '))}</span></li>`};
 let SHOWN=30;
