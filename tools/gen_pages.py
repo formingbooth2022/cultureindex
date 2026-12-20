@@ -21,13 +21,13 @@ CSS = """:root{--bg:#f3f2ee;--k:#0d0e10;--m:#55544f;--a:#1d3df2;--px:clamp(16px,
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--k);font:500 17px/1.75 "Pretendard Variable",Pretendard,-apple-system,sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
 a{color:var(--a)}header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px var(--px);border-bottom:2px solid var(--k)}
 .wm{font-weight:850;font-size:22px;letter-spacing:-.05em;color:var(--k);text-decoration:none}.wm span{color:var(--a)}
-.top nav a{font-weight:700;font-size:14px;color:var(--k);text-decoration:none;margin-left:16px}
+.top nav a{font-weight:700;font-size:14px;color:var(--k);text-decoration:none;margin-left:16px}@media(max-width:600px){header.top{flex-wrap:wrap;gap:6px}.top nav{display:flex;gap:14px;overflow-x:auto;max-width:100%;scrollbar-width:none}.top nav a{margin-left:0;white-space:nowrap;font-size:13.5px;padding:6px 0}}
 main{max-width:760px;margin:0 auto;padding:40px var(--px) 80px}
 .kick{font-size:13px;font-weight:800;color:var(--a);letter-spacing:.04em;margin:0}
 h1{font-size:clamp(28px,4.6vw,44px);line-height:1.22;letter-spacing:-.035em;margin:8px 0 14px}
 .dek{font-size:19px;font-weight:600;line-height:1.6;color:#222;margin:0 0 18px}
 .by{font-size:13.5px;color:var(--m);border-top:1px solid var(--k);border-bottom:1px solid #ccc;padding:10px 0;margin:0 0 28px}
-figure{margin:0 0 26px}figure img{width:min(420px,100%);display:block;border:1px solid #ddd}figcaption{font-size:12.5px;color:var(--m);margin-top:6px}
+figure{margin:0 0 26px}figure img{width:min(420px,100%);display:block;border:1px solid #ddd}@media(max-width:600px){figure.lead img{width:min(230px,62%)}}figcaption{font-size:12.5px;color:var(--m);margin-top:6px}
 article p{margin:0 0 1.15em}article h2{font-size:21px;margin:34px 0 12px;padding-top:12px;border-top:1px solid var(--k)}
 .nt{font-size:14px;color:#444;border-left:3px solid var(--a);padding-left:12px}
 .box{margin:32px 0 0;border-top:3px solid var(--k);padding-top:14px;font-size:15px}.box h3{font-size:13px;letter-spacing:.06em;margin:0 0 8px}.box p,.box li{margin:4px 0;line-height:1.6;overflow-wrap:anywhere}
@@ -66,9 +66,9 @@ def page(title, body, desc='', canonical='', img='', kind='website'):
 <title>{html.escape(title)} | 컬처 인덱스</title><link rel="icon" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0d0e10"><meta name="description" content="{html.escape(desc)}">{can}
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:site_name" content="컬처 인덱스">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"><style>{CSS}</style></head><body>
-<header class="top"><a class="wm" href="/">Culture Index<span>.</span></a><nav><a href="/news/">기사</a><a href="/guide/">모아보기</a><a href="/#all">전체 행사</a></nav></header>
+<header class="top"><a class="wm" href="/">Culture Index<span>.</span></a><nav><a href="/">이번 주</a><a href="/news/">기사</a><a href="/guide/">모아보기</a><a href="/#all">전체 행사</a><a href="/#grants">지원사업</a></nav></header>
 {body}
-<footer><p>{FOOT_LINKS}</p><p>컬처 인덱스 · 발행처 경험제작소 쿠키 · 인터넷신문 등록 신청 중 · 문의는 <a href="/#submit">문의 화면</a>에서</p></footer></body></html>"""
+<footer><p>{FOOT_LINKS}</p><p>컬처 인덱스 · 발행처 경험제작소 쿠키 · 인터넷신문 등록 신청 중 · 문의·제보는 <a href="/#submit">제보·보도자료 안내</a>에서</p></footer></body></html>"""
 
 
 def esc(s):
@@ -138,7 +138,16 @@ def article_html(no, a):
             paras.append(f'<p>{esc(p)}</p>')
     fig = ''
     if a.get('img'):
-        fig = f'<figure><img src="/{esc(a["img"])}" alt="{esc(a.get("t"))} 관련 포스터"><figcaption>포스터 · KOPIS 공연예술통합전산망</figcaption></figure>'
+        # 대표 사진이 어느 공연의 포스터인지 캡션에 밝힌다(기획 기사에서 사진과 기사가 따로 노는 것처럼 보이지 않게)
+        pn = ''
+        for i in (a.get('ids') or []):
+            if not isinstance(i, str): continue
+            e = EVM.get(i) or EVM.get(i.split('@')[0])
+            if e and (e.get('img') or '').lstrip('/') == a['img'].lstrip('/'):
+                pn = e.get('n') or ''
+                break
+        cap = (f"'{esc(pn)}' 포스터 · KOPIS 공연예술통합전산망" if pn else '포스터 · KOPIS 공연예술통합전산망')
+        fig = f'<figure class="lead"><img src="/{esc(a["img"])}" alt="{esc(pn or a.get("t"))} 포스터"><figcaption>{cap}</figcaption></figure>'
     info = ev_cards(a, ROOT)
     src = ''
     if a.get('src'):
