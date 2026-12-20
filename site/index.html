@@ -560,6 +560,9 @@ const byId={};const idx2=()=>{ITEMS.forEach(it=>{byId[it.id]=it})};
 const regWords=r=>{if(!r)return [];const[a,b]=r.split(':');if(!b)return a==='광주·전남'?['광주','전남','전라남도']:[a];if(a==='서울')return MEZONE[b].split(' ').map(g=>g+'구').concat(MEVGU.filter(([re,g])=>MEZONE[b].split(' ').includes(g)).length?[]:[]);return [b]};
 function artOk(x){const rel=(x.ids||[]).map(id=>byId[id]||byId[String(id).split('@')[0]]).filter(Boolean);
  const pr={...P,o:[]};
+ /* 지난 호 기사는 이번 주에도 열리는 관련 행사가 있을 때만, 소식 기사는 관련 행사가 이번 주 목록에 있을 때만 */
+ if(x.no&&x.no<D.no&&!rel.some(it=>ok(it,pr)))return false;
+ if(x.s!=='기획'&&(x.ids||[]).length&&!rel.length)return false;
  if(x.s!=='기획'&&rel.length)return rel.some(it=>ok(it,pr));
  if(!P.r)return !P.i.length||rel.some(it=>P.i.includes(it.g));
  const t=x.txt||'';return regWords(P.r).some(w=>t.includes(w))}
