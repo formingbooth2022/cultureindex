@@ -19,9 +19,9 @@ CONTACT = '<a href="/#submit">문의 화면</a>의 메일 주소'
 
 CSS = """:root{--bg:#f3f2ee;--k:#0d0e10;--m:#55544f;--a:#1d3df2;--px:clamp(16px,4vw,40px)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--k);font:500 17px/1.75 "Pretendard Variable",Pretendard,-apple-system,sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
-a{color:var(--a)}header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px var(--px);border-bottom:2px solid var(--k)}
+a{color:var(--a)}header.top{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px var(--px);border-bottom:2px solid var(--k)}
 .wm{font-weight:850;font-size:22px;letter-spacing:-.05em;color:var(--k);text-decoration:none}.wm span{color:var(--a)}
-.top nav a{font-weight:700;font-size:14px;color:var(--k);text-decoration:none;margin-left:16px}@media(max-width:600px){header.top{flex-wrap:wrap;gap:6px}.top nav{display:flex;gap:14px;overflow-x:auto;max-width:100%;scrollbar-width:none}.top nav a{margin-left:0;white-space:nowrap;font-size:13.5px;padding:6px 0}}
+.top nav a{font-weight:700;font-size:14px;color:var(--k);text-decoration:none;margin-left:16px}@media(max-width:600px){header.top{padding:4px 14px;gap:10px}.wm{font-size:18px;white-space:nowrap}.top nav{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none}.top nav a{margin-left:0;white-space:nowrap;font-size:13.5px;min-height:44px;display:inline-flex;align-items:center}}
 main{max-width:760px;margin:0 auto;padding:40px var(--px) 80px}
 .kick{font-size:13px;font-weight:800;color:var(--a);letter-spacing:.04em;margin:0}
 h1{font-size:clamp(28px,4.6vw,44px);line-height:1.22;letter-spacing:-.035em;margin:8px 0 14px}
@@ -33,7 +33,10 @@ article p{margin:0 0 1.15em}article h2{font-size:21px;margin:34px 0 12px;padding
 .nt{font-size:14px;color:#444;border-left:3px solid var(--a);padding-left:12px}
 .box{margin:32px 0 0;border-top:3px solid var(--k);padding-top:14px;font-size:15px}.box h3{font-size:13px;letter-spacing:.06em;margin:0 0 8px}.box p,.box li{margin:4px 0;line-height:1.6;overflow-wrap:anywhere}
 .box ol{padding-left:18px;margin:0}
-.list{list-style:none;padding:0;margin:0;border-top:2px solid var(--k)}.list li{border-bottom:1px solid #ccc;padding:16px 0}.list a{font-weight:800;font-size:19px;color:var(--k);text-decoration:none;line-height:1.4}.list a:hover{color:var(--a)}.list li{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:start}.list img,.list .noimg{width:96px;aspect-ratio:3/4;object-fit:cover;display:block;background:#dfe4ff}.list .noimg{display:grid;place-items:center;font-size:14px;font-weight:800}.list p{margin:6px 0 0;font-size:15px;line-height:1.55;color:#333}@media(max-width:600px){.list li{grid-template-columns:76px 1fr;gap:12px}.list img,.list .noimg{width:76px}.list a{font-size:17px}.list p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}.list small{display:block;color:var(--m);font-size:13px;margin-top:4px}
+.list{list-style:none;padding:0;margin:0;border-top:2px solid var(--k)}.list li{border-bottom:1px solid #ccc;padding:16px 0}.list a{font-weight:800;font-size:19px;color:var(--k);text-decoration:none;line-height:1.4}.list a:hover{color:var(--a)}.list a em{font-style:normal;font-size:12px;color:var(--a);border:1px solid;padding:1px 6px;margin-left:4px;white-space:nowrap;vertical-align:2px}.list li{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:start}.list img,.list .noimg{width:96px;aspect-ratio:3/4;object-fit:cover;display:block;background:#dfe4ff}.list .noimg{display:grid;place-items:center;font-size:14px;font-weight:800}.list p{margin:6px 0 0;font-size:15px;line-height:1.55;color:#333}@media(max-width:600px){.list li{grid-template-columns:76px 1fr;gap:12px}.list img,.list .noimg{width:76px}.list a{font-size:17px}.list p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}.list small{display:block;color:var(--m);font-size:13px;margin-top:4px}
+.next{margin:44px 0 0;border-top:3px solid var(--k);padding-top:16px}.next h3{font-size:19px;font-weight:900;margin:0 0 12px}.next .n{display:grid;grid-template-columns:72px 1fr;gap:14px;padding:12px 0;border-bottom:1px solid #ccc;color:var(--k);text-decoration:none;font-weight:800;line-height:1.45}.next .n:hover{color:var(--a)}.next .n img,.next .n i{width:72px;aspect-ratio:3/4;object-fit:cover;background:#dfe4ff;display:block}.next .n small{display:block;font-size:13px;color:var(--a)}
+.bt{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.bt a{flex:1 1 150px;display:flex;align-items:center;justify-content:center;min-height:50px;border:2px solid var(--k);color:var(--k);font-weight:800;font-size:15.5px;text-decoration:none}.bt a:first-child{background:var(--k);color:#fff}
+.fl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}.fl button{font:700 14.5px/1 inherit;font-family:inherit;min-height:44px;padding:0 14px;border:1.5px solid var(--k);background:none;color:var(--k);cursor:pointer}.fl button[aria-pressed=true]{background:var(--k);color:#fff}.list li[hidden]{display:none}
 footer{background:var(--k);color:#cfcdc6;font-size:13.5px;line-height:1.7;padding:36px var(--px) 50px}footer a{color:#fff}footer p{max-width:760px;margin:0 auto 8px}
 .pol h2{font-size:20px;margin:30px 0 10px}.pol li{margin:4px 0}
 
@@ -124,7 +127,55 @@ def ev_cards(a, root):
     head = f'이 기사에 나온 {len(cards)}편' if len(cards) > 1 else '관람 정보'
     return f'<section class="ecards"><h3>{head}</h3><div class="egrid">' + ''.join(cards) + '</div></section>'
 
-def article_html(no, a):
+TMP = re.compile(r'^\s*\[임시\]\s*')
+
+
+def series(a):
+    """기획기사가 속한 묶음. 기사에 sr가 있으면 그 값을 쓴다. 기획이 아니면 빈 값."""
+    if a.get('sr'):
+        return a['sr']
+    t = a.get('t') or ''
+    if a['id'] == 'cover':
+        return '토요일 커버'
+    if a.get('s') != '기획':
+        return ''
+    if '-r' in a['id']:
+        return '동네 한 바퀴'
+    if '아이와' in t:
+        return '아이와 함께'
+    if re.search('따져 보니|편 중|넷 중', t):
+        return '숫자로 본 무대'
+    return '놓치기 전에'
+
+
+def pics(root, a):
+    """기사에 나온 행사의 포스터 주소 목록. 대표 사진을 맨 앞에 둔다."""
+    out = [a['img'].lstrip('/')] if a.get('img') else []
+    for i in a.get('ids') or []:
+        e = EVM.get(i) or {}
+        for u in ((e.get('img') or '').lstrip('/'), f'posters/{i}.jpg', f'thumbs/{i}.webp'):
+            if u and os.path.exists(f'{root}/{u}'):
+                if u not in out:
+                    out.append(u)
+                break
+    return out
+
+
+def next_html(no, a, items):
+    """기사 끝에 이어서 읽을 기사 셋과 돌아가는 단추. 같은 묶음, 같은 호를 앞에 둔다."""
+    L = [x for x in items if x[2] is not a]
+    L.sort(key=lambda x: (x[1] == no, bool(series(a)) and series(x[2]) == series(a), x[0]), reverse=True)
+    row = ''.join(f'<a class="n" href="/news/{fn}" data-at="{esc(at[:16])}">' + (f'<img src="/{esc(p[0])}" alt="" loading="lazy">' if (p := pics(ROOT, b)) else '<i></i>')
+                  + f'<span><small>{esc(series(b) or b.get("s"))}</small>{esc(TMP.sub("", b["t"]))}</span></a>' for at, n, b, fn in L[:3])
+    return (f'<nav class="next" aria-label="이어서 읽을 기사"><h3>이어서 읽을 기사</h3>{row}'
+            '<div class="bt"><a href="/">메인으로</a><a href="/news/">기사 모두 보기</a><a href="/#all">공연·전시 찾기</a></div></nav>' + HIDE)
+
+
+# 발행 시각이 아직 오지 않은 기사는 숨긴다(메인 화면과 같은 기준, 한국 시간)
+HIDE = "<script>{const n=new Date(Date.now()+9*36e5).toISOString().slice(0,16).replace('T',' ');document.querySelectorAll('[data-at]').forEach(l=>{const a=l.dataset.at;if(a&&a.length>10&&a>n)l.remove()})}</script>"
+
+
+def article_html(no, a, items=()):
     paras = []
     for p in a.get('b') or []:
         if not isinstance(p, str):
@@ -164,10 +215,10 @@ def article_html(no, a):
     if a.get('fix'):
         fix = '<div class="box"><h3>정정</h3>' + ''.join(f'<p>{esc(f)}</p>' for f in a['fix']) + '</div>'
     date = (a.get('at') or a.get('date') or '')[:16]
-    body = f"""<main><article><p class="kick">{esc(no)} · {esc(a.get('s'))}</p><h1>{esc(a.get('t'))}</h1>
+    body = f"""<main><article><p class="kick">{esc(no)} · {esc(series(a) or a.get('s'))}{' · 임시 기사' if TMP.match(a.get('t') or '') else ''}</p><h1>{esc(TMP.sub('', a.get('t') or ''))}</h1>
 <p class="dek">{esc(a.get('d'))}</p><p class="by">글 컬처 인덱스 편집부 · AI 초안, 편집부 검토 · 입력 {esc(date)}</p>
 {fig}{''.join(paras)}{info}{src}{fix}
-<div class="box"><h3>정정·반론</h3><p>사실과 다른 내용이 있으면 <a href="/pages/correction.html">정정·반론 보도 절차</a>에 따라 알려 주세요.</p></div></article></main>"""
+<div class="box"><h3>정정·반론</h3><p>사실과 다른 내용이 있으면 <a href="/pages/correction.html">정정·반론 보도 절차</a>에 따라 알려 주세요.</p></div>{next_html(no, a, items)}</article></main>"""
     return page(a.get('t') or '기사', body, a.get('d') or '', f'/news/{no}-{a["id"]}.html', a.get('img') or '', 'article')
 
 
@@ -236,17 +287,22 @@ def main():
             if not a.get('t') or not a.get('b'):
                 continue
             fn = f'{no}-{a["id"]}.html'
-            open(f'{ROOT}/news/{fn}', 'w').write(article_html(no, a))
             items.append((a.get('at') or a.get('date') or '', no, a, fn))
     items.sort(key=lambda x: x[0], reverse=True)
+    for at, no, a, fn in items:
+        open(f'{ROOT}/news/{fn}', 'w').write(article_html(no, a, items))
+    fea = [dict(id=f'{no}-{a["id"]}', no=no, aid=a['id'], sr=series(a), t=a['t'], d=a.get('d') or '', at=at, ids=a.get('ids') or [], imgs=pics(ROOT, a)[:6],
+                names=[n for i in a.get('ids') or [] if (n := (EVM.get(i) or {}).get('n'))][:4]) for at, no, a, fn in items if series(a)]
+    json.dump(dict(items=fea), open(f'{ROOT}/data/features.json', 'w'), ensure_ascii=False)
     def li(at, no, a, fn):
         pic = f'<img src="/{esc(a["img"])}" alt="" loading="lazy">' if a.get('img') else f'<span class="noimg">{esc(a.get("s") or "기사")}</span>'
-        return (f'<li data-at="{esc(at[:16])}">{pic}<span><a href="/news/{fn}">{esc(a["t"])}</a><p>{esc(a.get("d"))}</p>'
-                f'<small>{esc(no)} · {esc(a.get("s"))} · {esc(at[:16])}</small></span></li>')
+        return (f'<li data-at="{esc(at[:16])}" data-s="{esc(series(a) or a.get("s"))}">{pic}<span><a href="/news/{fn}">{esc(TMP.sub("", a["t"]))}{" <em>임시 기사</em>" if TMP.match(a["t"]) else ""}</a><p>{esc(a.get("d"))}</p>'
+                f'<small>{esc(no)} · {esc(series(a) or a.get("s"))} · {esc(at[:16])}</small></span></li>')
     lis = ''.join(li(*x) for x in items)
-    # 발행 시각이 아직 오지 않은 기사는 목록에서 숨긴다(메인 화면과 같은 기준, 한국 시간)
-    hide = "<script>{const n=new Date(Date.now()+9*36e5).toISOString().slice(0,16).replace('T',' ');document.querySelectorAll('.list li[data-at]').forEach(l=>{const a=l.dataset.at;if(a&&a.length>10&&a>n)l.hidden=true})}</script>"
-    open(f'{ROOT}/news/index.html', 'w').write(page('기사', f'<main><p class="kick">컬처 인덱스</p><h1>기사</h1><ul class="list">{lis}</ul></main>{hide}', '컬처 인덱스 기사 목록', '/news/'))
+    ks = list(dict.fromkeys(series(x[2]) or x[2].get('s') for x in items))
+    fl = '<div class="fl" role="group" aria-label="기사 묶음"><button type="button" data-k="" aria-pressed="true">전체</button>' + ''.join(f'<button type="button" data-k="{esc(k)}" aria-pressed="false">{esc(k)}</button>' for k in ks) + '</div>'
+    hide = HIDE + "<script>{const B=[...document.querySelectorAll('.fl button')],go=(k,w)=>{B.forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==k));document.querySelectorAll('.list li').forEach(l=>l.hidden=!!k&&l.dataset.s!=k);if(w)history.replaceState(null,'',k?'?s='+encodeURIComponent(k):location.pathname)};B.forEach(b=>b.onclick=()=>go(b.dataset.k,1));const s=new URLSearchParams(location.search).get('s');if(B.some(b=>b.dataset.k==s))go(s)}</script>"
+    open(f'{ROOT}/news/index.html', 'w').write(page('기사', f'<main><p class="kick">컬처 인덱스</p><h1>기사</h1>{fl}<ul class="list">{lis}</ul></main>{hide}', '컬처 인덱스 기사 목록', '/news/'))
     os.makedirs(f'{ROOT}/pages', exist_ok=True)
     for name, (title, desc, body) in PAGES.items():
         open(f'{ROOT}/pages/{name}.html', 'w').write(page(title, f'<main class="pol"><p class="kick">컬처 인덱스</p><h1>{title}</h1>{body}</main>', desc, f'/pages/{name}.html'))
