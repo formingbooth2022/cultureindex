@@ -21,7 +21,7 @@ CSS = """:root{--bg:#f3f2ee;--k:#0d0e10;--m:#55544f;--a:#1d3df2;--px:clamp(16px,
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--k);font:500 17px/1.75 "Pretendard Variable",Pretendard,-apple-system,sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
 a{color:var(--a)}header.top{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px var(--px);border-bottom:2px solid var(--k)}
 .wm{font-weight:850;font-size:22px;letter-spacing:-.05em;color:var(--k);text-decoration:none}.wm span{color:var(--a)}
-.top nav a{font-weight:700;font-size:14px;color:var(--k);text-decoration:none;margin-left:16px}@media(max-width:600px){header.top{padding:4px 14px;gap:10px}.wm{font-size:18px;white-space:nowrap}.top nav{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none}.top nav a{margin-left:0;white-space:nowrap;font-size:13.5px;min-height:44px;display:inline-flex;align-items:center}}
+.top nav a{font-weight:700;font-size:14px;color:var(--k);text-decoration:none;margin-left:16px}@media(max-width:600px){header.top{padding:4px 14px;gap:8px}.wm{font-size:18px;white-space:nowrap}.top nav{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none}.top nav a{margin-left:0;white-space:nowrap;font-size:13.5px;min-height:44px;display:inline-flex;align-items:center}}
 main{max-width:760px;margin:0 auto;padding:40px var(--px) 80px}
 .kick{font-size:13px;font-weight:800;color:var(--a);letter-spacing:.04em;margin:0}
 h1{font-size:clamp(28px,4.6vw,44px);line-height:1.22;letter-spacing:-.035em;margin:8px 0 14px}
@@ -52,7 +52,8 @@ a.ecard:hover{border-color:var(--k);transform:translateY(-2px)}
 @media(max-width:600px){.egrid{grid-template-columns:1fr}.ecard{grid-template-columns:80px 1fr}.ecard .eimg,.ecard .eimg img,.ecard .noimg{width:80px}}
 """
 
-FOOT_LINKS = ('<a href="/pages/ethics.html">윤리강령</a> · <a href="/pages/correction.html">정정·반론 보도 절차</a> · '
+FOOT_LINKS = ('<a href="/about.html">컬처 인덱스 소개</a> · <a href="/about.html#contact">협업 문의</a> · '
+              '<a href="/pages/ethics.html">윤리강령</a> · <a href="/pages/correction.html">정정·반론 보도 절차</a> · '
               '<a href="/pages/privacy.html">개인정보처리방침</a> · <a href="/pages/youth.html">청소년보호정책</a>')
 
 
@@ -70,7 +71,7 @@ def page(title, body, desc='', canonical='', img='', kind='website'):
 <title>{html.escape(title)} | 컬처 인덱스</title><link rel="icon" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0d0e10"><meta name="description" content="{html.escape(desc)}">{can}
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:site_name" content="컬처 인덱스">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"><style>{CSS}</style></head><body>
-<header class="top"><a class="wm" href="/">Culture Index<span>.</span></a><nav aria-label="주 메뉴"><a href="/#all">찾기</a><a href="/news/">기사</a><a href="/#submit">예술가·단체</a><a href="/#iss">지난 호</a></nav></header>
+<header class="top"><a class="wm" href="/">Culture Index<span>.</span></a><nav aria-label="주 메뉴"><a href="/#all">찾기</a><a href="/news/">기사</a><a href="/about.html">소개</a><a href="/#submit">예술가·단체</a><a href="/#iss">지난 호</a></nav></header>
 {body}
 <footer><p>{FOOT_LINKS}</p><p>컬처 인덱스 · 발행처 경험제작소 쿠키 · 인터넷신문 등록 신청 중 · 문의·제보는 <a href="/#submit">제보·보도자료 안내</a>에서</p></footer></body></html>"""
 
