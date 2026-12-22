@@ -10,11 +10,11 @@
   let off = RM;
 
   async function put(box, src, dir = 1) {
-    const i = new Image(), w = document.createElement('span'); i.alt = ''; i.src = src; w.className = 'fr'; w.append(i);
+    const i = new Image(), w = document.createElement('span'); i.alt = ''; i.src = src; w.className = 'sfr'; w.append(i);
     const k = box._k = (box._k || 0) + 1;
     try { await i.decode(); } catch (_) { return; }
     if (k !== box._k) return;
-    const old = [...box.children].filter(x => x.matches('img,.fr'));
+    const old = [...box.children].filter(x => x.matches('img,.sfr'));
     box.append(w);
     if (!RM && old.length) {
       const o = {duration: 480, easing: 'cubic-bezier(.3,.8,.2,1)'};
