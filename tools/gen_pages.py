@@ -21,7 +21,7 @@ CSS = """:root{--bg:#f3f2ee;--k:#0d0e10;--m:#55544f;--a:#1d3df2;--px:clamp(16px,
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--k);font:500 17px/1.75 "Pretendard Variable",Pretendard,-apple-system,sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
 a{color:var(--a)}header.top{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px var(--px);border-bottom:2px solid var(--k)}
 .wm{font-weight:850;font-size:22px;letter-spacing:-.05em;color:var(--k);text-decoration:none}.wm span{color:var(--a)}
-.top nav a{font-weight:700;font-size:14px;color:var(--k);text-decoration:none;margin-left:16px}@media(max-width:600px){header.top{padding:4px 14px;gap:8px}.wm{font-size:18px;white-space:nowrap}.top nav{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none}.top nav a{margin-left:0;white-space:nowrap;font-size:13.5px;min-height:44px;display:inline-flex;align-items:center}}
+.top nav a{font-weight:700;font-size:14px;color:var(--k);text-decoration:none;margin-left:16px}@media(max-width:600px){header.top{padding:4px 14px;gap:8px}.wm{font-size:18px;white-space:nowrap}.top nav{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none}.top nav a{margin-left:0;white-space:nowrap;font-size:13.5px;min-height:44px;display:inline-flex;align-items:center}}@media(max-width:400px){header.top{flex-wrap:wrap;gap:0 8px;padding:8px 16px 0}.top nav{width:100%;justify-content:space-between}.top nav a{font-size:14.5px}}
 main{max-width:760px;margin:0 auto;padding:40px var(--px) 80px}
 .kick{font-size:13px;font-weight:800;color:var(--a);letter-spacing:.04em;margin:0}
 h1{font-size:clamp(28px,4.6vw,44px);line-height:1.22;letter-spacing:-.035em;margin:8px 0 14px}
