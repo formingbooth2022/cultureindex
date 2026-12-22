@@ -4,6 +4,7 @@
 사용법:
   python3 tools/export_all.py 시트.xlsx No.03            # 빠진 행만 더하고, 비어 있는 칸만 채운다
   python3 tools/export_all.py 시트.xlsx No.03 --dry-run  # 저장하지 않고 결과만 본다
+  python3 tools/export_all.py 시트.xlsx No.04 --date 2027-01-02  # 파일이 없는 새 호를 만든다
 
 시트.xlsx는 구글 시트를 '파일 > 다운로드 > Microsoft Excel'로 받은 파일이다.
 
@@ -62,6 +63,8 @@ def closed_days(memo, week):
         out |= {WD.index(d) for d in w[1].split('·')}
     for a, b in re.findall(r'(\d{4}-\d\d-\d\d)(?:~(\d{4}-\d\d-\d\d))?', note):
         out |= {i for i, d in enumerate(week) if a <= d <= (b or a)}
+    if re.search(r'(?<!\d)1월 1일|신정', note):
+        out |= {i for i, d in enumerate(week) if d.endswith('-01-01')}
     return out
 
 
@@ -146,10 +149,18 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('xlsx')
     ap.add_argument('no')
+    ap.add_argument('--date', help='새 호의 토요일 날짜. 목록 파일이 아직 없을 때만 쓴다')
     ap.add_argument('--dry-run', action='store_true')
     a = ap.parse_args()
     path = SITE / ('all_%s.json' % a.no)
-    data = json.loads(path.read_text(encoding='utf-8'))
+    if path.exists():
+        data = json.loads(path.read_text(encoding='utf-8'))
+    else:
+        if not a.date:
+            ap.error('%s이 없다. 새 호라면 --date로 토요일 날짜를 준다' % path.name)
+        sat = dt.date.fromisoformat(a.date)
+        week = [(sat + dt.timedelta(i - 5)).isoformat() for i in range(7)]
+        data = {'no': a.no, 'date': a.date, 'cols': COLS, 'week': week, 'rows': []}
     assert data['cols'] == COLS
     week, rows = data['week'], data['rows']
     ids = {r[0]: r for r in rows}
