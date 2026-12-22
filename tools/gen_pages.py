@@ -164,7 +164,7 @@ def pics(root, a):
     out = [a['img'].lstrip('/')] if a.get('img') else []
     for i in a.get('ids') or []:
         e = EVM.get(i) or {}
-        for u in ((e.get('img') or '').lstrip('/'), f'posters/{i}.jpg', f'thumbs/{i}.webp'):
+        for u in ((PH.get(i) or [{}])[0].get('f') if not i.startswith('KOPIS') else '', (e.get('img') or '').lstrip('/'), f'posters/{i}.jpg', f'thumbs/{i}.webp'):
             if u and os.path.exists(f'{root}/{u}'):
                 if u not in out:
                     out.append(u)
@@ -310,7 +310,8 @@ def main():
                 names=[n for i in a.get('ids') or [] if (n := (EVM.get(i) or {}).get('n'))][:4]) for at, no, a, fn in items if series(a)]
     json.dump(dict(items=fea), open(f'{ROOT}/data/features.json', 'w'), ensure_ascii=False)
     def li(at, no, a, fn):
-        pic = f'<img src="/{esc(a["img"])}" alt="" loading="lazy">' if a.get('img') else f'<span class="noimg">{esc(a.get("s") or "기사")}</span>'
+        p = pics(ROOT, a)
+        pic = f'<img src="/{esc(p[0])}" alt="" loading="lazy">' if p else f'<span class="noimg">{esc(a.get("s") or "기사")}</span>'
         return (f'<li data-at="{esc(at[:16])}" data-s="{esc(series(a) or a.get("s"))}">{pic}<span><a href="/news/{fn}">{esc(TMP.sub("", a["t"]))}{" <em>임시 기사</em>" if TMP.match(a["t"]) else ""}</a><p>{esc(a.get("d"))}</p>'
                 f'<small>{esc(no)} · {esc(series(a) or a.get("s"))} · {esc(at[:16])}</small></span></li>')
     lis = ''.join(li(*x) for x in items)

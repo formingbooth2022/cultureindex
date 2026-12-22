@@ -471,7 +471,7 @@ $('#ax').onclick=()=>{S={...S,q:'',d:'',g:'전체',c:[],m:false};$('#aq').value=
 $('#amore').onclick=()=>{shown+=40;drawAll()};
 /* 메일 양식 */
 {const tpl=()=>[...document.querySelectorAll('.sf li')].map(l=>l.textContent+': ').join('\n');const m=$('#mto');if(m)m.href='mailto:formingbooth@gmail.com?subject='+encodeURIComponent('[보도자료] 행사명')+'&body='+encodeURIComponent(tpl());}
-const NOW=new Date(),pat=s=>{if(!s)return null;const m=s.match(/(\d{4})-(\d\d)-(\d\d)(?:\s+(\d\d):(\d\d))?/);return m?new Date(+m[1],m[2]-1,+m[3],+(m[4]||0),+(m[5]||0)):null};
+const NOW=new Date(),pat=s=>{if(!s)return null;const m=s.match(/(\d{4})-(\d\d)-(\d\d)(?:\s+(\d\d):(\d\d))?/);return m?new Date(Date.UTC(+m[1],m[2]-1,+m[3],+(m[4]||0)-9,+(m[5]||0))):null};
 const ago=s=>{const d=pat(s);if(!d)return'';const m=Math.round((NOW-d)/6e4);if(/\d\d:\d\d/.test(s)&&m<60)return m<=1?'방금 전':m+'분 전';if(/\d\d:\d\d/.test(s)&&m<1440)return Math.floor(m/60)+'시간 전';return`${d.getMonth()+1}.${d.getDate()}`+(/\d\d:\d\d/.test(s)?` ${s.slice(11,16)}`:'')};
 const isNew=s=>{const d=pat(s);return d&&NOW-d<864e5&&/\d\d:\d\d/.test(s)};
 const goA=x=>{if(x.no==D.no&&AM[x.aid])openA(AM[x.aid],null);else location.href=`news/${encodeURIComponent(x.id)}.html`};
