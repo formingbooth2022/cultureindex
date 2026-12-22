@@ -203,7 +203,7 @@
     L.forEach((x, i) => {
       x.onpointerenter = e => { if (e.pointerType === 'mouse') { hold = true; if (n !== i) on(i); } };
       x.onfocus = () => { if (x.matches(':focus-visible')) on(i); };
-      if (!x._a) { x._a = 1; addEventListener('click', e => { if (x.isConnected && x.contains(e.target) && !x.classList.contains('on')) { e.stopPropagation(); on(L.indexOf(x)); } }, true); }
+      if (!x._a) { x._a = 1; addEventListener('click', e => { if (x.isConnected && x.contains(e.target) && !x.classList.contains('on')) { e.stopPropagation(); e.preventDefault(); on(L.indexOf(x)); } }, true); }
     });
     clearInterval(el._t);
     el._t = setInterval(() => { if (off || hold || document.hidden || panel() || !seen(el)) { c = 0; return; } if (++c >= 9) on((n + 1) % L.length); }, 500);
