@@ -3,8 +3,8 @@
  "items": [
   {
    "id": "MMCA-1ekhi4r",
-   "why": "예약이 이어지고 있다고 보도된 서도호의 개인전",
-   "u": "https://www.seoul.co.kr/news/life/exhibition/2026/12/17/20261217500233"
+   "why": "30년 작업 500여 점. 12월 18일부터 〈아파트 A〉 전체를 공개한다",
+   "u": "https://view.asiae.co.kr/article/2026082615350428785"
   },
   {
    "id": "NOL-26011790",
@@ -15,11 +15,6 @@
    "id": "MAN-NMK-3763678",
    "why": "팸타임스가 꼽은 12월 추천 전시 5선",
    "u": "https://www.famtimes.co.kr/news/articleView.html?idxno=706761"
-  },
-  {
-   "id": "MAN-SSGHERITAGE-monet100",
-   "why": "NOL 티켓 전시 일간 인기순 4위(12월 22일 기준)",
-   "u": "https://nol.yanolja.com/ticket/display/ranking/exhibition"
   },
   {
    "id": "MAN-PCH-chagall",
@@ -52,6 +47,11 @@
    "u": "https://www.famtimes.co.kr/news/articleView.html?idxno=706761"
   },
   {
+   "id": "MAN-SSGHERITAGE-monet100",
+   "why": "NOL 티켓 전시 인기순 4위(12월 22일). 원화 없이 꾸민 전시다",
+   "u": "https://nol.yanolja.com/ticket/display/ranking/exhibition"
+  },
+  {
    "id": "MAN-SACDESIGN-77679",
    "why": "NOL 티켓 전시 일간 인기순 9위(12월 22일 기준)",
    "u": "https://nol.yanolja.com/ticket/display/ranking/exhibition"
@@ -75,6 +75,11 @@
    "id": "MAN-GSHANNAM-1358",
    "why": "NOL 티켓 전시 일간 인기순 10위(12월 22일 기준)",
    "u": "https://nol.yanolja.com/ticket/display/ranking/exhibition"
+  },
+  {
+   "id": "MAN-UAM-leejungseob",
+   "why": "울산시립미술관이 연 이중섭 전시. 1월 17일 끝난다",
+   "u": "https://www.ulsan.go.kr/s/uam/contents.ulsan?mId=001003001000000000"
   },
   {
    "id": "MAN-FUTURA-57",
