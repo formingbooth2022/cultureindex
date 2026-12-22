@@ -8,7 +8,7 @@ site/data/*.json 을 읽어
   - site/sitemap.xml, site/robots.txt
 을 만든다. 사용: python3 tools/gen_pages.py site
 """
-import json, sys, os, html, glob, re, datetime
+import json, sys, os, html, glob, re, urllib.parse
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else 'site'
 SITE = 'https://cultureindex.co.kr'
@@ -66,7 +66,7 @@ def page(title, body, desc='', canonical='', img='', kind='website'):
 <title>{html.escape(title)} | 컬처 인덱스</title><link rel="icon" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0d0e10"><meta name="description" content="{html.escape(desc)}">{can}
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:site_name" content="컬처 인덱스">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"><style>{CSS}</style></head><body>
-<header class="top"><a class="wm" href="/">Culture Index<span>.</span></a><nav><a href="/">이번 주</a><a href="/news/">기사</a><a href="/guide/">모아보기</a><a href="/#all">전체 행사</a></nav></header>
+<header class="top"><a class="wm" href="/">Culture Index<span>.</span></a><nav aria-label="주 메뉴"><a href="/#all">찾기</a><a href="/news/">기사</a><a href="/#submit">예술가·단체</a><a href="/#iss">지난 호</a></nav></header>
 {body}
 <footer><p>{FOOT_LINKS}</p><p>컬처 인덱스 · 발행처 경험제작소 쿠키 · 인터넷신문 등록 신청 중 · 문의·제보는 <a href="/#submit">제보·보도자료 안내</a>에서</p></footer></body></html>"""
 
@@ -200,130 +200,19 @@ PAGES = {
 }
 
 
-GUIDE_CSS = """<style>.gnav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}.gnav a{border:1.5px solid var(--k);border-radius:99px;padding:6px 14px;font-weight:700;font-size:14px;color:var(--k);text-decoration:none}.gnav a[aria-current]{background:var(--k);color:#fff}
-.ev{list-style:none;padding:0;margin:0;border-top:2px solid var(--k)}.ev li{border-bottom:1px solid #ccc;padding:13px 0}.ev b{font-size:17px;line-height:1.4}.ev b a{color:var(--k);text-decoration:none}.ev b a:hover{color:var(--a)}
-.ev small{display:block;color:var(--m);font-size:13.5px;line-height:1.55;margin-top:3px}.ev .ar{display:inline-block;margin-top:4px;font-size:13px;font-weight:800}
-h2.rg{font-size:20px;margin:34px 0 10px}.cnt{color:var(--a)}.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14.5px;margin:0 0 10px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 28px}
-.cards a{display:block;border:2px solid var(--k);padding:16px;text-decoration:none;color:var(--k);background:#fff}.cards a b{display:block;font-size:19px}.cards a span{display:block;font-size:13.5px;line-height:1.5;color:var(--m);margin-top:6px}.cards a b .cnt{font-size:15px}.cards a:hover{border-color:var(--a)}</style>"""
-
-REG_ORDER = ['서울', '경기', '인천', '부산', '대구', '광주·전남', '대전', '울산', '세종', '강원', '충북', '충남', '전북', '경북', '경남', '제주']
-# 2026년 전남·광주 통합 뒤 KOPIS 지역명이 '전남광주통합특별시'로 바뀌어 같은 지역이 여러 이름으로 들어온다. 하나로 묶는다.
-REG_ALIAS = {'전남광주통합특별시': '광주·전남', '광주': '광주·전남', '전남': '광주·전남', '광주·전남': '광주·전남'}
-
-def norm_reg(r):
-    return REG_ALIAS.get(r or '', r or '')
-WD = '월화수목금토일'
+# 예전 모아보기 주소는 같은 조건이 켜진 찾기 화면으로 보낸다. 목록은 메인의 찾기 화면 한 곳에서만 그린다.
+GUIDE_TO = {'index': '', 'kids': '?c=kid', 'free': '?c=free', 'closing': '?c=last',
+            'fest': '?g=' + urllib.parse.quote('축제·행사'), 'region': ''}
 
 
-def kid_ok(a):
-    a = a or ''
-    if not a:
-        return False
-    if '전체' in a:
-        return True
-    m = re.search(r'(\d+)\s*개월', a)
-    if m:
-        return int(m.group(1)) <= 60
-    m = re.search(r'(\d+)\s*세', a)
-    return bool(m) and int(m.group(1)) <= 5
-
-
-def md(d):
-    try:
-        x = datetime.date.fromisoformat(d)
-        return f'{x.month}.{x.day}'
-    except Exception:
-        return d or ''
-
-
-def pick_issue(root):
-    try:
-        iss = json.load(open(f'{root}/data/issues.json'))['issues']
-    except Exception:
-        return None
-    now = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=9)).date()
-    # 토·일에는 이번 주가 거의 끝났으므로 다음 호를 보여 준다.
-    today = (now + datetime.timedelta(days=2 if now.weekday() >= 5 else 0)).isoformat()
-    have = [i for i in iss if os.path.exists(f'{root}/data/all_{i["no"]}.json')]
-    up = sorted([i for i in have if i['date'] >= today], key=lambda i: i['date'])
-    if up:
-        return up[0]
-    return sorted(have, key=lambda i: i['date'])[-1] if have else None
-
-
-def guide_pages(root, art_by_ev):
-    iss = pick_issue(root)
-    if not iss:
-        return []
-    A = json.load(open(f'{root}/data/all_{iss["no"]}.json'))
-    C = {c: i for i, c in enumerate(A['cols'])}
-    rows = [dict((c, r[i] if i < len(r) else '') for c, i in C.items()) for r in A['rows']]
-    for e in rows:
-        e['r'] = norm_reg(e.get('r'))
-    wk = A.get('week') or []
-    sat = datetime.date.fromisoformat(iss['date'])
-    mon, sun = sat - datetime.timedelta(days=5), sat + datetime.timedelta(days=1)
-    span = f'{mon.month}월 {mon.day}일(월)~{sun.month}월 {sun.day}일(일)'
-
-    def free(e):
-        return e.get('pm') == 0 or '무료' in str(e.get('p') or '')
-
-    def closing(e):
-        ed = e.get('ed') or ''
-        sd = e.get('sd') or ''
-        # 이번 주 전부터 이어 오다가 이번 주에 막을 내리는 것만 (하루짜리 공연은 빼고)
-        return bool(ed) and bool(sd) and sd < mon.isoformat() and mon.isoformat() <= ed <= sun.isoformat()
-
-    def li(e):
-        t = esc(e.get('t'))
-        u = e.get('u') or ''
-        title = f'<a href="{esc(u)}" rel="noopener" target="_blank">{t}</a>' if u.startswith('http') else t
-        days = ''
-        dy = e.get('dy') or []
-        if isinstance(dy, list) and any(dy):
-            on = [WD[i] for i, v in enumerate(dy[:7]) if v]
-            if on and len(on) < 7:
-                days = ' · ' + ''.join(on) + '요일'
-        per = md(e.get('sd')) + ('~' + md(e.get('ed')) if e.get('ed') and e.get('ed') != e.get('sd') else '')
-        price = '무료' if free(e) else (e.get('p') or '가격은 예매처 확인')
-        meta = ' · '.join(x for x in [e.get('g'), f"{e.get('r') or ''} {e.get('v') or ''}".strip(), per + days, price, e.get('age')] if x)
-        art = art_by_ev.get(e.get('id'))
-        arl = f'<a class="ar" href="/news/{art[0]}">기사 보기 → {esc(art[1])}</a>' if art else ''
-        return f'<li><b>{title}</b><small>{esc(meta)}</small>{arl}</li>'
-
-    def ordered(L):
-        return sorted(L, key=lambda e: (REG_ORDER.index(e['r']) if e.get('r') in REG_ORDER else 99, e.get('ed') or '9', e.get('t') or ''))
-
-    def grouped(L):
-        out, toc = [], []
-        for r in REG_ORDER + sorted({e.get('r') or '기타' for e in L} - set(REG_ORDER)):
-            G = [e for e in L if (e.get('r') or '기타') == r]
-            if not G:
-                continue
-            toc.append(f'<a href="#r-{esc(r)}">{esc(r)} <span class="cnt">{len(G)}</span></a>')
-            out.append(f'<h2 class="rg" id="r-{esc(r)}">{esc(r)} <span class="cnt">{len(G)}</span></h2><ul class="ev">' + ''.join(li(e) for e in ordered(G)) + '</ul>')
-        return f'<nav class="toc" aria-label="지역">{"".join(toc)}</nav>' + ''.join(out)
-
-    defs = [
-        ('kids', '아이와 볼 공연·전시', '전체 관람가이거나 만 5세(60개월) 이하도 들어갈 수 있는 공연·전시', [e for e in rows if kid_ok(e.get('age'))]),
-        ('free', '무료 공연·전시', '입장료 없이 볼 수 있는 공연·전시. 무료라도 사전 예약이 필요한 곳이 있어요.', [e for e in rows if free(e)]),
-        ('fest', '축제·문화행사', '이번 주 전국에서 열리는 축제와 문화행사. 관광공사·문화정보원 공공데이터 기준이에요.', [e for e in rows if e.get('g') in ('축제', '행사')]),
-        ('closing', '이번 주에 끝나는 공연·전시', '지난주 이전부터 이어 오다가 이번 주에 막을 내리는 공연·전시. 놓치기 전에 챙겨 보세요.', [e for e in rows if closing(e)]),
-        ('region', '지역별 공연·전시', '이번 주 열리는 공연·전시 전체를 지역별로', rows),
-    ]
+def guide_redirects(root):
     os.makedirs(f'{root}/guide', exist_ok=True)
-    note = (f'<p class="nt">{span} 기준, 공연예술통합전산망(KOPIS)과 공공데이터에 올라온 정보입니다. '
-            '일정·가격·관람 연령은 바뀔 수 있으니 예매처에서 한 번 더 확인하세요. 제목을 누르면 공식·예매 페이지로 이동합니다.</p>')
-    nav = lambda cur: '<nav class="gnav" aria-label="모아보기">' + ''.join(
-        f'<a href="/guide/{k}.html"{" aria-current=page" if k == cur else ""}>{n}</a>' for k, n, _, _ in defs) + '</nav>'
-    made = []
-    for k, n, d, L in defs:
-        body = grouped(L) if L else '<p>이번 주에는 해당하는 공연·전시가 없어요.</p>'
-        open(f'{root}/guide/{k}.html', 'w').write(page(f'{n} ({span})', f'{GUIDE_CSS}<main><p class="kick">모아보기 · {esc(iss["no"])}</p><h1>{n} <span class="cnt">{len(L)}</span></h1><p class="dek">{esc(d)}</p>{nav(k)}{note}{body}</main>', f'{span} {d} {len(L)}편', f'/guide/{k}.html'))
-        made.append((k, n, d, len(L)))
-    cards = ''.join(f'<a href="/guide/{k}.html"><b>{n} <span class="cnt">{c}</span></b><span>{esc(d)}</span></a>' for k, n, d, c in made)
-    open(f'{root}/guide/index.html', 'w').write(page(f'모아보기 ({span})', f'{GUIDE_CSS}<main><p class="kick">모아보기 · {esc(iss["no"])}</p><h1>이번 주 모아보기</h1><p class="dek">{span}, 전국 공연·전시 {len(rows)}편을 상황별로 묶었어요.</p><div class="cards">{cards}</div>{note}</main>', f'{span} 전국 공연·전시 {len(rows)}편 모아보기', '/guide/'))
-    return ['/guide/'] + [f'/guide/{k}.html' for k, *_ in made]
+    for k, q in GUIDE_TO.items():
+        to = f'/#all{q}'
+        open(f'{root}/guide/{k}.html', 'w').write(
+            f'<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            f'<meta name="robots" content="noindex"><title>찾기 | 컬처 인덱스</title><meta http-equiv="refresh" content="0;url={to}">'
+            f'<script>location.replace({to!r})</script></head><body><p><a href="{to}">찾기 화면으로 이동</a></p></body></html>')
 
 
 def main():
@@ -332,7 +221,6 @@ def main():
         os.remove(f)
     load_evm(ROOT)
     items = []
-    art_by_ev = {}
     for f in sorted(glob.glob(f'{ROOT}/data/No.*.json')):
         d = json.load(open(f))
         no = d['no']
@@ -342,9 +230,6 @@ def main():
             fn = f'{no}-{a["id"]}.html'
             open(f'{ROOT}/news/{fn}', 'w').write(article_html(no, a))
             items.append((a.get('at') or a.get('date') or '', no, a, fn))
-            for e in (a.get('ev') or a.get('ids') or []):
-                if isinstance(e, str):
-                    art_by_ev.setdefault(e, (fn, a.get('t') or ''))
     items.sort(key=lambda x: x[0], reverse=True)
     lis = ''.join(f'<li data-at="{esc(at[:16])}"><a href="/news/{fn}">{esc(a["t"])}</a><small>{esc(no)} · {esc(a.get("s"))} · {esc(at[:16])}</small></li>' for at, no, a, fn in items)
     # 발행 시각이 아직 오지 않은 기사는 목록에서 숨긴다(메인 화면과 같은 기준, 한국 시간)
@@ -353,11 +238,11 @@ def main():
     os.makedirs(f'{ROOT}/pages', exist_ok=True)
     for name, (title, desc, body) in PAGES.items():
         open(f'{ROOT}/pages/{name}.html', 'w').write(page(title, f'<main class="pol"><p class="kick">컬처 인덱스</p><h1>{title}</h1>{body}</main>', desc, f'/pages/{name}.html'))
-    gurls = guide_pages(ROOT, art_by_ev)
-    urls = ['/', '/news/'] + gurls + [f'/news/{fn}' for *_, fn in items]
+    guide_redirects(ROOT)
+    urls = ['/', '/news/'] + [f'/news/{fn}' for *_, fn in items]
     open(f'{ROOT}/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{SITE}{u}</loc></url>' for u in urls) + '</urlset>')
     open(f'{ROOT}/robots.txt', 'w').write('User-agent: *\nDisallow: /\n' if PRE_REG else f'User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n')
-    print(f'기사 {len(items)}편, 정책 페이지 {len(PAGES)}개, 모아보기 {len(gurls)}개 생성')
+    print(f'기사 {len(items)}편, 정책 페이지 {len(PAGES)}개 생성')
 
 
 if __name__ == '__main__':
