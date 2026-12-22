@@ -33,15 +33,18 @@ def age(a):
     m = re.search(r'(\d+)\s*세', a)
     return int(m.group(1)) if m else 0
 
+MISS = set()  # 받지 못한 포스터. 하나라도 있으면 끝에서 오류로 알린다
 def poster(r):
     if r.get('저장 포스터 경로'): return r['저장 포스터 경로']
     url = r.get('원본 포스터 URL', '')
     if not url or not r['행사ID'].startswith('KOPIS'): return ''
     rel = f"posters/{r['행사ID']}.jpg"; dst = f'{OUT}/{rel}'
     if not os.path.exists(dst):
-        b = subprocess.run(['curl', '-sfL', '--max-time', '30', url], capture_output=True).stdout
-        if not b: return ''
-        im = Image.open(io.BytesIO(b)).convert('RGB')
+        b = subprocess.run(['curl', '-sfL', '--max-time', '40', '--retry', '3', '--retry-all-errors', url], capture_output=True).stdout
+        try:
+            im = Image.open(io.BytesIO(b)).convert('RGB')
+        except Exception:
+            MISS.add(r['행사ID']); return ''
         if im.width > 600: im = im.resize((600, round(im.height * 600 / im.width)))
         im.save(dst, quality=84)
     return rel
@@ -97,10 +100,10 @@ def build(no):
             return best
         # v6: 대표 이미지는 제목(없으면 본문 첫 문단)에 이름이 가장 많이 겹치는 행사의 포스터
         _tt = _norm(a['제목']) or ''
-        _cand = [(i, m) for i, m in zip(ids, imgs) if m]
-        _sc = [(_lcs(_norm(re.sub(r'\s*\[.*?\]\s*$', '', _nm(i))), _tt), -k, m) for k, (i, m) in enumerate(_cand)]
-        _bst = max(_sc) if _sc else None
-        img = a.get('대표 이미지') or (_bst[2] if _bst and _bst[0] >= 3 else next((m for m in imgs if m), ''))
+        # 제목과 맞는 행사가 있는데 그 포스터를 못 받았으면 다른 공연 포스터로 대신하지 않고 비워 둔다
+        _all = max(((_lcs(_norm(re.sub(r'\s*\[.*?\]\s*$', '', _nm(i))), _tt), -k, i) for k, i in enumerate(ids)), default=None)
+        _lead = imgs[ids.index(_all[2])] if _all and _all[0] >= 3 else (imgs[0] if imgs else '')
+        img = a.get('대표 이미지') or _lead
         icon = ev[rel[0]]['o'] if rel else 'gift'
         arts.append(dict(id=a['기사ID'].split('-', 1)[1], s=a['종류'], t=a['제목'], d=a['요약'],
                          b=[p for p in a['본문'].split('\n\n') if p.strip()], ev=rel, img=img, icon=icon, ids=ids,
@@ -152,3 +155,5 @@ if PREV:
 feed.sort(key=lambda x: x['at'], reverse=True)
 json.dump(dict(updated=max((x['at'] for x in feed), default=''), items=feed), open(f'{OUT}/data/feed.json', 'w'), ensure_ascii=False)
 json.dump(dict(current=lst[-1]['no'], issues=lst), open(f'{OUT}/data/issues.json', 'w'), ensure_ascii=False)
+if MISS:
+    sys.exit('포스터를 받지 못한 공연이 있다. 발행하지 말고 다시 실행한다: ' + ', '.join(sorted(MISS)))

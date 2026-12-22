@@ -29,10 +29,11 @@ h1{font-size:clamp(28px,4.6vw,44px);line-height:1.22;letter-spacing:-.035em;marg
 .by{font-size:13.5px;color:var(--m);border-top:1px solid var(--k);border-bottom:1px solid #ccc;padding:10px 0;margin:0 0 28px}
 figure{margin:0 0 26px}figure img{width:min(420px,100%);display:block;border:1px solid #ddd}@media(max-width:600px){figure.lead img{width:min(230px,62%)}}figcaption{font-size:12.5px;color:var(--m);margin-top:6px}
 article p{margin:0 0 1.15em}article h2{font-size:21px;margin:34px 0 12px;padding-top:12px;border-top:1px solid var(--k)}
+.in img{width:min(260px,60%)}.fact{font-size:15.5px;font-weight:700;line-height:1.6;background:#e4e2dc;padding:10px 14px}
 .nt{font-size:14px;color:#444;border-left:3px solid var(--a);padding-left:12px}
 .box{margin:32px 0 0;border-top:3px solid var(--k);padding-top:14px;font-size:15px}.box h3{font-size:13px;letter-spacing:.06em;margin:0 0 8px}.box p,.box li{margin:4px 0;line-height:1.6;overflow-wrap:anywhere}
 .box ol{padding-left:18px;margin:0}
-.list{list-style:none;padding:0;margin:0;border-top:2px solid var(--k)}.list li{border-bottom:1px solid #ccc;padding:16px 0}.list a{font-weight:800;font-size:19px;color:var(--k);text-decoration:none;line-height:1.4}.list a:hover{color:var(--a)}.list small{display:block;color:var(--m);font-size:13px;margin-top:4px}
+.list{list-style:none;padding:0;margin:0;border-top:2px solid var(--k)}.list li{border-bottom:1px solid #ccc;padding:16px 0}.list a{font-weight:800;font-size:19px;color:var(--k);text-decoration:none;line-height:1.4}.list a:hover{color:var(--a)}.list li{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:start}.list img,.list .noimg{width:96px;aspect-ratio:3/4;object-fit:cover;display:block;background:#dfe4ff}.list .noimg{display:grid;place-items:center;font-size:14px;font-weight:800}.list p{margin:6px 0 0;font-size:15px;line-height:1.55;color:#333}@media(max-width:600px){.list li{grid-template-columns:76px 1fr;gap:12px}.list img,.list .noimg{width:76px}.list a{font-size:17px}.list p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}.list small{display:block;color:var(--m);font-size:13px;margin-top:4px}
 footer{background:var(--k);color:#cfcdc6;font-size:13.5px;line-height:1.7;padding:36px var(--px) 50px}footer a{color:#fff}footer p{max-width:760px;margin:0 auto 8px}
 .pol h2{font-size:20px;margin:30px 0 10px}.pol li{margin:4px 0}
 
@@ -132,7 +133,14 @@ def article_html(no, a):
             paras.append(f'<h2>{esc(p[3:])}</h2>')
         elif p.startswith('(임시 기사)') or p.startswith('집계 기준:'):
             paras.append(f'<p class="nt">{esc(p)}</p>')
-        elif p.startswith('[[') or p.startswith('<'):
+        elif p.startswith('[['):
+            # [[행사ID]] 자리에는 그 행사의 포스터를 넣는다. 대표 사진과 같은 포스터는 위에서 이미 보였으므로 건너뛴다
+            e = EVM.get(p[2:-2]) or {}
+            if e.get('img') and e['img'].lstrip('/') != (a.get('img') or '').lstrip('/'):
+                paras.append(f'<figure class="in"><img src="/{esc(e["img"])}" alt="{esc(e.get("n"))} 포스터" loading="lazy"><figcaption>{esc(e.get("n"))} · 포스터 KOPIS</figcaption></figure>')
+        elif p.startswith('▶'):
+            paras.append(f'<p class="fact">{esc(p[1:].strip())}</p>')
+        elif p.startswith('<'):
             continue
         else:
             paras.append(f'<p>{esc(p)}</p>')
@@ -231,7 +239,11 @@ def main():
             open(f'{ROOT}/news/{fn}', 'w').write(article_html(no, a))
             items.append((a.get('at') or a.get('date') or '', no, a, fn))
     items.sort(key=lambda x: x[0], reverse=True)
-    lis = ''.join(f'<li data-at="{esc(at[:16])}"><a href="/news/{fn}">{esc(a["t"])}</a><small>{esc(no)} · {esc(a.get("s"))} · {esc(at[:16])}</small></li>' for at, no, a, fn in items)
+    def li(at, no, a, fn):
+        pic = f'<img src="/{esc(a["img"])}" alt="" loading="lazy">' if a.get('img') else f'<span class="noimg">{esc(a.get("s") or "기사")}</span>'
+        return (f'<li data-at="{esc(at[:16])}">{pic}<span><a href="/news/{fn}">{esc(a["t"])}</a><p>{esc(a.get("d"))}</p>'
+                f'<small>{esc(no)} · {esc(a.get("s"))} · {esc(at[:16])}</small></span></li>')
+    lis = ''.join(li(*x) for x in items)
     # 발행 시각이 아직 오지 않은 기사는 목록에서 숨긴다(메인 화면과 같은 기준, 한국 시간)
     hide = "<script>{const n=new Date(Date.now()+9*36e5).toISOString().slice(0,16).replace('T',' ');document.querySelectorAll('.list li[data-at]').forEach(l=>{const a=l.dataset.at;if(a&&a.length>10&&a>n)l.hidden=true})}</script>"
     open(f'{ROOT}/news/index.html', 'w').write(page('기사', f'<main><p class="kick">컬처 인덱스</p><h1>기사</h1><ul class="list">{lis}</ul></main>{hide}', '컬처 인덱스 기사 목록', '/news/'))
