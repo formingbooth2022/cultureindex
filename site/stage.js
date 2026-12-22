@@ -103,6 +103,7 @@
       n = i; left = T;
       const x = slides[i];
       $('.cvt').innerHTML = `<b>${esc(x.t)}</b> ${esc(x.s)}`;
+      if (cb.show) cb.show(i);
       dots.forEach((b, j) => { b.classList.toggle('c', j === i); b.classList.toggle('d', j < i); b.firstChild.style.transform = ''; });
       if (old.length && !RM) {
         const e = {duration: 900, easing: 'cubic-bezier(.7,0,.2,1)'};
