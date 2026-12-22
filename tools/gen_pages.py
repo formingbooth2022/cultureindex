@@ -34,7 +34,7 @@ article p{margin:0 0 1.15em}article h2{font-size:21px;margin:34px 0 12px;padding
 .box{margin:32px 0 0;border-top:3px solid var(--k);padding-top:14px;font-size:15px}.box h3{font-size:13px;letter-spacing:.06em;margin:0 0 8px}.box p,.box li{margin:4px 0;line-height:1.6;overflow-wrap:anywhere}
 .box ol{padding-left:18px;margin:0}
 .list{list-style:none;padding:0;margin:0;border-top:2px solid var(--k)}.list li{border-bottom:1px solid #ccc;padding:16px 0}.list a{font-weight:800;font-size:19px;color:var(--k);text-decoration:none;line-height:1.4}.list a:hover{color:var(--a)}.list a em{font-style:normal;font-size:12px;color:var(--a);border:1px solid;padding:1px 6px;margin-left:4px;white-space:nowrap;vertical-align:2px}.list li{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:start}.list img,.list .noimg{width:96px;aspect-ratio:3/4;object-fit:cover;display:block;background:#dfe4ff}.list .noimg{display:grid;place-items:center;font-size:14px;font-weight:800}.list p{margin:6px 0 0;font-size:15px;line-height:1.55;color:#333}@media(max-width:600px){.list li{grid-template-columns:76px 1fr;gap:12px}.list img,.list .noimg{width:76px}.list a{font-size:17px}.list p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}.list small{display:block;color:var(--m);font-size:13px;margin-top:4px}
-.next{margin:44px 0 0;border-top:3px solid var(--k);padding-top:16px}.next h3{font-size:19px;font-weight:900;margin:0 0 12px}.next .n{display:grid;grid-template-columns:72px 1fr;gap:14px;padding:12px 0;border-bottom:1px solid #ccc;color:var(--k);text-decoration:none;font-weight:800;line-height:1.45}.next .n:hover{color:var(--a)}.next .n img,.next .n i{width:72px;aspect-ratio:3/4;object-fit:cover;background:#dfe4ff;display:block}.next .n small{display:block;font-size:13px;color:var(--a)}
+.pho img{width:100%!important;max-width:none;aspect-ratio:16/9;object-fit:cover}.next{margin:44px 0 0;border-top:3px solid var(--k);padding-top:16px}.next h3{font-size:19px;font-weight:900;margin:0 0 12px}.next .n{display:grid;grid-template-columns:72px 1fr;gap:14px;padding:12px 0;border-bottom:1px solid #ccc;color:var(--k);text-decoration:none;font-weight:800;line-height:1.45}.next .n:hover{color:var(--a)}.next .n img,.next .n i{width:72px;aspect-ratio:3/4;object-fit:cover;background:#dfe4ff;display:block}.next .n small{display:block;font-size:13px;color:var(--a)}
 .bt{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.bt a{flex:1 1 150px;display:flex;align-items:center;justify-content:center;min-height:50px;border:2px solid var(--k);color:var(--k);font-weight:800;font-size:15.5px;text-decoration:none}.bt a:first-child{background:var(--k);color:#fff}
 .fl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}.fl button{font:700 14.5px/1 inherit;font-family:inherit;min-height:44px;padding:0 14px;border:1.5px solid var(--k);background:none;color:var(--k);cursor:pointer}.fl button[aria-pressed=true]{background:var(--k);color:#fff}.list li[hidden]{display:none}
 footer{background:var(--k);color:#cfcdc6;font-size:13.5px;line-height:1.7;padding:36px var(--px) 50px}footer a{color:#fff}footer p{max-width:760px;margin:0 auto 8px}
@@ -80,6 +80,7 @@ def esc(s):
 
 
 EVM = {}
+PH = {}
 def load_evm(root):
     for f in glob.glob(f'{root}/data/all_*.json'):
         try:
@@ -128,6 +129,15 @@ def ev_cards(a, root):
     return f'<section class="ecards"><h3>{head}</h3><div class="egrid">' + ''.join(cards) + '</div></section>'
 
 TMP = re.compile(r'^\s*\[임시\]\s*')
+
+
+def photo(i, pre):
+    """행사 사진 한 장과 출처. 이용 조건이 확인된 것만 data/photos.json에 있다."""
+    x = (PH.get(i) or [None])[0]
+    if not x:
+        return ''
+    cr = f'<a href="{esc(x["u"])}" target="_blank" rel="noopener">{esc(x["cr"])}</a>' if x.get('u') else esc(x['cr'])
+    return f'<figure class="pho"><img src="{pre}{esc(x["f"])}" alt="" loading="lazy"><figcaption>사진 {cr}</figcaption></figure>'
 
 
 def series(a):
@@ -187,7 +197,9 @@ def article_html(no, a, items=()):
         elif p.startswith('[['):
             # [[행사ID]] 자리에는 그 행사의 포스터를 넣는다. 대표 사진과 같은 포스터는 위에서 이미 보였으므로 건너뛴다
             e = EVM.get(p[2:-2]) or {}
-            if e.get('img') and e['img'].lstrip('/') != (a.get('img') or '').lstrip('/'):
+            if ph := photo(p[2:-2], '/'):
+                paras.append(ph)
+            elif e.get('img') and e['img'].lstrip('/') != (a.get('img') or '').lstrip('/'):
                 paras.append(f'<figure class="in"><img src="/{esc(e["img"])}" alt="{esc(e.get("n"))} 포스터" loading="lazy"><figcaption>{esc(e.get("n"))} · 포스터 KOPIS</figcaption></figure>')
         elif p.startswith('▶'):
             paras.append(f'<p class="fact">{esc(p[1:].strip())}</p>')
@@ -279,6 +291,8 @@ def main():
     for f in glob.glob(f'{ROOT}/news/*.html'):
         os.remove(f)
     load_evm(ROOT)
+    if os.path.exists(f'{ROOT}/data/photos.json'):
+        PH.update(json.load(open(f'{ROOT}/data/photos.json')))
     items = []
     for f in sorted(glob.glob(f'{ROOT}/data/No.*.json')):
         d = json.load(open(f))
