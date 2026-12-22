@@ -66,7 +66,7 @@ def page(title, body, desc='', canonical='', img='', kind='website'):
 <title>{html.escape(title)} | 컬처 인덱스</title><link rel="icon" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0d0e10"><meta name="description" content="{html.escape(desc)}">{can}
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:site_name" content="컬처 인덱스">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"><style>{CSS}</style></head><body>
-<header class="top"><a class="wm" href="/">Culture Index<span>.</span></a><nav><a href="/">이번 주</a><a href="/news/">기사</a><a href="/guide/">모아보기</a><a href="/#all">전체 행사</a><a href="/#grants">지원사업</a></nav></header>
+<header class="top"><a class="wm" href="/">Culture Index<span>.</span></a><nav><a href="/">이번 주</a><a href="/news/">기사</a><a href="/guide/">모아보기</a><a href="/#all">전체 행사</a></nav></header>
 {body}
 <footer><p>{FOOT_LINKS}</p><p>컬처 인덱스 · 발행처 경험제작소 쿠키 · 인터넷신문 등록 신청 중 · 문의·제보는 <a href="/#submit">제보·보도자료 안내</a>에서</p></footer></body></html>"""
 
