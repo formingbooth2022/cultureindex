@@ -117,15 +117,27 @@ footer{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:30px;padding:56px va
 .evl button{grid-template-columns:64px minmax(0,1fr) auto;gap:2px 14px;align-items:start;grid-template-rows:auto auto 1fr}.evl .th{grid-row:1/4;grid-column:1;position:relative;display:grid;place-items:center;width:64px;aspect-ratio:3/4;overflow:hidden;background:var(--il)}.evl .th span{font-size:13px;font-weight:800;color:var(--k);line-height:1.2;text-align:center}.evl .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.evl .th.ta{background:#dfe4ff}.evl .th.tb{background:#ffe3d3}.evl .th.tc{background:#e2efdc}.evl .th.td{background:#f3dcec}.evl i{grid-column:2/-1}.evl b{grid-column:2}.evl em{grid-column:3}.evl button>span:not(.th){grid-column:2/-1}.evl .none button{display:inline}
 #pn:not(.art) .pp.sm img{width:150px}
 @media(max-width:900px){.ff{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px}.ff .fg>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ff .fg{grid-column:1/-1}.ff label.fg{grid-column:2}.ff .sbx,.ff .regsel{height:48px;font-size:16px}.ff .sbx button{width:42px}.fpg{gap:16px}}
+/* 첫 화면: 커버스토리 → 동네 포스터 선반 */
+.cov{padding-top:36px;padding-bottom:44px;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}.cov .ml{color:#c9c7c1;max-width:none;font-size:14px;margin:0 0 26px}.cov .kick span{margin-left:10px;padding:2px 8px;border:1px solid #6c7bd0;font-size:13px;font-weight:700;letter-spacing:0}.cov .fan{max-width:640px;width:100%;margin:0 auto}
+.fnd{max-width:none;padding:44px 0 34px}.fnt,.fnd>.mlk{margin-left:max(var(--px),calc((100% - 1360px)/2 + var(--px)));margin-right:max(var(--px),calc((100% - 1360px)/2 + var(--px)))}.fnt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px 40px;align-items:end}.fnd h1{font-size:clamp(28px,3vw,42px);margin:0;grid-row:1/3}.fnd .hf{max-width:none}.fnd .cps{margin:0}
+.rlw{position:relative;margin-top:28px}.rail{list-style:none;margin:0;display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:0 max(var(--px),calc((100% - 1360px)/2 + var(--px)));scroll-padding:0 max(var(--px),calc((100% - 1360px)/2 + var(--px)))}.rail::-webkit-scrollbar{display:none}.rail li{flex:0 0 clamp(190px,17vw,236px);scroll-snap-align:start}
+.rail button{display:flex;flex-direction:column;width:100%;text-align:left}.rail button>b{margin-top:14px;font-size:17px;font-weight:800;line-height:1.38;letter-spacing:-.02em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.rail button>span:not(.pt){margin-top:3px;font-size:14.5px;line-height:1.45;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.rail button>b+span{margin-top:6px!important;color:var(--k)!important;font-weight:700}
+.pt{position:relative;display:block;width:100%;aspect-ratio:3/4;overflow:hidden;background:#dfe4ff}.pt.tb{background:#ffe3d3}.pt.tc{background:#e2efdc}.pt.td{background:#f3dcec}.pt.te{background:#fff0c2}.pt>span{position:absolute;inset:0;padding:18px;display:flex;flex-direction:column;justify-content:space-between}.pt i{font-style:normal;font-size:14px;font-weight:800}.pt span b{font-size:22px;font-weight:900;line-height:1.28;letter-spacing:-.04em;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}.pt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}.rail button:hover .pt img{transform:scale(1.03)}.rail button:hover>b{color:var(--a)}
+.rm{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;aspect-ratio:3/4;padding:20px;background:var(--k);color:var(--bg);text-decoration:none}.rm b{font-size:32px;font-weight:900;letter-spacing:-.04em}.rm span{font-size:16px;font-weight:700}.rm:hover{background:var(--a)}
+.rb{position:absolute;top:calc(clamp(190px,17vw,236px)*2/3 - 26px);width:52px;height:52px;background:var(--k);color:#fff;font-size:22px;font-weight:700;display:grid;place-items:center;z-index:2}.rb[hidden]{display:none}.rb:hover{background:var(--a)}.rb.p{left:max(8px,calc((100% - 1360px)/2 - 12px))}.rb.n{right:max(8px,calc((100% - 1360px)/2 - 12px))}
+.blk .rlw{margin:20px calc(var(--px)*-1) 0}.blk .rail{padding:0 var(--px);scroll-padding:0 var(--px)}
+@media(max-width:1100px){.cov{grid-template-columns:minmax(0,1fr)}.fnt{grid-template-columns:minmax(0,1fr)}.fnd h1{grid-row:auto}}
+@media(max-width:760px){.cov{padding:20px var(--px) 30px;gap:20px}.cov .ml{margin-bottom:16px}.cov h2.long{font-size:27px;margin:8px 0 12px}.cov .fan{height:auto;order:-1}.cov .rd{padding:13px 20px}.fnd{padding:30px 0 22px}.fnt{gap:14px}.fnd h1{margin:0}.fnd .hf{flex-direction:row;gap:8px}.fnd .hf select{flex:0 1 46%;min-width:0}.fnd .hf .sbx{flex:1 1 54%;min-width:0}.fnd .cps{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--px)*-1);padding:0 var(--px)}.rlw{margin-top:20px}.rail{gap:14px}.rail li{flex-basis:44vw}.rail button>b{font-size:16px;margin-top:10px}.rail button>span:not(.pt){font-size:14px}.pt span b{font-size:18px}.pt>span{padding:14px}.rb{display:none}}
 </style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"></svg><header class="nav"><a class="wm" href="#">Culture Index<span>.</span></a><nav class="mn" aria-label="주 메뉴"><a href="#all" data-p="all">찾기</a><a href="/news/">기사</a><a href="#submit" data-p="submit">예술가·단체</a><a href="#iss" data-p="iss">지난 호</a></nav><a class="mine" href="#all?m=1">내 토요일<b>0</b></a></header>
 <main id="hm">
-<section class="fnd" aria-label="찾기"><p class="ml" id="ml"></p><h1><span>이번 주, 우리 동네에서</span> <span>볼 공연·전시</span></h1>
+<section class="cov" data-a="cover" role="button" tabindex="0"><div><p class="ml" id="ml"></p><i class="kick">커버스토리<span id="ctm" hidden>임시 기사</span></i><h2 id="ct"></h2><p id="cd"></p><span class="rd">기사 읽기 →</span></div><div class="fan" id="fan"></div></section>
+<section class="fnd" aria-label="찾기"><div class="fnt"><h1><span>이번 주, 우리 동네에서</span> <span>볼 공연·전시</span></h1>
 <form class="hf" id="hf" role="search"><select class="regsel" id="hr" aria-label="우리 동네"><option value="">우리 동네 고르기</option></select><label class="sbx"><input id="hq" type="search" enterkeyhint="search" placeholder="제목, 도시, 장소로 찾기" aria-label="제목, 도시, 장소로 찾기"><button aria-label="찾기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></label></form>
 <div class="cps" id="hc"><a class="cpx" href="#all?c=free">무료</a><a class="cpx" href="#all?c=last">이번 주말이 마지막</a><a class="cpx" href="#all?c=kid">아이와</a><a class="cpx" id="htd" href="#all?d=today" hidden>오늘</a></div>
-<ul class="evl" id="hl" hidden></ul><a class="mlk big" id="hall" href="#all">전국 공연·전시 모두 보기 →</a></section>
+</div>
+<div class="rlw"><ul class="rail" id="hl" aria-label="동네 공연·전시"></ul><button type="button" class="rb p" data-rl="-1" aria-label="이전 포스터" hidden>←</button><button type="button" class="rb n" data-rl="1" aria-label="다음 포스터" hidden>→</button></div><a class="mlk big" id="hall" href="#all">전국 공연·전시 모두 보기 →</a></section>
 <section class="blk" id="idx"><div class="bh"><h2>이번 주 추천</h2><a class="mlk" href="#all">전체에서 찾기 →</a></div><div class="picks" id="picks"></div></section>
-<section class="cov" data-a="cover" role="button" tabindex="0"><div><i class="kick">커버스토리</i><h2 id="ct"></h2><p id="cd"></p><span class="rd">기사 읽기 →</span></div><div class="fan" id="fan"></div></section>
-<section class="blk" id="endh" hidden><div class="bh"><h2>이번 주말이 마지막</h2><a class="mlk" id="endm" href="#all?c=last">모두 보기 →</a></div><ul class="evl" id="ends"></ul></section>
+<section class="blk" id="endh" hidden><div class="bh"><h2>이번 주말이 마지막</h2><a class="mlk" id="endm" href="#all?c=last">모두 보기 →</a></div><div class="rlw"><ul class="rail" id="ends"></ul><button type="button" class="rb p" data-rl="-1" aria-label="이전 포스터" hidden>←</button><button type="button" class="rb n" data-rl="1" aria-label="다음 포스터" hidden>→</button></div></section>
 <section class="blk" id="news"><div class="bh"><h2>새 기사</h2><a class="mlk" href="/news/">기사 모두 보기 →</a></div><ol class="nw" id="ag"></ol></section>
 <section class="mlsec"><div class="nl mlf" id="mail"><div><h3>매주 목요일, 내 동네·내 관심 분야 공연·전시만 메일로</h3><p>지역과 관심 분야를 고르면 이번 주말 공연·전시를 골라 목요일 아침 8시에 보낸다. 무료다.</p><p class="mln">카카오톡 채널(@컬처인덱스)도 있다. 채널 대화방 맞춤 안내는 준비 중이다.</p></div>
 <form class="mlform" novalidate><input type="text" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
@@ -259,7 +271,8 @@ const onDay=(o,i)=>o.dy?!!o.dy[i]&&(!o.sd||o.sd<=WK[i])&&(!o.ed||o.ed>=WK[i]):(!
 const tOn=(o,i)=>{const v=o.dy?o.dy[i]:'';return v&&v!=='·'?v.split(',').map(s=>s.trim()):[]};
 const days=o=>[0,1,2,3,4,5,6].filter(i=>onDay(o,i));
 const dRun=k=>k.length>=3&&k.every((v,i)=>!i||v==k[i-1]+1)?WDN[k[0]]+'~'+WDN[k[k.length-1]]:k.map(i=>WDN[i]).join('·');
-const period=o=>!o.sd&&!o.ed?'':!o.ed||o.sd==o.ed?pmd(o.sd||o.ed):`${pmd(o.sd)}~${pmd(o.ed)}`;
+const eymd=s=>(s.slice(0,4)!=SAT.slice(0,4)?s.slice(0,4)+'.':'')+pmd(s);
+const period=o=>!o.sd&&!o.ed?'':!o.ed||o.sd==o.ed?pmd(o.sd||o.ed):!o.sd||o.sd<MON?eymd(o.ed)+'까지':`${pmd(o.sd)}~${o.sd.slice(0,4)!=o.ed.slice(0,4)?o.ed.slice(0,4)+'.':''}${pmd(o.ed)}`;
 const place=o=>{const c=o.c||o.r||'',v=o.v||'';return v==c||v.startsWith(c+' ')?v:(c+' '+v).trim()};
 const priceS=o=>o.free?'무료':o.pm>0?o.pm.toLocaleString()+'원~':'';
 const ageS=o=>/전체|누구나|제한\s*없|모두|확인/.test(o.a||'')?'':(o.a||'').replace(/\s*관람\s*가?능?$/,'').slice(0,16);
@@ -269,6 +282,15 @@ const sched=o=>{if(!o.dy)return whenF({...o,t:o.t||(o.tm?[o.tm]:[])});const k=da
 const gc=g=>({'전시':'a','음악':'b','연극·뮤지컬':'c','무용':'d'}[g]||'e');
 const thumb=o=>{const u=o.img||(o.pic?`thumbs/${o.id}.webp`:'');return`<span class="th t${gc(o.g)}"><span>${pesc(o.g.split('·')[0])}</span>${u?`<img src="${pesc(u)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}</span>`};
 const row=(o,i)=>`<li><button type="button" data-e="${pesc(o.id)}">${thumb(o)}<i>${pesc(o.g)}${isPick(o)?' · 에디터 추천':''}</i><b>${pesc(o.n)}</b><em>${priceS(o)}</em><span>${pesc([place(o),period(o),timeS(o,i),ageS(o)].filter(Boolean).join(' · '))}</span></button></li>`;
+/* 메인 포스터 선반: 제목, 날짜, 장소만 적고 나머지는 눌러서 본다 */
+const tile=o=>{const v=(o.v||o.c||o.r||'').replace(/\s*[([].*$/,'').trim(),n=o.n.replace(/\s*\[[^\]]*\]\s*$/,'')||o.n,u=o.img||(o.pic?`thumbs/${o.id}.webp`:'');
+ return`<li><button type="button" data-e="${pesc(o.id)}"><span class="pt t${gc(o.g)}"><span><i>${pesc(o.g)}</i><b>${pesc(n)}</b></span>${u?`<img src="${pesc(u)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}</span><b>${pesc(n)}</b><span>${pesc(period(o))}</span><span>${pesc(v)}</span></button></li>`};
+const railB=w=>{const r=w.firstElementChild,m=r.scrollWidth-r.clientWidth;w.querySelector('.p').hidden=r.scrollLeft<8;w.querySelector('.n').hidden=r.scrollLeft>m-8};
+document.querySelectorAll('.rlw').forEach(w=>{w.firstElementChild.addEventListener('scroll',()=>railB(w),{passive:true});new ResizeObserver(()=>railB(w)).observe(w.firstElementChild)});
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-rl]');if(b){const r=b.parentElement.firstElementChild;r.scrollBy({left:b.dataset.rl*r.clientWidth*.85,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}});
+const fillRail=(id,L,href,more)=>{const r=$(id);r.innerHTML=L.map(tile).join('')+(more?`<li><a class="rm" href="${href}"><b>${more}</b><span>모두 보기 →</span></a></li>`:'');r.scrollLeft=0;railB(r.parentElement)};
+/* 같은 분야만 잇따르지 않게 돌아가며 섞는다 */
+const mix=L=>{const m=new Map();L.forEach(o=>m.set(o.g,[...(m.get(o.g)||[]),o]));const q=[...m.values()],R=[];while(q.some(x=>x.length))q.forEach(x=>x.length&&R.push(x.shift()));return R};
 /* 내 토요일: 행사 번호(id)로 저장한다. 예전에 순번으로 저장한 것도 읽는다 */
 const SAVE=new Set(),SK='ci_save_'+D.no;try{(JSON.parse(localStorage.getItem(SK))||[]).forEach(k=>{const id=typeof k=='number'?(EV[k]||{}).id:k;if(id)SAVE.add(id)})}catch(_){}
 const sync=()=>{$$('.mine b').forEach(m=>m.textContent=SAVE.size);try{localStorage.setItem(SK,JSON.stringify([...SAVE]))}catch(_){}};
@@ -297,8 +319,9 @@ const dt=s=>{const[y,m,d]=s.split('-').map(Number);return{y,m,d,w:WD[new Date(y,
 const T=dt(D.date),cov=D.art.find(a=>a.id=='cover')||D.art[0];
 document.title=`컬처 인덱스 ${D.no} · ${T.m}월 ${T.d}일 ${T.w}요일`;
 $('#ml').innerHTML=`<span>${D.no}</span><span>${T.y}년 ${T.m}월 ${T.d}일 ${T.w}요일 판</span>${ROLL?'<span>다음 호가 나올 때까지 지금 볼 수 있는 행사만 싣는다</span>':''}`;
-if(ARCH){$('.fnd h1').innerHTML=`<span>지난 호</span> <span>${D.no}에 실은 공연·전시</span>`;$('#idx h2').textContent='이 호의 추천';$('#endh h2').textContent='이 주말에 끝난 행사'}
-if(cov){$('#ct').innerHTML=cov.t.replace(/, /,',<br>');if(cov.t.length>18)$('#ct').classList.add('long');$('#cd').textContent=cov.d}else $('.cov').remove();
+if(ARCH){$('#idx h2').textContent='이 호의 추천';$('#endh h2').textContent='이 주말에 끝난 행사'}
+const TMP=/^\s*\[임시\]\s*/;
+if(cov){const t=cov.t.replace(TMP,'');$('#ctm').hidden=t==cov.t;$('#ct').innerHTML=t.replace(/, /,',<br>');if(t.length>18)$('#ct').classList.add('long');$('#cd').textContent=cov.d}else $('.cov').remove();
 const iss=[...X.issues].sort((a,b)=>a.date<b.date?1:-1);
 $('#isl').innerHTML=iss.map(x=>{const t=dt(x.date),me=x.no==D.no;return`<a${me?' class="now"':''} href="${me?'#':'?no='+encodeURIComponent(x.no)}"><b>${x.no}</b><span>${t.m}.${t.d} ${t.w}요일${me?' · 보고 있는 호':x.date>D.date?' · 다음 호 미리 보기':''}<br>${x.cover||'행사 '+x.ev+'편'}</span></a>`}).join('');
 const AIC=Object.fromEntries(D.art.map(a=>[a.id,a.icon]));
@@ -321,12 +344,14 @@ const byRk=(a,b)=>a.rk-b.rk;
 /* 메인 */
 function drawHome(){const live=ROWS.filter(o=>o.live),mine=live.filter(o=>inReg(o,REGN)).sort(byRk);
  fillReg($('#hr'),'우리 동네 고르기',REGN);$('#htd').hidden=NOWI<0;
- const L=REGN?mine.slice(0,5):[];$('#hl').hidden=!L.length;$('#hl').innerHTML=L.map(o=>row(o)).join('');
+ const pic=o=>!!(o.img||o.pic),base=mine.length?mine:live,P=mix(base.filter(o=>pic(o)&&(REGN||!isPick(o))).slice(0,60)),X=base.filter(o=>!pic(o)).sort((a,b)=>(b.g=='전시')-(a.g=='전시')||byRk(a,b)),L=[];while(L.length<12&&(P.length||X.length))L.push(((L.length+1)%4==0&&X.length&&X[0].g=='전시'||!P.length)?X.shift():P.shift());seen=new Set(L.map(o=>o.id));
+ $('.fnd h1').innerHTML=ARCH?`<span>지난 호</span> <span>${D.no}에 실은 공연·전시</span>`:REGN&&mine.length?`<span>이번 주, ${pesc(meRegLabel(REGN))}에서</span> <span>볼 공연·전시</span>`:'<span>이번 주, 우리 동네에서</span> <span>볼 공연·전시</span>';
+ fillRail('#hl',L,'#all'+(REGN&&!mine.length?'?r=전국':''),base.length>L.length?cnt(base.length):'');
  const a=$('#hall');if(!LOADED)a.textContent='전국 공연·전시 모두 보기 →';else if(REGN&&!mine.length){a.href='#all?r=전국';a.textContent=`이번 주 ${meRegLabel(REGN)} 행사는 없다. 전국 ${cnt(live.length)} 보기 →`}else{a.href='#all';a.textContent=`${meRegLabel(REGN)} 공연·전시 ${cnt(mine.length)} 모두 보기 →`}
- const near=o=>REGN&&inReg(o,REGN)?0:1,ev=EV.map(e=>BYID[e.id]).filter(o=>o&&o.live).sort((a,b)=>near(a)-near(b)||isPick(b)-isPick(a)||!!b.img-!!a.img||a.i-b.i).slice(0,8);
+ const near=o=>REGN&&inReg(o,REGN)?0:1,ev=EV.map(e=>BYID[e.id]).filter(o=>o&&o.live&&!seen.has(o.id)).sort((a,b)=>near(a)-near(b)||isPick(b)-isPick(a)||!!b.img-!!a.img||a.i-b.i).slice(0,8);
  $('#idx').hidden=!ev.length;$('#picks').innerHTML=ev.map(o=>`<button type="button" class="pcd hv" data-e="${pesc(o.id)}">${art({...o,n:pesc(o.n)})}<i class="pkt">${pesc(o.g)}${isPick(o)?' · 에디터 추천':''}</i><b>${pesc(o.n)}</b><span>${pesc([o.c||o.r,o.sd==o.ed?[pmd(o.ed),timeS(o)].filter(Boolean).join(' '):pmd(o.ed)+'까지'].join(' · '))}</span><em>${priceS(o)||'가격은 공식 페이지에서 확인'}</em></button>`).join('');
  const ends=live.filter(o=>o.last).sort((a,b)=>near(a)-near(b)||byRk(a,b)),endsIn=REGN?ends.filter(o=>!near(o)):ends;
- $('#endh').hidden=!ends.length;$('#ends').innerHTML=ends.slice(0,3).map(o=>row(o)).join('');$('#endm').href='#all?c=last'+(REGN&&!endsIn.length?'&r=전국':'');$('#endm').textContent=`${endsIn.length?cnt(endsIn.length)+' ':'전국 '+cnt(ends.length)+' '}모두 보기 →`}
+ $('#endh').hidden=!ends.length;const E=ends.filter(o=>!seen.has(o.id));fillRail('#ends',[...E.filter(pic),...E.filter(o=>!pic(o))].slice(0,12),'#all?c=last'+(REGN&&!endsIn.length?'&r=전국':''),'');$('#endm').href='#all?c=last'+(REGN&&!endsIn.length?'&r=전국':'');$('#endm').textContent=`${endsIn.length?cnt(endsIn.length)+' ':'전국 '+cnt(ends.length)+' '}모두 보기 →`}
 $('#hr').onchange=ev=>{keepReg(ev.target.value);drawHome()};
 $('#hf').onsubmit=ev=>{ev.preventDefault();const q=$('#hq').value.trim();location.hash='#all'+(q?'?q='+encodeURIComponent(q):'')};
 /* 찾기: 조건은 주소(#all?…)에 남아 새로고침하거나 링크를 보내도 그대로 열린다 */
@@ -366,7 +391,7 @@ const goA=x=>{if(x.no==D.no&&AM[x.aid])openA(AM[x.aid],null);else location.href=
 let FEED=[];
 function drawFeed(){const live=FEED.filter(x=>{const d=pat(x.at);return(!d||d<=NOW)&&!(x.no==D.no&&cov&&x.aid==cov.id)}),now=live.filter(x=>x.no==D.no),L=(now.length>=3?now:[...now,...live.filter(x=>x.no<D.no)].slice(0,3)).slice(0,5);
  $('#news').hidden=!L.length;
- $('#ag').innerHTML=L.map(x=>`<li><button data-f="${x.id}">${x.img?`<img src="${x.img}" alt="" loading="lazy">`:'<span></span>'}<span><i class="kick">${x.s}</i><b>${isNew(x.at)?'<em class="nb">NEW</em> ':''}${x.t}</b><em>${x.d}</em><small>${ago(x.at)}</small></span></button></li>`).join('')}
+ $('#ag').innerHTML=L.map(x=>`<li><button data-f="${x.id}">${x.img?`<img src="${x.img}" alt="" loading="lazy">`:'<span></span>'}<span><i class="kick">${x.s}${TMP.test(x.t)?' · 임시 기사':''}</i><b>${isNew(x.at)?'<em class="nb">NEW</em> ':''}${x.t.replace(TMP,'')}</b><em>${x.d}</em><small>${ago(x.at)}</small></span></button></li>`).join('')}
 document.addEventListener('click',ev=>{const f=ev.target.closest('[data-f]');if(f){ev.stopPropagation();const x=FEED.find(y=>y.id==f.dataset.f);if(x)goA(x)}},true);
 fetch('data/feed.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{items:[]}).then(j=>{FEED=j.items||[];drawFeed()}).catch(()=>{FEED=D.art.map(a=>({id:D.no+'-'+a.id,no:D.no,aid:a.id,s:a.s,t:a.t,d:a.d,img:a.img,at:a.at||a.date}));drawFeed()});
 /* 기사별 주소 */
