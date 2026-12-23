@@ -38,6 +38,9 @@ article p{margin:0 0 1.15em}article h2{font-size:21px;margin:34px 0 12px;padding
 .bt{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.bt a{flex:1 1 150px;display:flex;align-items:center;justify-content:center;min-height:50px;border:2px solid var(--k);color:var(--k);font-weight:800;font-size:15.5px;text-decoration:none}.bt a:first-child{background:var(--k);color:#fff}
 .fl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}.fl button{font:700 14.5px/1 inherit;font-family:inherit;min-height:44px;padding:0 14px;border:1.5px solid var(--k);background:none;color:var(--k);cursor:pointer}.fl button[aria-pressed=true]{background:var(--k);color:#fff}.list li[hidden]{display:none}
 footer{background:var(--k);color:#cfcdc6;font-size:13.5px;line-height:1.7;padding:36px var(--px) 50px}footer a{color:#fff}footer p{max-width:760px;margin:0 auto 8px}
+.k3{margin:0 0 28px;padding:18px 20px;background:#fff;border:1.5px solid var(--k)}.k3 h3{font-size:15px;font-weight:900;margin:0 0 10px}.k3 dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0}.k3 dt{font-weight:800;color:var(--a);white-space:nowrap;font-size:15.5px;line-height:1.6}.k3 dd{margin:0;font-size:16px;line-height:1.6}@media(max-width:600px){.k3 dl{grid-template-columns:1fr;gap:0}.k3 dd{margin-bottom:10px}.k3 dd:last-child{margin-bottom:0}}
+.qb{margin:36px 0 0;padding:22px 20px;background:var(--k);color:#fff;}.qb small{display:block;font-size:14px;font-weight:800;margin-bottom:6px;opacity:.85}.qb b{display:block;font-size:21px;font-weight:850;line-height:1.45;letter-spacing:-.02em}
+.trb{margin:30px 0 0;border-top:3px solid var(--k);padding-top:14px}.trb h3{font-size:19px;font-weight:900;margin:0 0 6px}.trb p{margin:0 0 10px;font-size:15.5px;line-height:1.6}.trb a{display:block;padding:10px 0;border-top:1px solid #0002;font-weight:800;font-size:16px;line-height:1.45;color:var(--k);text-decoration:none}.trb a:hover{text-decoration:underline}
 .pol h2{font-size:20px;margin:30px 0 10px}.pol li{margin:4px 0}
 
 .ecards{margin:40px 0 0;border-top:2px solid var(--k);padding-top:14px}.ecards h3{font-size:19px;font-weight:900;letter-spacing:-.03em;margin:0 0 14px}
@@ -197,6 +200,32 @@ def next_html(no, a, items):
 HIDE = "<script>{const n=new Date(Date.now()+9*36e5).toISOString().slice(0,16).replace('T',' ');document.querySelectorAll('[data-at]').forEach(l=>{const a=l.dataset.at;if(a&&a.length>10&&a>n)l.remove()})}</script>"
 
 
+def key_box(a):
+    """긴 기사 앞의 세 줄 요점. 기사 JSON의 k: [[이름, 한 줄], ...]"""
+    if not a.get('k'):
+        return ''
+    return '<section class="k3"><h3>먼저 읽는 요점</h3><dl>' + ''.join(f'<dt>{esc(x)}</dt><dd>{esc(y)}</dd>' for x, y in a['k']) + '</dl></section>'
+
+
+def q_box(a):
+    """기사 끝의 물음 하나. 기사 JSON의 q"""
+    return f'<aside class="qb"><small>보러 가기 전에</small><b>{esc(a["q"])}</b></aside>' if a.get('q') else ''
+
+
+def trend_box(no, a, items):
+    """이 기사가 들어간 흐름(data/trends.json)과 그 흐름의 다른 기사"""
+    p = f'{ROOT}/data/trends.json'
+    if not os.path.exists(p):
+        return ''
+    A = {f'{n}-{b["id"]}': (at, b) for at, n, b, fn in items}
+    for t in json.load(open(p))['items']:
+        if f'{no}-{a["id"]}' in t['ids']:
+            L = [i for i in t['ids'] if i != f'{no}-{a["id"]}' and i in A]
+            return (f'<section class="trb"><h3>요즘 흐름 · {esc(t["t"])}</h3><p>{esc(t["d"])}</p>'
+                    + ''.join(f'<a href="/news/{i}.html" data-at="{esc(A[i][0][:16])}">{esc(TMP.sub("", A[i][1]["t"]))}</a>' for i in L) + '</section>') if L else ''
+    return ''
+
+
 def article_html(no, a, items=()):
     paras = []
     top = '' if a.get('img') else (pics(ROOT, a) or [''])[0]  # 대표 그림을 적지 않았으면 기사에 나온 행사의 첫 사진
@@ -252,7 +281,7 @@ def article_html(no, a, items=()):
     date = (a.get('at') or a.get('date') or '')[:16]
     body = f"""<main><article><p class="kick">{esc(no)} · {esc(series(a) or a.get('s'))}{' · 임시 기사' if TMP.match(a.get('t') or '') else ''}</p><h1>{esc(TMP.sub('', a.get('t') or ''))}</h1>
 <p class="dek">{esc(a.get('d'))}</p><p class="by">글 컬처 인덱스 편집부 · AI 초안, 편집부 검토 · 입력 {esc(date)}</p>
-{fig}{''.join(paras)}{info}{src}{fix}
+{fig}{key_box(a)}{''.join(paras)}{q_box(a)}{info}{trend_box(no, a, items)}{src}{fix}
 <div class="box"><h3>정정·반론</h3><p>사실과 다른 내용이 있으면 <a href="/pages/correction.html">정정·반론 보도 절차</a>에 따라 알려 주세요.</p></div>{next_html(no, a, items)}</article></main>"""
     return page(a.get('t') or '기사', body, a.get('d') or '', f'/news/{no}-{a["id"]}.html', a.get('img') or top, 'article')
 
@@ -328,7 +357,7 @@ def main():
     items.sort(key=lambda x: x[0], reverse=True)
     for at, no, a, fn in items:
         open(f'{ROOT}/news/{fn}', 'w').write(article_html(no, a, items))
-    fea = [dict(id=f'{no}-{a["id"]}', no=no, aid=a['id'], sr=series(a), t=a['t'], d=a.get('d') or '', at=at, ids=a.get('ids') or [], imgs=pics(ROOT, a)[:6],
+    fea = [dict(id=f'{no}-{a["id"]}', no=no, aid=a['id'], sr=series(a), t=a['t'], d=a.get('d') or '', q=a.get('q') or '', at=at, ids=a.get('ids') or [], imgs=pics(ROOT, a)[:6],
                 names=[n for i in a.get('ids') or [] if (n := (EVM.get(i) or {}).get('n'))][:4]) for at, no, a, fn in items if series(a)]
     json.dump(dict(items=fea), open(f'{ROOT}/data/features.json', 'w'), ensure_ascii=False)
     def li(at, no, a, fn):
