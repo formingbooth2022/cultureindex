@@ -2,7 +2,7 @@
 """목록용 작은 포스터를 만든다.
 
 site/data/all_No.xx.json 의 KOPIS 공연 가운데 원본 포스터 주소(pi)가 있는 것을 내려받아
-site/thumbs/<행사ID>.webp (가로 400px)로 저장한다. 이미 같은 크기로 있는 파일은 건너뛴다.
+site/thumbs/<행사ID>.webp (가로 640px(원본이 작으면 원본 크기))로 저장한다. 이미 있는 파일은 건너뛴다.
 KOPIS 공연만 다룬다(다른 기관 사진은 이용 조건을 따로 확인해야 한다).
 
 사용: python3 tools/thumbs.py site No.03
@@ -12,7 +12,7 @@ import io, json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 
-W = 400
+W = 640
 ROOT, NOS = sys.argv[1], sys.argv[2:]
 os.makedirs(f'{ROOT}/thumbs', exist_ok=True)
 
@@ -20,7 +20,7 @@ os.makedirs(f'{ROOT}/thumbs', exist_ok=True)
 def fetch(job):
     eid, url = job
     dst = f'{ROOT}/thumbs/{eid}.webp'
-    if os.path.exists(dst) and Image.open(dst).width >= W:
+    if os.path.exists(dst):
         return eid, True
     big = f'{ROOT}/posters/{eid}.jpg'
     if os.path.exists(big):
@@ -31,8 +31,9 @@ def fetch(job):
         im = Image.open(io.BytesIO(raw)).convert('RGB')
     except Exception:
         return eid, False
-    im = im.resize((W, max(1, round(im.height * W / im.width))), Image.LANCZOS)
-    im.crop((0, 0, W, min(im.height, W * 3 // 2))).save(dst, quality=66)
+    w = min(W, im.width)  # 원본보다 크게 늘리지 않는다
+    im = im.resize((w, max(1, round(im.height * w / im.width))), Image.LANCZOS)
+    im.crop((0, 0, w, min(im.height, w * 3 // 2))).save(dst, quality=78)
     return eid, True
 
 
