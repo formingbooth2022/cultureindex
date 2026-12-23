@@ -30,7 +30,7 @@ function mlGuard_() {
 }
 function mlSend_(to, subject, html) {
   mlGuard_();
-  MailApp.sendEmail({ to: to, subject: subject, htmlBody: html, body: '이 메일은 그림과 함께 보도록 만들었습니다. 글자만 보인다면 ' + ML[SITE].site + ' 에서 같은 내용을 볼 수 있습니다.', name: ML[SITE].name, replyTo: ML[SITE].mail });
+  MailApp.sendEmail({ to: to, subject: subject, htmlBody: html, name: ML[SITE].name, replyTo: ML[SITE].mail });
 }
 
 /* ---------- 지역 판별 (누리집 index.html과 같은 규칙. 누리집을 고치면 여기도 고친다) ---------- */
