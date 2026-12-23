@@ -198,7 +198,7 @@ async function answer(who, text) {
   let P = {}, H = new Map();
   try { P = await get(S.site + '/data/photos.json'); } catch (_) {}
   if (who === 'ci') try { (await get(S.site + '/data/hot.json')).items.forEach((x, i) => H.set(x.id, i)); } catch (_) {}
-  const ph = o => (P[o.id] || [])[0], score = o => (a && a.near && isNear(o, a) ? 40 : 0) + (H.has(o.id) ? 20 - H.get(o.id) / 9 : 0) + (ph(o) ? 6 : o.img ? 5 : 0) + (o.u ? 1 : 0) + (o.ed && o.ed <= K.sun ? 1 : 0);
+  const ph = o => (P[o.id] || [])[0], score = o => (a && a.near && isNear(o, a) ? 40 : 0) + (H.has(o.id) ? 20 - H.get(o.id) / 9 : 0) + (ph(o) ? 6 : o.img ? 5 : -30) + (o.u ? 1 : 0) + (o.ed && o.ed <= K.sun ? 1 : 0);
   /* 같은 곳의 행사만 줄지어 나오지 않게 한 장소에 두 개까지 앞에 둔다 */
   const cnt = {}, sorted = L.map(o => [score(o), o]).sort((x, y) => y[0] - x[0]).map(x => x[1]);
   const first = sorted.filter(o => (cnt[o.v] = (cnt[o.v] || 0) + 1) <= 2), top = [...first, ...sorted.filter(o => !first.includes(o))].slice(0, 8);
