@@ -18,7 +18,7 @@ a.go{color:#1d3df2;font-weight:800}
 <body>
 <div class="w">
   <p class="b">컬처 인덱스</p>
-  <h1 id="t"><span class="sp"></span>처리하고 있어요</h1>
+  <h1 id="t"><span class="sp"></span>처리하고 있습니다</h1>
   <p id="m">잠시만 기다려 주세요.</p>
   <p><a class="go" href="/">컬처 인덱스 바로가기 →</a></p>
 </div>
@@ -29,13 +29,13 @@ a.go{color:#1d3df2;font-weight:800}
   var T = document.getElementById('t'), M = document.getElementById('m');
   function show(o) { T.textContent = o.title; M.innerHTML = o.msg; }
   if (!API || !t || (a !== 'confirm' && a !== 'unsub')) {
-    show({ title: '링크가 맞지 않아요', msg: '메일 속 링크를 다시 눌러 주세요.' }); return;
+    show({ title: '링크가 맞지 않습니다', msg: '메일 속 링크를 다시 눌러 주세요.' }); return;
   }
   fetch(API + '?a=' + a + '&j=1&t=' + encodeURIComponent(t))
     .then(function (r) { return r.json(); })
     .then(show)
     .catch(function () {
-      show({ title: '잠시 연결이 안 돼요', msg: '조금 뒤 메일 속 링크를 다시 눌러 주세요.' });
+      show({ title: '잠시 연결되지 않습니다', msg: '조금 뒤 메일 속 링크를 다시 눌러 주세요.' });
     });
 })();
 </script>

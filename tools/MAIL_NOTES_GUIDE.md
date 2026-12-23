@@ -1,6 +1,15 @@
-# 주간 메일 글(site/data/mail_notes.json) 작성 지침
+# 주간 메일 운영과 글 작성 지침
 
-매주 수요일 밤, 목요일 08시 발송 전에 이 파일을 새로 쓴다. 메일 코드(tools/mail_ci_full.gs의 vB5_)가 이 파일을 읽어 넣는다.
+## 보내는 곳 (2026-12-23부터)
+- 컬처 인덱스 메일은 cultureindex.kr@gmail.com, 작은 우주 메일은 smalluniverse.kr@gmail.com 의 Apps Script가 매주 목요일 8시에 보낸다. 포밍부스 계정에서는 보내지 않으며, 코드(mlGuard_)가 다른 계정의 발송을 막는다.
+- 코드: `tools/mail_ci_full.gs`, `tools/mail_su_full.gs`. SITE 한 줄만 다르다. 둘을 함께 고친 뒤 각 계정의 Apps Script 편집기에 붙여 넣고 저장한다. 신청·확인 화면까지 바뀌면 '배포 관리 > 수정 > 새 버전'으로 다시 배포한다(자동 배포가 아니다).
+- 미리 보기: `node tools/mail_preview.js ci "경기:고양" "전시" 2026-12-24 > /tmp/mail.html` (보내지 않는다)
+- 메일은 누리집 자료만으로 만들어진다: 이번 호의 커버스토리, 이번 호 추천의 소개글과 추천 이유(No.xx.json), 사진(photos.json), 전체 목록(all_No.xx.json), 기사(feed.json). 아래 mail_notes.json은 없어도 되고, 있으면 더 좋은 글로 바뀐다.
+- 메일 틀의 글은 합니다체로 쓴다.
+
+# 메일 글(site/data/mail_notes.json) 작성 지침 (선택)
+
+매주 수요일 밤, 목요일 08시 발송 전에 이 파일을 새로 쓴다. 메일 코드(tools/mail_ci_full.gs의 mlMake_)가 이 파일을 읽어 넣는다.
 파일이 없거나 비어 있어도 메일은 사실 문장으로 나간다 — 틀린 글보다 빈 글이 낫다.
 
 ## 후보 뽑기
