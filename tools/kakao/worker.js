@@ -2,12 +2,17 @@
  * 카카오 챗봇 관리자센터의 스킬이 이 주소로 POST를 보내면, 누리집의 이번 주 목록에서
  * 말한 동네·날짜·분야·나이에 맞는 곳을 골라 카드로 돌려준다.
  * - 주소 하나로 두 채널을 맡는다: 컬처 인덱스는 /ci, 작은 우주는 /su
- * - 키와 토큰이 없다. 누리집 공개 파일만 읽고, 대화 내용과 이용자 정보를 저장하지 않는다.
+ * - 키와 토큰이 없다. 행사 정보는 누리집 공개 파일만 읽는다.
+ * - 맞춤 추천을 위해 이용자가 알려 준 닉네임, 지역, 관심사(작은 우주는 아이 나이도)만 D1(연결 이름 DB)에 둔다.
+ *   대화 내용은 저장하지 않는다. DB가 연결되지 않았거나 고장 나면 이름을 묻지 않는 예전 방식으로 답한다.
  * - 시험: 저장소 맨 위에서 node tools/kakao/test.mjs
  */
 const CONF = {
   ci: { site: 'https://cultureindex.co.kr', name: '컬처 인덱스', unit: '편',
     hello: '안녕하세요, 컬처 인덱스예요 😊\n이번 주에 볼 만한 공연과 전시를 찾아 드릴게요.\n\n아래에서 골라 누르거나, 동네 이름을 적어 보내 주세요.',
+    first: '안녕하세요, 컬처 인덱스예요 😊\n취향에 딱 맞는 공연과 전시를 골라 드릴게요.\n\n먼저, 뭐라고 불러 드릴까요?',
+    nicks: ['커튼콜 요정', '맨 앞줄 관객', '미술관 산책가', '무대 뒤 고양이', '앙코르 요정', '주말의 관객'],
+    steps: ['nick', 'area', 'like'], likes: ['전시', '연극·뮤지컬', '음악·콘서트', '무용·발레', '축제·행사'],
     menu: [['🔥 요즘 화제작', '지금 화제인 공연과 전시', '요즘 화제작'], ['📍 우리 동네 찾기', '지역을 고르면 가까운 곳부터', '지역 고르기'], ['🎁 무료로 보기', '이번 주말, 돈 안 드는 나들이', '이번 주말 무료'], ['🧒 아이와 함께', '다섯 살도 볼 수 있는 것만', '이번 주말 아이와'], ['📰 새 소식', '새로 올라온 기사', '새 소식']],
     quick: ['오늘', '이번 주말', '전시', '공연', '축제·행사'],
     faq: [
@@ -18,10 +23,14 @@ const CONF = {
       ['정보는 믿을 수 있나요?', /믿을|출처|어디서 (가져|온)|정확/, '공연예술통합전산망(KOPIS) 같은 공공데이터와 주최 측, 공식 예매처 안내를 바탕으로 해요.\n\n날짜와 가격은 바뀔 수 있으니 가기 전에 공식 안내를 한 번 더 확인해 주세요 🙏', '만드는 방법', '/about.html'],
       ['메일로도 받을 수 있나요?', /메일|뉴스레터|구독/, '네. 지역과 관심 분야를 고르면 이번 주말 공연과 전시를 골라 목요일 아침에 보내 드려요 💌\n물론 무료예요.', '메일 신청하기', '/#mail'],
       ['우리 공연도 실리나요?', /실리|실어|홍보|제보|등록하|소개하고 싶/, '그럼요, 소식을 보내 주세요 🙌\n\n예술가·단체 화면에 어떤 내용을 보내면 되는지 정리해 두었어요.', '소식 보내기', '/#submit'],
+      ['내 정보는 어디에 쓰나요?', /개인 ?정보|내 ?정보.*(어디|왜|쓰|저장)/, '알려 주신 닉네임, 지역, 관심사는 맞춤 추천에만 써요. 대화 내용은 저장하지 않아요.\n\n"내 정보 지우기"라고 보내면 바로 지워 드려요 🔒', '개인정보 안내', '/pages/privacy.html'],
       ['직접 문의하고 싶어요', /문의|상담|상담원|사람이랑|연락처|전화/, '이 대화방에서는 챗봇이 답하고 있어요 🤖\n\n직접 문의하실 내용은 메일로 보내 주세요.\ncultureindex.kr@gmail.com', '문의 안내 보기', '/about.html#contact'],
     ] },
   su: { site: 'https://smalluniverse.co.kr', name: '작은 우주', unit: '곳',
     hello: '안녕하세요, 작은 우주예요 ⭐\n이번 주에 아이와 갈 만한 곳을 찾아 드릴게요.\n\n아래에서 골라 누르거나, 동네와 아이 나이를 적어 보내 주세요.',
+    first: '안녕하세요, 작은 우주예요 ⭐\n우리 아이에게 딱 맞는 곳을 골라 드릴게요.\n\n먼저, 뭐라고 불러 드릴까요?',
+    nicks: ['우주 탐험가', '달토끼', '별똥별', '은하수 여행자', '꼬마 행성', '별자리 지기'],
+    steps: ['nick', 'area', 'age', 'like'], likes: ['공연', '전시', '놀이·체험', '배움·클래스', '책·그림책', '축제·행사'],
     menu: [['🧒 아이 나이로 찾기', '나이에 맞는 곳만 골라서', '아이 나이로 찾기'], ['📍 우리 동네 찾기', '지역을 고르면 가까운 곳부터', '지역 고르기'], ['🎪 이번 주말 갈 곳', '공연, 전시, 체험을 한 번에', '이번 주말'], ['⛄ 겨울 놀이터', '눈썰매장과 스케이트장', '겨울 놀이터'], ['✏️ 지금 신청 받는 곳', '수업과 체험 프로그램', '신청 받는 곳']],
     quick: ['무료', '어린이 문화센터', '쇼핑몰·백화점', '과학관·박물관', '도서관', '새 소식'],
     faq: [
@@ -32,6 +41,7 @@ const CONF = {
       ['이용료가 있나요?', /이용료|사용료|유료|회원 ?가입|가입해/, '없어요. 챗봇도 누리집도 메일도 모두 무료이고, 회원 가입도 필요 없어요 🙆\n\n공연과 체험의 가격은 곳마다 달라요.', '누리집 열기', '/'],
       ['정보는 믿을 수 있나요?', /믿을|출처|어디서 (가져|온)|정확/, '공연예술통합전산망(KOPIS)과 시·구청, 도서관, 문화재단의 공식 안내를 바탕으로 해요.\n\n시간과 가격은 바뀔 수 있으니 가기 전에 공식 안내를 한 번 더 확인해 주세요 🙏', '만드는 방법', '/about.html'],
       ['메일로도 받을 수 있나요?', /메일|뉴스레터|구독/, '네. 지역과 아이 나이를 고르면 이번 주말 갈 만한 곳을 골라 목요일 아침에 보내 드려요 💌\n물론 무료예요.', '메일 신청하기', '/#mail'],
+      ['내 정보는 어디에 쓰나요?', /개인 ?정보|내 ?정보.*(어디|왜|쓰|저장)/, '알려 주신 닉네임, 지역, 아이 나이, 관심사는 맞춤 추천에만 써요. 대화 내용은 저장하지 않아요.\n\n"내 정보 지우기"라고 보내면 바로 지워 드려요 🔒', '개인정보 안내', '/pages/privacy.html'],
       ['직접 문의하고 싶어요', /문의|상담|상담원|사람이랑|연락처|전화|제보|홍보/, '이 대화방에서는 챗봇이 답하고 있어요 🤖\n\n직접 문의하거나 행사를 알리고 싶으시면 메일로 보내 주세요.\nsmalluniverse.kr@gmail.com', '문의 안내 보기', '/about.html#contact'],
     ] },
 };
@@ -69,6 +79,12 @@ const GENRE = {
   su: [[/공연|연극|뮤지컬|인형극/, ['공연']], [/전시/, ['전시']], [/책/, ['그림책', '책·그림책']], [/클래스|강좌|수업|배움/, ['배움·클래스']], [/체험|놀이/, ['놀이·체험', '몸놀이·스포츠']], [/축제|행사/, ['축제·행사']]],
 };
 const KIND = [[/눈썰매|썰매|스케이트|물놀이|겨울/, '겨울 놀이터'], [/백화점|쇼핑몰|스타필드|몰$/, '쇼핑몰·백화점'], [/문화센터/, '어린이 문화센터'], [/과학관|박물관/, '과학관·박물관'], [/도서관/, '도서관'], [/리조트|호텔/, '리조트'], [/놀이공원|테마파크/, '놀이공원'], [/예술교육/, '예술교육']];
+/* 서울에서 많이 찾는 곳과 그 구. 안내 문구의 예시로 돌아가며 나오고, 적어 보내면 그 구에서 찾는다. */
+const SPOT = { '홍대': '마포', '용산': '용산', '강남': '강남', '잠실': '송파', '성수': '성동', '대학로': '종로', '여의도': '영등포', '광화문': '종로', '이태원': '용산', '압구정': '강남', '신촌': '서대문', '건대': '광진', '명동': '중구', '합정': '마포' };
+const some = (L, n) => { L = L.slice(); const out = []; while (out.length < n && L.length) out.push(L.splice(Math.floor(Math.random() * L.length), 1)[0]); return out; };
+const spots = n => some(Object.keys(SPOT), n);
+const nad = w => w + ((w.charCodeAt(w.length - 1) - 0xAC00) % 28 ? '이나' : '나');
+const eg = () => { const [a, b] = spots(2); return `"${a}"${nad(a).slice(a.length)} "${b}"처럼`; };
 const addD = (s, n) => new Date(Date.parse(s + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 const md = s => s ? `${+s.slice(5, 7)}월 ${+s.slice(8)}일` : '';
@@ -113,6 +129,8 @@ async function week(site) {
 async function area(t, site) {
   for (const k in LONG) t = t.replace(k, LONG[k]);
   const W = t.split(/[\s,·]+/).filter(Boolean).map(w => w.replace(/(에서|에|으로|로|근처|쪽)$/, '') || w);
+  const sp = !/서울 ?강남|강남권/.test(t) && !W.some(w => w !== '서울' && SIDO.includes(w)) && [...t.split(/[\s,·]+/), ...W].map(w => w.replace(/(입구)?역$|입구$/, '')).find(w => SPOT[w]);
+  if (sp) return { key: '서울:' + zoneOf(SPOT[sp]), near: SPOT[sp], label: sp, wide: `서울 ${zoneOf(SPOT[sp])}권`, only: true, spot: true, say: sp };
   const z = Object.keys(MEZONE).find(k => t.includes(k + '권') || new RegExp(`서울 ?${k}(?!구)`).test(t) || W.includes(k));
   if (z) return { key: '서울:' + z, label: `서울 ${z}권`, say: '서울 ' + z };
   if (/전남|광주전남/.test(t) || (/광주/.test(t) && !/경기 ?광주/.test(t))) return { key: '광주·전남', label: '광주·전남', say: '광주·전남' };
@@ -175,6 +193,7 @@ const kidOk = a => { if (/전체/.test(a || '')) return true; let m = (a || '').
 const msg = (label, messageText = label) => ({ label, action: 'message', messageText });
 const qr = L => L.filter(Boolean).slice(0, 10).map(x => Array.isArray(x) ? msg(...x) : msg(x));
 const HOME = ['🏠 처음으로', '처음으로'], FAQ = ['❓ 자주 묻는 질문', '자주 묻는 질문'];
+const TUNE = ['✨ 나에게 맞추기', '맞춤 설정'], MINE = ['⚙️ 내 정보', '내 정보'];
 const reply = (outputs, q) => ({ version: '2.0', template: { outputs, quickReplies: qr(q) } });
 const say = (text, q) => reply([{ simpleText: { text } }], q);
 const link = (label, webLinkUrl) => ({ label, action: 'webLink', webLinkUrl });
@@ -184,12 +203,12 @@ const thumb = (site, u) => ({ imageUrl: u ? abs(site, u) : site + '/og.png', fix
 const cards = items => items.length === 1 ? { basicCard: items[0] } : { carousel: { type: 'basicCard', items } };
 
 /* 첫 화면. 못 알아들었을 때도 같은 메뉴를 보여 준다. */
-function menu(who, text) {
+function menu(who, text, p) {
   const S = CONF[who];
   return reply([
     { simpleText: { text: text || S.hello } },
     { listCard: { header: { title: '무엇을 찾아 드릴까요?' }, items: S.menu.map(([title, description, messageText]) => ({ title, description, action: 'message', messageText })), buttons: [msg('자주 묻는 질문'), link('누리집 열기', S.site)] } },
-  ], S.quick);
+  ], [...S.quick, p && (todo(who, p) ? TUNE : MINE)]);
 }
 function faq(who) {
   const F = CONF[who].faq;
@@ -214,14 +233,14 @@ async function news(who) {
 function pick(t, rest, pool) {
   /* 누르면 빈 답이 나올 지역은 단추에서 뺀다 */
   const B = (l, v = l) => pool.some(o => meRegOk(v.replace(' ', ':'), o.r, o.c, o.v)) && [l, [v, rest].filter(Boolean).join(' ')], more = v => [v, rest, '지역 고르기'].filter(Boolean).join(' ');
-  if (/서울/.test(t)) return say('서울 어느 쪽이 편하세요? 🏙\n\n· 강북권: 종로, 중구, 용산, 성북 등\n· 강서권: 마포, 서대문, 영등포, 강서 등\n· 강남권: 강남, 서초, 동작, 관악\n· 강동권: 송파, 강동\n\n"창신동"처럼 동네 이름을 적어 보내도 돼요.',
+  if (/서울/.test(t)) return say('서울 어느 쪽이 편하세요? 🏙\n\n· 강북권: 종로, 중구, 용산, 성북 등\n· 강서권: 마포, 서대문, 영등포, 강서 등\n· 강남권: 강남, 서초, 동작, 관악\n· 강동권: 송파, 강동\n\n' + eg() + ' 동네 이름을 적어 보내도 돼요.',
     [...['강북', '강서', '강남', '강동'].map(z => B(z + '권', '서울 ' + z)), B('서울 전체', '서울'), ['다른 지역', more('')], HOME]);
   if (/경기/.test(t)) return say('경기 어느 도시세요? 🚌\n\n여기에 없으면 도시나 동네 이름을 적어 보내 주세요.', [...['수원', '고양', '용인', '성남', '화성', '부천', '안산'].map(c => B(c, '경기 ' + c)), B('경기 전체', '경기'), HOME]);
   if (/그 밖/.test(t)) return say('어느 지역이세요? 🚄', [...['울산', '세종', '강원', '충북', '충남', '전북', '경북', '경남'].map(r => B(r)), ['앞으로', more('')], HOME]);
-  return say('어느 지역에서 찾아 드릴까요? 🗺\n\n아래에서 고르거나, "창신동"처럼 동네 이름을 적어 보내 주세요.', [B('서울') && ['서울', more('서울')], B('경기') && ['경기', more('경기')], ...['인천', '부산', '대구', '대전', '광주·전남', '제주'].map(r => B(r)), ['그 밖의 지역', more('그 밖의')], HOME]);
+  return say('어느 지역에서 찾아 드릴까요? 🗺\n\n아래에서 고르거나, ' + eg() + ' 동네 이름을 적어 보내 주세요.', [B('서울') && ['서울', more('서울')], B('경기') && ['경기', more('경기')], ...['인천', '부산', '대구', '대전', '광주·전남', '제주'].map(r => B(r)), ['그 밖의 지역', more('그 밖의')], ['전국', ['전국', rest].filter(Boolean).join(' ')]]);
 }
 
-async function places(t, a, kind) {
+async function places(t, a, kind, p) {
   const S = CONF.su, T = today(), all = (await get(S.site + '/data/places.json')).items.filter(p => p.k === kind && !(p.ed && p.ed < T));
   const go = [[a ? '📍 다른 지역' : '📍 지역 고르기', kind + ' 지역 고르기']], other = KIND.map(k => k[1]).filter(k => k !== kind && ['겨울 놀이터', '쇼핑몰·백화점', '어린이 문화센터', '과학관·박물관', '도서관'].includes(k));
   let L = all.filter(p => !a || meRegOk(a.key, meFix(p.r), p.c, p.n)), head = `${a ? a.label + ' ' : ''}${kind}`;
@@ -230,9 +249,9 @@ async function places(t, a, kind) {
   if (a && a.near) L.sort((x, y) => isNear({ c: y.c, v: y.n }, a) - isNear({ c: x.c, v: x.n }, a));
   const n = page(t, L), top = L.slice(n * PER, n * PER + PER);
   return reply([
-    { simpleText: { text: `${head} ${L.length}곳을 찾았어요 🎉${L.length > PER ? '\n옆으로 넘겨 보세요 👉' : ''}` } },
+    { simpleText: { text: `${nm(p)}${head} ${L.length}곳을 찾았어요 🎉${L.length > PER ? '\n옆으로 넘겨 보세요 👉' : ''}` } },
     cards(top.map(p => ({ title: cut(p.n, 50), description: `📍 ${cut(p.c || p.r, 24)}\n${cut(p.d, 40)}`, thumbnail: thumb(S.site, p.f), buttons: [link('안내 보기', p.u)] }))),
-  ], [L.length > (n + 1) * PER && ['➕ 더 보기', `${a ? a.say + ' ' : ''}${kind} 더 보기 ${n + 2}`], ...go, ...other, HOME]);
+  ], [L.length > (n + 1) * PER && ['➕ 더 보기', `${a ? a.say + ' ' : p && p.area ? '전국 ' : ''}${kind} 더 보기 ${n + 2}`], ...go, ...other, HOME]);
 }
 const eul = w => w + ((w.charCodeAt(w.length - 1) - 0xAC00) % 28 ? '을' : '를');
 /* '더 보기 2'라고 보내면 두 번째 묶음을 보여 준다. 넘치면 처음으로 돌아간다. */
@@ -252,9 +271,10 @@ function conds(who, t, K) {
   return C;
 }
 
-async function answer(who, text, start) {
+async function answer(who, text, start, p, lead) {
   const S = CONF[who], t = text.replace(/\s+/g, ' ').trim().slice(0, 100);
-  if (start || !t || /^(🏠 ?)?(처음|메뉴|시작|안녕|하이|헬로|도움말|홈$|웰컴)/.test(t)) return menu(who);
+  if (start || !t || /^(🏠 ?)?(처음|시작|안녕|하이|헬로|도움말|홈$|웰컴)/.test(t)) return menu(who, '', p);
+  if (/^메뉴/.test(t)) return menu(who, p && `${nm(p)}골라 눌러 보세요 😊`, p);
   if (/자주 ?묻는|FAQ|질문/i.test(t)) return faq(who);
   const f = faqAnswer(who, t);
   if (f) return f;
@@ -262,37 +282,58 @@ async function answer(who, text, start) {
   if (who === 'su' && /나이로 ?찾기|나이 ?고르기/.test(t)) return say('아이가 몇 살이에요? 🎂\n\n"5세"나 "30개월"처럼 적어 보내도 돼요.', [['0~4세', '영유아 이번 주말'], ['5~7세', '유치원생 이번 주말'], ['초등학생', '초등학생 이번 주말'], ['중학생', '중학생 이번 주말'], HOME]);
   const K = await week(S.site), kind = who === 'su' && (KIND.find(([re]) => re.test(t)) || [])[1];
   let C = conds(who, t, K);
+  /* 알려 준 정보로 빈 조건을 채운다. '전국'이나 '모든 나이'라고 하면 채우지 않는다. */
+  const wide = /전국/.test(t), anyAge = /모든 ?나이/.test(t), mine = p && /맞춤 ?추천/.test(t), like = p && p.likes && p.likes !== '-' ? liked(who, p.likes) : null;
+  const myAge = who === 'su' && p && p.age && !anyAge && !kind && !C.some(c => c.k === 'age') && ageOf(p.age);
+  if (mine) C.unshift({ k: 'mine', s: '맞춤 추천', f: o => !like || like.includes(o.g) });
   const words = (X, but) => X.filter(c => c !== but).map(c => c.s).join(' ');
   let P = {}, H = new Map();
   try { P = await get(S.site + '/data/photos.json'); } catch (_) {}
   if (who === 'ci') try { (await get(S.site + '/data/hot.json')).items.forEach((x, i) => H.set(x.id, i)); } catch (_) {}
   const now = K.L.filter(o => (!o.ed || o.ed >= K.T) && (!o.sd || o.sd <= K.sun));
-  if (/화제|추천|인기|유명|핫한/.test(t)) {
+  if (!mine && /화제|추천|인기|유명|핫한/.test(t)) {
     if (H.size) C.push({ k: 'hot', s: '화제작', f: o => H.has(o.id) });
     else if (!C.length) C = conds(who, '이번 주말', K);
   }
+  if (wide && !C.length) C = conds(who, '이번 주말', K);
   if (/지역 ?고르기|동네 ?찾기/.test(t)) return pick(t, kind || words(C), kind ? (await get(S.site + '/data/places.json')).items.filter(p => p.k === kind && !(p.ed && p.ed < K.T)).map(p => ({ r: meFix(p.r), c: p.c, v: p.n })) : now.filter(o => C.every(c => c.f(o))));
-  const a = await area(t.replace(/더 ?보기 ?\d*/, ''), S.site);
-  if (kind) return places(t, a, kind);
+  let a = await area(t.replace(/더 ?보기 ?\d*/, ''), S.site), home = null;
+  if (!a && !wide && p && p.area && p.area !== '-' && (kind || C.length)) a = home = await area(p.area, S.site);
+  if (kind) return places(t, a, kind, p);
+  if (myAge && (a || C.length)) C.push({ k: 'age', s: myAge[1], f: o => (o.ages || []).includes(myAge[0]), v: myAge[0] });
   /* 조건이 없으면 작품이나 공연장 이름으로 찾아본다 */
   let name = '';
   if (!a && !C.length) {
     const q = t.replace(/더 ?보기 ?\d*/, '').trim(), W = q.toLowerCase().split(' ').filter(w => w.length > 1), hit = o => { const x = (o.n + ' ' + (o.v || '')).toLowerCase(); return W.every(w => x.includes(w)); };
     if (W.length && now.some(hit)) { name = q; C = [{ k: 'name', s: q, f: hit }]; }
-    else return menu(who, '제가 잘 못 알아들었어요 😅\n아래에서 골라 누르거나, "창신동"처럼 동네 이름을 적어 보내 주세요.');
+    else if (p && p.fresh) return ask(who, p);
+    else return menu(who, `${nm(p)}제가 잘 못 알아들었어요 😅\n아래에서 골라 누르거나, ${eg()} 동네 이름을 적어 보내 주세요.`, p);
   }
 
-  const inA = o => !a || meRegOk(a.key, o.r, o.c, o.v), run = X => now.filter(o => X.every(c => c.f(o)) && inA(o)), A = a ? a.say + ' ' : '';
-  let L = run(C), place = a ? a.label : '', note = '';
+  const inA = o => !a || meRegOk(a.key, o.r, o.c, o.v), run = X => now.filter(o => X.every(c => c.f(o)) && inA(o));
+  /* 홍대처럼 좁은 곳이나 맞춤 추천은, 다섯 개가 안 되면 도시 전체로 넓히고 가까운 곳을 앞에 둔다 */
+  const zone = a && a.key.includes(':') ? a.key : '';
+  if (zone && (a.spot || mine) && run(C).length < PER) { const [city, part] = zone.split(':'); a = { ...a, near: a.near || part, key: city, wide: city, only: false }; }
+  let L = run(C), note = '';
+  /* 우리 동네에 없으면 묻지 않고 조금씩 넓혀서 찾는다 */
+  if (home && L.length < (C.some(c => c.k === 'hot') ? 3 : 1)) {
+    const big = home.key.split(':')[0];
+    if (home.key !== big) { a = { key: big, label: big, say: big }; L = run(C); }
+    if (L.length < 3) { a = null; L = run(C); }
+    if (L.length) note = `${home.label} 근처에는 ${home.key === big || !a ? '마땅한 곳이 없어서 전국' : `없어서 ${big} 전체`}에서 찾았어요.`;
+  }
+  if (mine && !L.length) { C = C.filter(c => c.k !== 'mine' && c.k !== 'age'); if (!C.length) C = conds(who, '이번 주말', K); L = run(C); note = '딱 맞는 곳이 아직 없어서, 이번 주에 볼 만한 곳을 골랐어요.'; }
+  const A = (a ? a.say + ' ' : p && p.area ? '전국 ' : '') + (anyAge ? '모든 나이 ' : '');
+  let place = a ? a.label + (a.spot ? ' 근처' : '') : '';
   if (!L.length) {
     let drop = C.map(c => [c, run(C.filter(x => x !== c)).length]).filter(x => x[1]).map(([c]) => [`'${c.s}' 빼고 보기`, (A + words(C, c)).trim() || '이번 주말']);
     if (!drop.length && C.length > 1) drop = C.filter(c => run([c]).length).map(c => [`${c.s}만 보기`, A + c.s]);
     if (!drop.length && a && run([]).length) drop = [[`${a.label} 전체`, a.say]];
     return say(`${[place, ...C.map(c => c.s)].filter(Boolean).join(', ')}에 딱 맞는 곳은 없어요 🥲\n${drop.length ? '조건을 줄여서 찾아볼까요?' : '다른 지역에서 찾아볼까요?'}`, [...drop, a && ['📍 다른 지역', `${words(C)} 지역 고르기`.trim()], HOME]);
   }
-  if (a && a.near) { const N = L.filter(o => isNear(o, a)); if (a.only && N.length >= 3) L = N; else { place = a.wide; if (a.wide !== a.label) note = N.length ? `${a.label}에서 가까운 곳부터 보여 드릴게요 🙌` : `${a.label}에는 없어서 ${a.wide}에서 찾았어요.`; } }
+  if (a && a.near) { const N = L.filter(o => isNear(o, a)); if (a.only && N.length >= 3) L = N; else { place = a.wide; if (a.wide !== a.label) note = note || (N.length ? `${a.label}에서 가까운 곳부터 보여 드릴게요 🙌` : `${a.label}${a.spot ? ' 근처' : ''}에는 없어서 ${a.wide}에서 찾았어요.`); } }
 
-  const ph = o => (P[o.id] || [])[0], score = o => (a && a.near && isNear(o, a) ? 40 : 0) + (H.has(o.id) ? 20 - H.get(o.id) / 9 : 0) + (ph(o) ? 6 : o.img ? 5 : -30) + (o.u ? 1 : 0) + (o.ed && o.ed <= K.sun ? 1 : 0);
+  const ph = o => (P[o.id] || [])[0], score = o => (a && a.near && isNear(o, a) ? 40 : 0) + (zone && meRegOk(zone, o.r, o.c, o.v) ? 15 : 0) + (H.has(o.id) ? 20 - H.get(o.id) / 9 : 0) + (like && like.includes(o.g) ? 12 : 0) + (ph(o) ? 6 : o.img ? 5 : -30) + (o.u ? 1 : 0) + (o.ed && o.ed <= K.sun ? 1 : 0);
   /* 같은 곳의 행사만 줄지어 나오지 않게 한 장소에 두 개까지 앞에 둔다 */
   const cnt = {}, sorted = L.map(o => [score(o), o]).sort((x, y) => y[0] - x[0]).map(x => x[1]), front = [], back = [];
   for (const o of sorted) ((cnt[o.v] = (cnt[o.v] || 0) + 1) <= 2 ? front : back).push(o);
@@ -311,19 +352,145 @@ async function answer(who, text, start) {
   /* 눌러도 빈 답이 나오지 않게, 결과가 있는 조건만 단추로 권한다 */
   const base = `${A}${words(C)}`.trim(), can = (label, s = label) => { const [x] = conds(who, s, K); return x && !by(x.k) && !name && L.some(x.f) && !L.every(x.f) ? [label, `${base} ${s}`] : null; };
   const narrow = who === 'ci' ? [can('이번 주말만', '이번 주말'), can('오늘 볼 것', '오늘'), can('무료만', '무료'), can('전시만', '전시'), can('공연만', '공연'), can('아이와')]
-    : [can('이번 주말만', '이번 주말'), can('무료만', '무료'), can('0~4세', '영유아'), can('5~7세', '유치원생'), can('초등학생'), can('신청 받는 곳')];
-  const zoom = a && (a.key === '서울' || a.key === '경기') ? [`📍 ${a.key} 어디?`, [a.key, words(C), '지역 고르기'].filter(Boolean).join(' ')] : [a ? '📍 다른 지역' : '📍 우리 동네만', `${name ? '' : words(C)} 지역 고르기`.trim()];
+    : [can('이번 주말만', '이번 주말'), can('무료만', '무료'), can('0~4세', '영유아'), can('5~7세', '유치원생'), can('초등학생'), can('신청 받는 곳'), myAge && ['모든 나이 보기', `${a ? a.say + ' ' : p.area ? '전국 ' : ''}모든 나이 ${words(C, by('age'))}`.trim()]];
+  const zoom = a && !a.near && (a.key === '서울' || a.key === '경기') ? [`📍 ${a.key} 어디?`, [a.key, words(C), '지역 고르기'].filter(Boolean).join(' ')] : [a ? '📍 다른 지역' : '📍 우리 동네만', `${name ? '' : words(C)} 지역 고르기`.trim()];
   const title = name ? `🔎 '${cut(name, 20)}'` : '🔎 ' + [place, ...C.map(c => c.s)].filter(Boolean).join(' · ');
-  const count = n ? `${n * PER + 1}번째부터 보여 드릴게요 👉` : L.length > PER ? `짠! ${L.length}${S.unit}을 찾았어요 🎉\n먼저 ${PER}${S.unit}부터 볼까요? 옆으로 넘겨 보세요 👉` : `짠! ${L.length}${S.unit}을 찾았어요 🎉`;
+  const card = o => { const web = /^https?:/.test(o.u || ''); return { title: cut(o.n, 50), description: [`🗓 ${[date(o), price(o)].filter(Boolean).join(' · ')}`, `📍 ${cut((o.v || o.c).replace(/\s*\(.*/, '') || o.v, 24)}`].join('\n'), thumbnail: thumb(S.site, ph(o) ? ph(o).f : o.img), buttons: [link(web ? '예매·안내 보기' : '자세히 보기', web ? o.u : all)] }; };
+  const told = p && p.nick && p.nick !== '-';
+  if (mine && by('mine')) {
+    const pickd = [place, by('age') && by('age').s, like && p.likes.split(',').join(', ')].filter(Boolean).join(' · ');
+    const hi = lead || (told ? `${nm(p)}${some(['취향대로 골라 봤어요 🎁', '이런 건 어떠세요? 😊', '오늘은 이걸 권해 드려요 ✨'], 1)[0]}` : '취향대로 골라 봤어요 🎁');
+    return reply([{ simpleText: { text: [n ? `${nm(p)}더 가져왔어요 👉` : hi, !n && pickd && `🔎 ${pickd}`, note, !n && `모두 ${L.length}${S.unit}이에요. 옆으로 넘겨 보세요 👉`].filter(Boolean).join('\n') } }, cards(top.map(card))],
+      [left && ['➕ 더 보기', `${base} 더 보기 ${n + 2}`], ...narrow.filter(Boolean).slice(0, 3), who === 'ci' ? '🔥 요즘 화제작' : '겨울 놀이터', '새 소식', ['📋 전체 메뉴', '메뉴'], MINE]);
+  }
+  const count = n ? `${n * PER + 1}번째부터 보여 드릴게요 👉` : L.length > PER ? `${told ? nm(p) : '짠! '}${L.length}${S.unit}을 찾았어요 🎉\n먼저 ${PER}${S.unit}부터 볼까요? 옆으로 넘겨 보세요 👉` : `${told ? nm(p) : '짠! '}${L.length}${S.unit}을 찾았어요 🎉`;
   return reply([
     { simpleText: { text: [title, note, count].filter(Boolean).join('\n') } },
-    cards(top.map(o => { const web = /^https?:/.test(o.u || ''); return { title: cut(o.n, 50), description: [`🗓 ${[date(o), price(o)].filter(Boolean).join(' · ')}`, `📍 ${cut((o.v || o.c).replace(/\s*\(.*/, '') || o.v, 24)}`].join('\n'), thumbnail: thumb(S.site, ph(o) ? ph(o).f : o.img), buttons: [link(web ? '예매·안내 보기' : '자세히 보기', web ? o.u : all)] }; })),
+    cards(top.map(card)),
     ...(left && !name && !by('hot') ? [{ textCard: { description: `누리집에서 ${L.length}${S.unit}을 한눈에 볼 수도 있어요 👀`, buttons: [link('모두 보기', all)] } }] : []),
-  ], [left && ['➕ 더 보기', `${base} 더 보기 ${n + 2}`], ...narrow, zoom, HOME]);
+  ], [left && ['➕ 더 보기', `${base} 더 보기 ${n + 2}`], p && todo(who, p) && TUNE, ...narrow.filter(Boolean).slice(0, 6), zoom, HOME]);
+}
+
+/* ── 맞춤 대화: 닉네임 → 사는 곳 → (아이 나이) → 관심사를 묻고 그대로 추천으로 이어 간다 ── */
+const nm = p => p && p.nick && p.nick !== '-' ? p.nick + '님, ' : '';
+const todo = (who, p) => CONF[who].steps.some(k => k !== 'nick' && p[COL[k]] == null);
+const COL = { nick: 'nick', area: 'area', age: 'age', like: 'likes' };
+const liked = (who, L) => L.split(',').flatMap(x => (GENRE[who].find(([re]) => re.test(x)) || [, []])[1]);
+const SKIP = ['건너뛰기', '건너뛸게요'];
+
+let ready;
+async function load(env, who, id) {
+  if (!env || !env.DB || !id) return null;
+  const db = env.DB, k = who + ':' + id;
+  try {
+    await (ready = ready || db.prepare('CREATE TABLE IF NOT EXISTS friend (k TEXT PRIMARY KEY, nick TEXT, area TEXT, age TEXT, likes TEXT, step TEXT, at TEXT)').run().catch(e => { ready = null; throw e; }));
+    const row = await db.prepare('SELECT * FROM friend WHERE k = ?').bind(k).first();
+    const p = row ? { ...row } : { k, nick: null, area: null, age: null, likes: null, step: null, at: null, fresh: true };
+    p.save = async () => {
+      p.at = today();
+      await db.prepare('INSERT OR REPLACE INTO friend (k, nick, area, age, likes, step, at) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(k, p.nick, p.area, p.age, p.likes, p.step, p.at).run();
+      /* 1년 동안 쓰지 않은 정보는 새 사람이 올 때 함께 지운다 */
+      if (p.fresh) { p.fresh = false; await db.prepare('DELETE FROM friend WHERE at < ?').bind(addD(p.at, -365)).run(); }
+    };
+    p.drop = () => db.prepare('DELETE FROM friend WHERE k = ?').bind(k).run();
+    return p;
+  } catch (e) { console.error(e); return null; }
+}
+
+/* 지금 차례의 질문. 차례가 정해지지 않았으면 아직 답하지 않은 것부터 묻는다. */
+async function ask(who, p, lead) {
+  const S = CONF[who], k = (p.step || '').replace(/\W/g, '') || S.steps.find(x => p[COL[x]] == null) || 'nick';
+  if (!p.step || p.step === 'no') p.step = k;
+  await p.save();
+  const L = (l, ...x) => (l ? [l, '', ...x] : x).join('\n');
+  if (k === 'nick') return reply([{ textCard: { description: (lead || S.first) + (lead ? '' : `\n\n🔒 닉네임, 지역, ${who === 'su' ? '아이 나이, ' : ''}관심사는 맞춤 추천에만 써요. "내 정보 지우기"라고 보내면 바로 지워요.`), buttons: [link('개인정보 안내', S.site + '/pages/privacy.html')] } }], [['🎲 별명 지어 주세요', '별명 지어 주세요'], p.step === 'nick!' ? SKIP : ['👀 그냥 둘러보기', '그냥 둘러볼게요']]);
+  if (k === 'area') return say(L(lead, `어디 사세요? 가까운 곳부터 챙겨 드릴게요 📍`, '', `아래에서 고르거나, ${eg()} 동네 이름을 적어 보내 주세요.`), [...spots(6), ['서울 다른 곳', '서울 지역 고르기'], ['경기', '경기 지역 고르기'], ['그 밖의 지역', '지역 고르기'], SKIP]);
+  if (k === 'age') return say(L(lead, '아이는 몇 살이에요? 🎂', '', '"5세"나 "30개월"처럼 적어 보내도 돼요.'), [['0~4세', '영유아'], ['5~7세', '유치원생'], '초등학생', '중학생', SKIP]);
+  return say(L(lead, '요즘 어떤 게 끌리세요? 💛', '', `하나를 고르거나, "${S.likes[0]}, ${S.likes[1]}"처럼 여러 개를 적어 보내 주세요.`), [...S.likes, ['다 좋아요', '다 좋아요']]);
+}
+
+/* 질문에 대한 답을 받는다. 답으로 볼 수 없으면 null을 돌려주고, 보통 대화로 넘어간다. */
+async function take(who, t, p) {
+  const S = CONF[who], once = /!$/.test(p.step), k = p.step.replace(/\W/g, ''), skip = /건너뛰|건너뛸|패스|비밀|안 ?알려|모르겠/.test(t);
+  let lead = '';
+  if (k === 'nick') {
+    if (/지어 ?(줘|주세요)/.test(t)) p.nick = some(S.nicks.filter(x => x !== p.nick), 1)[0];
+    else if (skip) p.nick = '-';
+    else {
+      const f = /[?？]|나요$|까요$/.test(t) && faqAnswer(who, t);
+      if (f) return f;
+      if (await area(t, S.site) && conds(who, t, await week(S.site)).length) return null;
+      const pre = /^((제|내|저의|나의)? ?(닉네임|이름|별명)(은|는)? ?|(저는|나는|전|난) )/;
+      const w = t.replace(pre, '').replace(pre.test(t) ? /야$/ : /$^/, '').replace(/(이?라고 ?(해|불러|부르|합|하).*|입니다|이에요|이예요|예요|이야)[.!~]*$/, '').replace(/[^\p{L}\p{N}\p{Extended_Pictographic} _-]/gu, '').replace(/\s+/g, ' ').trim().replace(/(.)님$/, '$1');
+      if (!w || [...w].length > 12 || /[?？]/.test(t)) return ask(who, p, '닉네임은 12자까지 쓸 수 있어요 😊\n뭐라고 불러 드릴까요?');
+      p.nick = w;
+    }
+    lead = p.nick === '-' ? '좋아요, 이름 없이 갈게요 🙆' : `${nm(p)}${once ? '이제 이렇게 불러 드릴게요 🙌' : '반가워요 🙌'}`;
+  } else if (k === 'area') {
+    if (/지역 ?고르기/.test(t)) return pick(t, '', (await week(S.site)).L);
+    const a = skip || /전국/.test(t) ? null : await area(t, S.site);
+    if (!a && !skip && !/전국/.test(t)) return ask(who, p, '아직 제가 모르는 동네예요 😅');
+    p.area = a ? a.say : '-';
+    lead = a ? `${a.label}, 기억해 둘게요 👍` : '그럼 전국에서 골라 드릴게요 🗺';
+  } else if (k === 'age') {
+    const a = ageOf(t);
+    if (!a && !skip) return ask(who, p, '나이를 잘 못 알아들었어요 😅');
+    p.age = a ? a[1] : '-';
+    lead = a ? `${a[1]}, 한창 재미있을 때네요 😄` : '그럼 모든 나이에서 골라 드릴게요 🙆';
+  } else {
+    let L = S.likes.filter(x => GENRE[who].find(([re]) => re.test(x))[0].test(t));
+    if (!L.length && who === 'ci' && /공연/.test(t)) L = S.likes.slice(1, 4);
+    if (!L.length && !skip && !/다 ?좋|전부|모두|상관/.test(t)) return ask(who, p, '아래에서 골라 주시면 돼요 😊');
+    p.likes = L.length ? L.join(',') : '-';
+    lead = L.length ? `${nm(p)}${L.join(', ')} 소식을 먼저 챙겨 드릴게요 💛` : `${nm(p)}골고루 챙겨 드릴게요 💛`;
+  }
+  const next = once ? null : S.steps.slice(S.steps.indexOf(k) + 1).find(x => p[COL[x]] == null);
+  p.step = next || null;
+  await p.save();
+  return next ? ask(who, p, lead) : foryou(who, p, lead);
+}
+/* 아는 것으로 고른 추천. 지역도 관심사도 모르면 메뉴를 보여 준다. */
+function foryou(who, p, lead) {
+  const know = ['area', 'age', 'likes'].some(k => p[k] && p[k] !== '-');
+  return know ? answer(who, '맞춤 추천', false, p, lead) : menu(who, lead || `${nm(p)}무엇이 궁금하세요? 😊`, p);
+}
+function info(who, p) {
+  const S = CONF[who], v = x => x && x !== '-' ? x.split(',').join(', ') : '아직 몰라요';
+  return reply([{ textCard: { title: `${nm(p) ? p.nick + '님' : '손님'}에 대해 알고 있는 것`, description: [`😊 닉네임: ${v(p.nick)}`, `📍 사는 곳: ${v(p.area)}`, who === 'su' && `🎂 아이 나이: ${v(p.age)}`, `💛 관심사: ${v(p.likes)}`].filter(Boolean).join('\n') + '\n\n맞춤 추천에만 쓰고, 1년 동안 안 쓰시면 지워요.', buttons: [msg('맞춤 추천 보기', '맞춤 추천')] } }],
+    ['닉네임 바꾸기', '사는 곳 바꾸기', who === 'su' && '아이 나이 바꾸기', '관심사 바꾸기', '내 정보 지우기', HOME]);
+}
+
+/* 대화의 입구. p가 없으면(DB 없음) 기억하지 않는 예전 방식으로 답한다. */
+async function talk(who, text, start, p) {
+  const S = CONF[who], t = text.replace(/\s+/g, ' ').trim().slice(0, 100);
+  if (!p) return answer(who, t, start);
+  if (/내 ?정보 ?(를 ?)?(지우|지워|삭제)/.test(t)) { await p.drop(); return say('모두 지웠어요 🧹\n다시 맞춤 추천이 필요하면 언제든 불러 주세요.', [TUNE, ['📋 메뉴 보기', '메뉴']]); }
+  if (/^(⚙️ ?)?내 ?정보( ?(보기|바꾸기))?$/.test(t)) return p.fresh ? ask(who, p) : info(who, p);
+  const ed = t.match(/^(닉네임|이름|별명|사는 ?곳|지역|아이 ?나이|관심사) ?(바꾸기|바꿀래|변경)/);
+  if (ed) { const k = /사는|지역/.test(ed[1]) ? 'area' : /나이/.test(ed[1]) ? 'age' : /관심/.test(ed[1]) ? 'like' : 'nick'; if (S.steps.includes(k)) { p.step = k + '!'; return ask(who, p, k === 'nick' ? '새 닉네임을 알려 주세요 😊' : ''); } }
+  if (/^(맞춤 ?설정|나에게 ?맞추기)/.test(t)) { p.step = null; return todo(who, p) || !p.nick ? ask(who, p) : info(who, p); }
+  if (/^그냥 ?둘러/.test(t)) { p.step = 'no'; await p.save(); return menu(who, '좋아요, 편하게 둘러보세요 👀\n취향을 알려 주시면 언제든 맞춰 드릴게요.', p); }
+  if (start || !t || /^(🏠 ?)?(처음|시작|안녕|하이|헬로|반가|ㅎㅇ|hi$|hello|도움말|홈$|웰컴)/i.test(t)) {
+    if (p.step === 'no') return menu(who, '', p);
+    if (/!$/.test(p.step || '')) p.step = null;
+    if (p.step || p.fresh || !p.nick) return ask(who, p, p.nick ? `${nm(p)}하던 이야기 이어서 할까요? 😊` : '');
+    const back = p.at !== today();
+    p.step = null; await p.save();
+    return foryou(who, p, back && nm(p) ? `${nm(p)}다시 오셨네요, 반가워요 👋` : '');
+  }
+  if (p.step && p.step !== 'no') {
+    const other = [...S.menu.map(x => x[2]), ...S.faq.map(x => x[0]), '메뉴', '새 소식', '자주 묻는 질문', '맞춤 추천', '이번 주말'].filter(x => x !== '지역 고르기' || !/^area/.test(p.step)).includes(t) || /^이번 주말 /.test(t);
+    const r = other ? null : await take(who, t, p);
+    if (r) return r;
+    p.step = null; await p.save();
+  }
+  if (/^맞춤 ?추천$/.test(t) && !['area', 'age', 'likes'].some(k => p[k] && p[k] !== '-')) return todo(who, p) ? ask(who, p) : foryou(who, p);
+  if (!p.fresh && p.at !== today()) await p.save();
+  return answer(who, t, false, p);
 }
 
 export default {
-  async fetch(req) {
+  async fetch(req, env) {
     const who = new URL(req.url).pathname.split('/')[1];
     if (!CONF[who]) return new Response('주소 끝에 /ci 또는 /su를 붙여 주세요.', { status: 404 });
     if (req.method !== 'POST') return new Response(CONF[who].name + ' 챗봇 서버가 켜져 있습니다.');
@@ -331,7 +498,7 @@ export default {
     try {
       const b = await req.json().catch(() => ({}));
       const u = b.userRequest || {};
-      out = await answer(who, String(u.utterance || ''), /웰컴/.test((u.block && u.block.name) || (b.intent && b.intent.name) || ''));
+      out = await talk(who, String(u.utterance || ''), /웰컴/.test((u.block && u.block.name) || (b.intent && b.intent.name) || ''), await load(env, who, u.user && u.user.id));
     } catch (e) {
       console.error(e);
       out = say(`앗, 지금은 목록을 불러오지 못했어요 😢 잠시 뒤에 다시 보내 주세요.\n누리집에서도 찾을 수 있어요.\n${CONF[who].site}`, [HOME]);
