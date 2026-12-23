@@ -99,6 +99,15 @@ def load_evm(root):
         except Exception:
             pass
 
+def info_pic(n):
+    """행사 ID 없이 이름만 적은 칸의 사진. photos.json에 '이름:행사 이름'으로 넣는다."""
+    x = (PH.get('이름:' + n) or [None])[0]
+    if not x:
+        print('사진 없는 정보 칸:', n)
+        return '<span class="noimg">정보</span>'
+    return f'<img src="/{esc(x["f"])}" alt="{esc(x["cr"])}" loading="lazy">'
+
+
 def ev_cards(a, root):
     ids = [i for i in (a.get('ids') or []) if isinstance(i, str)]
     infos = [l.split(' | ') for l in (a.get('info') or []) if isinstance(l, str)]
@@ -112,7 +121,8 @@ def ev_cards(a, root):
     for i in ids:
         e = EVM.get(i) or EVM.get(i.split('@')[0])
         if not e: continue
-        f = inf(e.get('n')) or []
+        # 이름이 달라 못 찾으면, 정보와 행사를 같은 순서로 적은 기사에 한해 순서로 짝을 맞춘다
+        f = inf(e.get('n')) or (infos[ids.index(i)] if len(infos) == len(ids) else [])
         if f: used.add(id(f))
         img = e.get('img') or (f'posters/{i.split("@")[0]}.jpg' if os.path.exists(f'{root}/posters/{i.split("@")[0]}.jpg') else '')
         pic = f'<img src="/{esc(img)}" alt="{esc(e.get("n"))} 포스터" loading="lazy">' if img else f'<img src="/{esc(PH[i][0]["f"])}" alt="" loading="lazy">' if PH.get(i) else f'<span class="noimg">{esc(e.get("g") or "공연")}</span>'
@@ -124,7 +134,7 @@ def ev_cards(a, root):
         cards.append(tag + f'<span class="eimg">{pic}</span><span class="etx"><b>{esc(e.get("n"))}</b><span class="ewh">{esc(when)}</span><span class="epl">{esc(place)}</span><span class="ech">' + ''.join(f'<i>{esc(c)}</i>' for c in chips) + '</span>' + ('<span class="emo">공식 안내·예매 ↗</span>' if href.startswith('http') else '') + '</span>' + ('</a>' if href.startswith('http') else '</div>'))
     for f in infos:
         if id(f) in used: continue
-        cards.append('<div class="ecard"><span class="eimg"><span class="noimg">정보</span></span><span class="etx"><b>' + esc(f[0]) + '</b>' + (f'<span class="ewh">{esc(f[1])}</span>' if len(f) > 1 else '') + (f'<span class="epl">{esc(f[2])}</span>' if len(f) > 2 else '') + '<span class="ech">' + ''.join(f'<i>{esc(x)}</i>' for x in f[3:]) + '</span></span></div>')
+        cards.append('<div class="ecard"><span class="eimg">' + info_pic(f[0]) + '</span><span class="etx"><b>' + esc(f[0]) + '</b>' + (f'<span class="ewh">{esc(f[1])}</span>' if len(f) > 1 else '') + (f'<span class="epl">{esc(f[2])}</span>' if len(f) > 2 else '') + '<span class="ech">' + ''.join(f'<i>{esc(x)}</i>' for x in f[3:]) + '</span></span></div>')
     if not cards: return ''
     head = f'이 기사에 나온 {len(cards)}편' if len(cards) > 1 else '관람 정보'
     return f'<section class="ecards"><h3>{head}</h3><div class="egrid">' + ''.join(cards) + '</div></section>'
