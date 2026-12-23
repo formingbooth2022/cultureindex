@@ -12,7 +12,7 @@ import json, sys, os, html, glob, re, urllib.parse
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else 'site'
 SITE = 'https://cultureindex.co.kr'
-# 등록 전에는 검색 차단. 등록증이 나오면 False로 바꾼다.
+# 등록 전에는 첫 화면과 소개만 검색에 열고 기사·정책 페이지는 noindex로 둔다. 등록증이 나오면 False로 바꾼다.
 PRE_REG = True
 # 연락처는 사이트의 '보도자료·문의' 화면(메일 주소가 있는 곳)으로 연결한다.
 CONTACT = '<a href="/#submit">문의 화면</a>의 메일 주소'
@@ -323,9 +323,9 @@ def main():
     for name, (title, desc, body) in PAGES.items():
         open(f'{ROOT}/pages/{name}.html', 'w').write(page(title, f'<main class="pol"><p class="kick">컬처 인덱스</p><h1>{title}</h1>{body}</main>', desc, f'/pages/{name}.html'))
     guide_redirects(ROOT)
-    urls = ['/', '/news/'] + [f'/news/{fn}' for *_, fn in items]
+    urls = ['/', '/about.html'] + ([] if PRE_REG else ['/news/'] + [f'/news/{fn}' for *_, fn in items])
     open(f'{ROOT}/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{SITE}{u}</loc></url>' for u in urls) + '</urlset>')
-    open(f'{ROOT}/robots.txt', 'w').write('User-agent: *\nDisallow: /\n' if PRE_REG else f'User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n')
+    open(f'{ROOT}/robots.txt', 'w').write(f'User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n')
     print(f'기사 {len(items)}편, 정책 페이지 {len(PAGES)}개 생성')
 
 
