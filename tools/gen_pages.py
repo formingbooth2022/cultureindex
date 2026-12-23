@@ -70,7 +70,7 @@ def page(title, body, desc='', canonical='', img='', kind='website'):
     return f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{robots}
 <title>{html.escape(title)} | 컬처 인덱스</title><link rel="icon" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0d0e10"><meta name="description" content="{html.escape(desc)}">{can}
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:site_name" content="컬처 인덱스">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"><style>{CSS}</style></head><body>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"><style>{CSS}</style><script src="/exit.js?v=1" defer></script></head><body>
 <header class="top"><a class="wm" href="/">Culture Index<span>.</span></a><nav aria-label="주 메뉴"><a href="/#all">찾기</a><a href="/news/">기사</a><a href="/about.html">소개</a><a href="/#submit">예술가·단체</a><a href="/#iss">지난 호</a></nav></header>
 {body}
 <footer><p>{FOOT_LINKS}</p><p>컬처 인덱스 · 발행처 경험제작소 쿠키 · 인터넷신문 등록 신청 중 · 문의·제보는 <a href="/#submit">제보·보도자료 안내</a>에서</p></footer></body></html>"""
