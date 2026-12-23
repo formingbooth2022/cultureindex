@@ -9,19 +9,39 @@
   const seen = el => { const r = el.getBoundingClientRect(); return r.width && r.bottom > innerHeight * .15 && r.top < innerHeight * .85; };
   let off = RM;
 
+  /* 작은 사진은 늘리지 않는다. 칸을 채우려고 원본의 0.9배보다 커져야 하면, 0.8배 안에서 또렷하게 놓고
+     둘레는 같은 사진을 흐리게 깔아 채운다. 접힌 좁은 칸은 그대로 채운다 */
+  const css = document.createElement('style');
+  css.textContent = `.sm{background:#111}.sm:before{content:"";position:absolute;inset:-10%;background:var(--bi) 50% 40%/cover;filter:blur(26px) brightness(.6) saturate(1.1)}
+.sm>img{inset:0 0 var(--sb,0px) 0!important;margin:auto!important;width:var(--sw)!important;height:var(--sh)!important;max-width:none!important;border-radius:var(--sr,0);box-shadow:0 14px 44px #0007;animation:smz 5s ease-out both!important}
+@keyframes smz{from{scale:.95}to{scale:1}}@media(prefers-reduced-motion:reduce){.sm>img{animation:none!important}}`;
+  document.head.append(css);
+  const size = (w, m) => {
+    const W = w.clientWidth, H = w.clientHeight, a = m.naturalWidth, b = m.naturalHeight;
+    if (!a || !W || !H) return;
+    const small = W > 300 && Math.max(W / a, H / b) > (W < 500 ? 1.1 : .9);
+    w.classList.toggle('sm', small);
+    if (!small) return;
+    const low = w.closest('.acp,.cvx') ? H * .2 : 0, k = Math.min(.8, W * .94 / a, (H - low) * .92 / b), set = (n, v) => w.style.setProperty(n, v);
+    set('--bi', `url("${m.src}")`); set('--sw', Math.round(a * k) + 'px'); set('--sh', Math.round(b * k) + 'px'); set('--sb', Math.round(low) + 'px');
+  };
+  const ro = new ResizeObserver(L => L.forEach(x => { const m = x.target.querySelector(':scope>img'); m ? size(x.target, m) : ro.unobserve(x.target); }));
+  const fit = w => { const m = w.querySelector(':scope>img'); if (!m) return; ro.observe(w); m.complete ? size(w, m) : m.addEventListener('load', () => size(w, m)); };
+
   async function put(box, src, dir = 1) {
     const i = new Image(), w = document.createElement('span'); i.alt = ''; i.src = src; w.className = 'sfr'; w.append(i);
     const k = box._k = (box._k || 0) + 1;
     try { await i.decode(); } catch (_) { return; }
     if (k !== box._k) return;
     const old = [...box.children].filter(x => x.matches('img,.sfr'));
-    box.append(w);
+    box.append(w); fit(w);
     if (!RM && old.length) {
       const o = {duration: 480, easing: 'cubic-bezier(.3,.8,.2,1)'};
       old.forEach(x => x.animate([{transform: 'none'}, {transform: `translateX(${-30 * dir}%)`}], o));
       await w.animate([{transform: `translateX(${100 * dir}%)`}, {transform: 'none'}], o).finished.catch(() => {});
     }
     old.forEach(x => x.remove());
+    box.classList.remove('sm');
   }
 
   function mount(el, items, cb) {
@@ -107,10 +127,10 @@
       dots.forEach((b, j) => { b.classList.toggle('c', j === i); b.classList.toggle('d', j < i); b.firstChild.style.transform = ''; });
       if (old.length && !RM) {
         const e = {duration: 900, easing: 'cubic-bezier(.7,0,.2,1)'};
-        view.append(w);
+        view.append(w); fit(w);
         old.forEach(o => o.animate([{transform: `translateX(${dx}px)`}, {transform: `translateX(${-22 * d}%)`, filter: 'brightness(.5)'}], e));
         await w.animate(d > 0 ? [{clipPath: 'inset(0 0 0 100%)'}, {clipPath: 'inset(0)'}] : [{clipPath: 'inset(0 100% 0 0)'}, {clipPath: 'inset(0)'}], e).finished.catch(() => {});
-      } else view.append(w);
+      } else { view.append(w); fit(w); }
       old.forEach(o => o.remove());
       new Image().src = slides[(i + 1) % slides.length].f;
       busy = false;
@@ -197,6 +217,7 @@
   /* 기획기사: 접힌 칸이 차례로 펼쳐진다. 마우스를 올리면 그 칸이 펼쳐지고, 접힌 칸을 누르면 먼저 펼친다 */
   function accordion(el) {
     const L = [...el.children];
+    el.querySelectorAll('[data-cy]').forEach(fit);
     let n = 0, c = 0, hold = false;
     const on = i => { n = i; c = 0; L.forEach((x, j) => { x.classList.toggle('on', j === i); x.setAttribute('aria-expanded', j === i); }); };
     on(0);
