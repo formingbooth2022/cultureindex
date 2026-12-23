@@ -34,7 +34,7 @@ article p{margin:0 0 1.15em}article h2{font-size:21px;margin:34px 0 12px;padding
 .box{margin:32px 0 0;border-top:3px solid var(--k);padding-top:14px;font-size:15px}.box h3{font-size:13px;letter-spacing:.06em;margin:0 0 8px}.box p,.box li{margin:4px 0;line-height:1.6;overflow-wrap:anywhere}
 .box ol{padding-left:18px;margin:0}
 .list{list-style:none;padding:0;margin:0;border-top:2px solid var(--k)}.list li{border-bottom:1px solid #ccc;padding:16px 0}.list a{font-weight:800;font-size:19px;color:var(--k);text-decoration:none;line-height:1.4}.list a:hover{color:var(--a)}.list a em{font-style:normal;font-size:12px;color:var(--a);border:1px solid;padding:1px 6px;margin-left:4px;white-space:nowrap;vertical-align:2px}.list li{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:start}.list img,.list .noimg{width:96px;aspect-ratio:3/4;object-fit:cover;display:block;background:#dfe4ff}.list .noimg{display:grid;place-items:center;font-size:14px;font-weight:800}.list p{margin:6px 0 0;font-size:15px;line-height:1.55;color:#333}@media(max-width:600px){.list li{grid-template-columns:76px 1fr;gap:12px}.list img,.list .noimg{width:76px}.list a{font-size:17px}.list p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}.list small{display:block;color:var(--m);font-size:13px;margin-top:4px}
-.pho img{width:100%!important;max-width:none;aspect-ratio:16/9;object-fit:cover;object-position:50% 22%}.next{margin:44px 0 0;border-top:3px solid var(--k);padding-top:16px}.next h3{font-size:19px;font-weight:900;margin:0 0 12px}.next .n{display:grid;grid-template-columns:72px 1fr;gap:14px;padding:12px 0;border-bottom:1px solid #ccc;color:var(--k);text-decoration:none;font-weight:800;line-height:1.45}.next .n:hover{color:var(--a)}.next .n img,.next .n i{width:72px;aspect-ratio:3/4;object-fit:cover;background:#dfe4ff;display:block}.next .n small{display:block;font-size:13px;color:var(--a)}
+.pho img{width:100%!important;max-width:none;aspect-ratio:16/9;object-fit:cover;object-position:50% 22%}.pho.v img{object-fit:contain;background:#f4efe4}.next{margin:44px 0 0;border-top:3px solid var(--k);padding-top:16px}.next h3{font-size:19px;font-weight:900;margin:0 0 12px}.next .n{display:grid;grid-template-columns:72px 1fr;gap:14px;padding:12px 0;border-bottom:1px solid #ccc;color:var(--k);text-decoration:none;font-weight:800;line-height:1.45}.next .n:hover{color:var(--a)}.next .n img,.next .n i{width:72px;aspect-ratio:3/4;object-fit:cover;background:#dfe4ff;display:block}.next .n small{display:block;font-size:13px;color:var(--a)}
 .bt{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.bt a{flex:1 1 150px;display:flex;align-items:center;justify-content:center;min-height:50px;border:2px solid var(--k);color:var(--k);font-weight:800;font-size:15.5px;text-decoration:none}.bt a:first-child{background:var(--k);color:#fff}
 .fl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}.fl button{font:700 14.5px/1 inherit;font-family:inherit;min-height:44px;padding:0 14px;border:1.5px solid var(--k);background:none;color:var(--k);cursor:pointer}.fl button[aria-pressed=true]{background:var(--k);color:#fff}.list li[hidden]{display:none}
 footer{background:var(--k);color:#cfcdc6;font-size:13.5px;line-height:1.7;padding:36px var(--px) 50px}footer a{color:#fff}footer p{max-width:760px;margin:0 auto 8px}
@@ -138,7 +138,8 @@ def photo(i, pre):
     if not x:
         return ''
     cr = f'<a href="{esc(x["u"])}" target="_blank" rel="noopener">{esc(x["cr"])}</a>' if x.get('u') else esc(x['cr'])
-    return f'<figure class="pho"><img src="{pre}{esc(x["f"])}" alt="" loading="lazy"><figcaption>사진 {cr}</figcaption></figure>'
+    v = ' v' if x.get('h', 0) > x.get('w', 1) else ''
+    return f'<figure class="pho{v}"><img src="{pre}{esc(x["f"])}" alt="" loading="lazy"><figcaption>사진 {cr}</figcaption></figure>'
 
 
 def series(a):
@@ -188,6 +189,10 @@ HIDE = "<script>{const n=new Date(Date.now()+9*36e5).toISOString().slice(0,16).r
 
 def article_html(no, a, items=()):
     paras = []
+    top = '' if a.get('img') else (pics(ROOT, a) or [''])[0]  # 대표 그림을 적지 않았으면 기사에 나온 행사의 첫 사진
+    if not a.get('img') and not top:
+        sys.exit(f'사진 없는 기사: {no} {a["id"]} {a.get("t")}. 기사에는 반드시 사진이 있어야 한다. data/photos.json에 사진을 먼저 넣는다.')
+    seen = {top}
     for p in a.get('b') or []:
         if not isinstance(p, str):
             continue
@@ -198,8 +203,11 @@ def article_html(no, a, items=()):
         elif p.startswith('[['):
             # [[행사ID]] 자리에는 그 행사의 포스터를 넣는다. 대표 사진과 같은 포스터는 위에서 이미 보였으므로 건너뛴다
             e = EVM.get(p[2:-2]) or {}
+            f = (PH.get(p[2:-2]) or [{}])[0].get('f')
             if ph := photo(p[2:-2], '/'):
-                paras.append(ph)
+                if f not in seen:
+                    paras.append(ph)
+                seen.add(f)
             elif e.get('img') and e['img'].lstrip('/') != (a.get('img') or '').lstrip('/'):
                 paras.append(f'<figure class="in"><img src="/{esc(e["img"])}" alt="{esc(e.get("n"))} 포스터" loading="lazy"><figcaption>{esc(e.get("n"))} · 포스터 KOPIS</figcaption></figure>')
         elif p.startswith('▶'):
@@ -220,6 +228,10 @@ def article_html(no, a, items=()):
                 break
         cap = (f"'{esc(pn)}' 포스터 · KOPIS 공연예술통합전산망" if pn else '포스터 · KOPIS 공연예술통합전산망')
         fig = f'<figure class="lead"><img src="/{esc(a["img"])}" alt="{esc(pn or a.get("t"))} 포스터"><figcaption>{cap}</figcaption></figure>'
+    elif i := next((i for i in a.get('ids') or [] if (PH.get(i) or [{}])[0].get('f') == top), None):
+        fig = photo(i, '/').replace(' loading="lazy"', '')
+    else:
+        fig = f'<figure class="lead"><img src="/{esc(top)}" alt=""><figcaption>포스터 · KOPIS 공연예술통합전산망</figcaption></figure>'
     info = ev_cards(a, ROOT)
     src = ''
     if a.get('src'):
@@ -232,7 +244,7 @@ def article_html(no, a, items=()):
 <p class="dek">{esc(a.get('d'))}</p><p class="by">글 컬처 인덱스 편집부 · AI 초안, 편집부 검토 · 입력 {esc(date)}</p>
 {fig}{''.join(paras)}{info}{src}{fix}
 <div class="box"><h3>정정·반론</h3><p>사실과 다른 내용이 있으면 <a href="/pages/correction.html">정정·반론 보도 절차</a>에 따라 알려 주세요.</p></div>{next_html(no, a, items)}</article></main>"""
-    return page(a.get('t') or '기사', body, a.get('d') or '', f'/news/{no}-{a["id"]}.html', a.get('img') or '', 'article')
+    return page(a.get('t') or '기사', body, a.get('d') or '', f'/news/{no}-{a["id"]}.html', a.get('img') or top, 'article')
 
 
 PAGES = {
