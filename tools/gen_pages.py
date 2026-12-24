@@ -208,9 +208,9 @@ def key_box(a):
     return '<section class="k3"><h3>알고 가면 더 재미있어요</h3><dl>' + ''.join(f'<dt>{esc(x)}</dt><dd>{esc(y)}</dd>' for x, y in a['k']) + '</dl></section>'
 
 
-def q_box(a):
-    """기사 끝의 물음 하나. 기사 JSON의 q"""
-    return f'<aside class="qb"><small>다녀와서 이야기해 볼까요</small><b>{esc(a["q"])}</b></aside>' if a.get('q') else ''
+def ed_box(a):
+    """기사 끝의 에디터의 한마디. 기사 JSON의 ed"""
+    return f'<aside class="qb"><small>에디터의 한마디</small><b>{esc(a["ed"])}</b></aside>' if a.get('ed') else ''
 
 
 def trend_box(no, a, items):
@@ -282,7 +282,7 @@ def article_html(no, a, items=()):
     date = (a.get('at') or a.get('date') or '')[:16]
     body = f"""<main><article><p class="kick">{esc(no)} · {esc(series(a) or a.get('s'))}{' · 임시 기사' if TMP.match(a.get('t') or '') else ''}</p><h1>{esc(TMP.sub('', a.get('t') or ''))}</h1>
 <p class="dek">{esc(a.get('d'))}</p><p class="by">글 컬처 인덱스 편집부 · 입력 {esc(date)}</p>
-{fig}{key_box(a)}{''.join(paras)}{q_box(a)}{info}{trend_box(no, a, items)}{src}{fix}
+{fig}{key_box(a)}{''.join(paras)}{ed_box(a)}{info}{trend_box(no, a, items)}{src}{fix}
 <div class="box"><h3>정정·반론</h3><p>사실과 다른 내용이 있으면 <a href="/pages/correction.html">정정·반론 보도 절차</a>에 따라 알려 주세요.</p></div>{next_html(no, a, items)}</article></main>"""
     return page(a.get('t') or '기사', body, a.get('d') or '', f'/news/{no}-{a["id"]}.html', a.get('img') or top, 'article')
 
@@ -359,7 +359,7 @@ def main():
     items.sort(key=lambda x: x[0], reverse=True)
     for at, no, a, fn in items:
         open(f'{ROOT}/news/{fn}', 'w').write(article_html(no, a, items))
-    fea = [dict(id=f'{no}-{a["id"]}', no=no, aid=a['id'], sr=series(a), t=a['t'], d=a.get('d') or '', q=a.get('q') or '', at=at, ids=a.get('ids') or [], imgs=pics(ROOT, a)[:6],
+    fea = [dict(id=f'{no}-{a["id"]}', no=no, aid=a['id'], sr=series(a), t=a['t'], d=a.get('d') or '', at=at, ids=a.get('ids') or [], imgs=pics(ROOT, a)[:6],
                 names=[n for i in a.get('ids') or [] if (n := (EVM.get(i) or {}).get('n'))][:4]) for at, no, a, fn in items if series(a)]
     json.dump(dict(items=fea), open(f'{ROOT}/data/features.json', 'w'), ensure_ascii=False)
     def li(at, no, a, fn):
