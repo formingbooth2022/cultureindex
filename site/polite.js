@@ -25,3 +25,18 @@ function polite(s){
 function askOf(s){
  return String(s==null?'':s).split(' · ').map(function(x){return /확인 필요|미확인|(공지|안내|화면|예매처)(에서)? 확인$|미정$/.test(x)?'':x}).filter(Boolean).join(' · ').replace(/누리집/g,'홈페이지');
 }
+// 자료를 읽을 때 한 번 더 거른다. 점검을 빠뜨리고 올린 자료에 이런 말이 있어도 화면에는 나오지 않는다. 아래 식은 tools/doubt.py의 DOUBT와 같아야 하고, doubt.py가 같은지 검사한다.
+var DOUBT=/확인 필요|확인이 필요|확인되지 않|확인하지 못|확인할 수 없|확인이 안 |미확인|못 찾|찾지 못했|알 수 없|알려지지 않았|나와 있지 않|나오지 않았|올라 있지 않|적혀 있지 않|공개되지 않았|정해지지 않|미공개|미정(?![가-힣])|예매처 기준|KOPIS(는|에는|엔) |전산망에는|보도 기준|보도를 따랐|(보도|안내 글|누리집|홈페이지)에서 확인했|보도자료에 없|안내가 달라|로 적은 안내|집계 코드|잔여석|(공지|안내|안내문|화면|예매처|포털|통합예약|요금|가격|시간) 확인(?![가-힣])|(화면|도서관|진흥원|예약|안내)에서? 확인$|한 번 더 확인한다|(안내|공지|화면|누리집|홈페이지|예매처)에서 확인(한다|해야|할 수 있다)|언론 보도를 따/;
+function noDoubt(s){
+ if(typeof s!='string'||!DOUBT.test(s))return s;
+ return s.split(/((?:[.!?](?=\s)|<br>)\s*|\s[|·]\s)/).reduce(function(o,x,i,L){return i%2||DOUBT.test(x)?o:o+x+(L[i+1]||'')},'').replace(/\s[|·]\s$/,'').trim();
+}
+function clearDoubt(d){
+ (d.ev||[]).concat(d.xev||[]).forEach(function(e){['a','p','apply','memo','x','b','h','why','sd','ed','tm'].forEach(function(k){if(e[k])e[k]=noDoubt(e[k])});if(Array.isArray(e.t))e.t=e.t.filter(function(t){return !DOUBT.test(t)})});
+ (d.rows||[]).forEach(function(r){[4,5,8,9,11].forEach(function(i){if(r[i])r[i]=noDoubt(r[i])});if(Array.isArray(r[13]))r[13]=r[13].map(function(t){return DOUBT.test(t)?'·':t})});
+ (d.art||[]).forEach(function(a){a.d=noDoubt(a.d);['b','info'].forEach(function(k){if(a[k])a[k]=a[k].map(noDoubt).filter(Boolean)})});
+ return d;
+}
+if(typeof window!='undefined'&&window.fetch)(function(f){window.fetch=function(u){return f.apply(this,arguments).then(function(r){
+ if(/(^|\/)data\/(all_)?No\.\d+\.json/.test(typeof u=='string'?u:'')){var j=r.json.bind(r);r.json=function(){return j().then(clearDoubt)}}
+ return r})}})(window.fetch);
