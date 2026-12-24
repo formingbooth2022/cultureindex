@@ -194,6 +194,10 @@ function mlWeek_(m) {
     if (ph) { it.ph = s.site + '/' + ph.f; it.cr = String(ph.cr || ''); }
     if (e) { it.pick = true; it.txt = polite(mlPara_(e.b, 2)); it.why = polite(e.why); if (!it.img && e.img) it.img = s.site + '/' + e.img; }
   });
+  if (m === 'ci') {
+    var hot = {}; (mlTry_(D + 'hot.json', {}).items || []).forEach(function (x, i) { hot[mlId_(x.id)] = { i: i, why: x.why }; });
+    items.forEach(function (it) { var h = hot[mlId_(it.id)]; it.kid = mlKid_(it.n, it.v, it.age, it.g); if (h) { it.hot = h.i; it.hw = polite(h.why); } });
+  }
   var feed = (mlTry_(D + 'feed.json', {}).items || []).filter(function (x) { return x.img && (!x.at || x.at <= mlNow_()); });
   return { no: pick.no, date: sat, late: late, items: mlDedup_(items), feed: feed, notes: mlTry_(D + 'mail_notes.json', {}) };
 }
@@ -256,6 +260,29 @@ function mlRank_(it, W) {   // 0 이번 주 시작 · 1 이번 주 끝 · 2 진�
 function mlFits_(m, it, ints) {
   if (!ints.length) return true;
   return m === 'ci' ? ints.indexOf(mlCat_(it.g)) >= 0 : (it.ages || []).some(function (a) { return ints.indexOf(a) >= 0; });
+}
+/* 컬처 인덱스는 20~40대 관객이 먼저 본다. 어린이·가족 행사인지 가린다(홈페이지 index.html의 kidShow와 같은 규칙. 함께 고친다) */
+function mlKid_(n, v, a, g) {
+  var name = String(n || ''), age = String(a || ''), y = age.match(/(\d+)\s*세/), mo = age.match(/(\d+)\s*개월\s*(이상|~|부터)/), stage = /연극|뮤지컬|기타|축제|행사/.test(g || '');
+  if (/난타|점프 JUMP|페인터즈/.test(name)) return false;
+  if (/어린이|유아|아동|키즈|가족 ?뮤지컬|가족 ?공연|인형극|아기상어|핑크퐁|베베핀|티니핑|시크릿쥬쥬|로보카|옥토넛|뽀로로|포켓몬|겨울왕국/.test(name)) return true;
+  if (/어린이|키즈|유아(?!트)|상상나라|아이들극장|키움센터/.test(String(v || '').replace(/어린이대공원/g, ''))) return true;
+  if (/어린이|유아|영아|초등학생 동반/.test(age) && !/^전|성인[,(\s]|청소년|누구나|제한없음|무료/.test(age)) return true;
+  if (/^\D*\d+\s*~\s*([1-9]|1[0-3])\s*세/.test(age)) return true;
+  if (/전시/.test(g || '')) return false;
+  if (mo) return +mo[1] <= (stage ? 48 : 30);
+  if (stage && y && +y[1] <= 4) return true;
+  return stage && !(y && +y[1] >= 7) && /산타|루돌프|호두까기|백설공주|피노키오|돼지|빨간 ?모자|브레멘|신데렐라|인어공주|피터팬|오즈의|동화|성냥팔이|미녀와 야수|앨리스|달샤베트|알사탕|스크루지|눈의 여왕|로봇특공대|다이노|공룡|버블|똥/.test(name);
+}
+var ML_NEAR = [['서울', '경기', '인천'], ['부산', '울산', '경남'], ['대구', '경북'], ['대전', '세종', '충남', '충북'], ['광주·전남', '전북']];
+/* 고른 지역에 성인 관객이 볼 것이 적을 때 가까운 지역에서 채운다. 화제의 전시(hot.json), 이번 호 추천, 곧 끝나는 것 차례 */
+function mlNearFor_(m, sub, wk, n) {
+  if (n < 1 || !sub[2]) return [];
+  var ints = mlInts_(m, sub[3]), t = mlToday_(), sat = new Date(wk.date + 'T00:00:00+09:00'), W = { mon: fmt_(addDays_(sat, -5)), sun: fmt_(addDays_(sat, 1)) }, me = sub[2].split(':')[0];
+  var G = ML_NEAR.filter(function (a) { return a.indexOf(me) >= 0; })[0] || [me];
+  return wk.items.filter(function (it) {
+    return !it.kid && (it.hot != null || it.pick || /^KOPIS-/.test(it.id) && vDays_(it) >= 14) && (it.ph || it.img) && G.indexOf(it.r) >= 0 && !(it.ed && it.ed < t) && !(it.sd && it.sd > W.sun) && !mlRegOk_(sub[2], it.r, it.c, it.v) && mlFits_(m, it, ints);
+  }).map(function (it) { it.rk = mlRank_(it, W); return it; }).sort(function (a, b) { return (a.hot == null ? 99 : a.hot) - (b.hot == null ? 99 : b.hot) || (!!b.pick) - (!!a.pick) || a.rk - b.rk || String(a.n).localeCompare(String(b.n)); }).slice(0, n);
 }
 function mlPickFor_(m, sub, wk) {
   var ints = mlInts_(m, sub[3]), t = mlToday_(), sat = new Date(wk.date + 'T00:00:00+09:00'), W = { mon: fmt_(addDays_(sat, -5)), sun: fmt_(addDays_(sat, 1)) };
@@ -323,14 +350,14 @@ function vShell_(rows, L, pre, band) {
 }
 function mlMake_(sub, wk) {
   var m = SITE, s = ML[m], C = s.color, RED = '#d8341f', links = mlLinks_(m, sub[2], sub[3], sub[5]), reg = mlRegName_(sub[2]), N = wk.notes || {}, h = '';
-  var L = mlPickFor_(m, sub, wk), see = L.filter(function (x) { return x.kind !== '참여·모집'; }), ap = L.filter(function (x) { return x.kind === '참여·모집' && x.apply && !vShut_(x.apply); });
+  var L = mlPickFor_(m, sub, wk), see = L.filter(function (x) { return x.kind !== '참여·모집' && !x.kid; }), kids = L.filter(function (x) { return x.kid; }), near = m === 'ci' ? mlNearFor_(m, sub, wk, Math.min(6, 8 - see.length)) : [], ap = L.filter(function (x) { return x.kind === '참여·모집' && x.apply && !vShut_(x.apply); });
   var sat = new Date(wk.date + 'T00:00:00+09:00'), days = [-2, -1, 0, 1].map(function (k) { var d = fmt_(addDays_(sat, k)); return { iso: d, i: k + 5, lab: '목금토일'[k + 2], n: Number(d.slice(8)) }; }).filter(function (d) { return d.iso >= mlToday_(); });
   function href(x) { return /^https?:/.test(x.u || '') ? x.u : links.site; }
   function pic(x) { if (x.shown == null) x.shown = [x.ph, x.img].filter(mlImgOk_)[0] || ''; return x.shown; }
   function poster(x) { return x.img && mlImgOk_(x.img) ? x.img : pic(x); }
   function note(x) { return (N.items || {})[x.id] || null; }
   function text(x) { var n = note(x); return n && n.body && n.body.length ? n.body : x.pick ? [x.txt, x.why].filter(String) : []; }
-  function line(x) { var n = note(x); return n && n.hook ? n.hook : x.pick && x.why ? mlPara_(x.why, 1) : vFact_(x); }
+  function line(x) { var n = note(x); return n && n.hook ? n.hook : x.pick && x.why ? mlPara_(x.why, 1) : x.hw ? x.hw.replace(/다$/, '다.') : vFact_(x); }
   function info(x) { return mlEsc_(vPlace_(x)) + '<br>' + mlEsc_(vWhen_(x)) + (x.age || x.p ? '<br>' + mlEsc_([x.age, vPrice_(x.p)].filter(String).join(' · ')) : ''); }
   function link(x, size) { return '<a href="' + mlEsc_(href(x)) + '" style="font-size:' + size + 'px;line-height:1.35;font-weight:900;letter-spacing:-.4px;color:#171717;text-decoration:none">' + mlEsc_(vName_(x)) + '</a>'; }
   function side(x, w, ht, body, wrap) {
@@ -346,14 +373,15 @@ function mlMake_(sub, wk) {
   }
   // 차례: 글로 지정한 대표 → 소개글 있는 것 → 그림 있는 것 → 오래 여는 곳은 뒤로 → 짧게 여는 것 먼저
   var R = (N.no === wk.no && (N.regions || {})[mlRegLabel_(sub[2])]) || {};
-  function score(x) { return [x.id === R.hero ? 0 : 1, text(x).length ? 0 : 1, x.ph || x.img ? 0 : 1, x.rk === 3 ? 1 : 0, vDays_(x) || 999]; }
+  function score(x) { return [x.id === R.hero && !x.kid ? 0 : 1, text(x).length ? 0 : 1, x.ph || x.img ? 0 : 1, x.rk === 3 ? 1 : 0, vDays_(x) || 999]; }
   var ord = see.map(function (x) { return [score(x), x]; }).sort(function (a, b) { for (var i = 0; i < 5; i++) if (a[0][i] !== b[0][i]) return a[0][i] - b[0][i]; return 0; }).map(function (a) { return a[1]; });
-  var hero = ord[0], used = {}, more = ord.slice(1, 9); [hero].concat(more).forEach(function (x) { if (x) used[mlId_(x.id)] = 1; });
-  var last = see.filter(function (x) { return x.rk === 1; }).length, fresh = see.filter(function (x) { return x.rk === 0; }).length, cnt = see.length.toLocaleString('en-US') + s.unit;
+  // 동네에 그림 있는 성인 행사가 없으면 가까운 지역의 화제작을 대표로 세운다
+  var far = near.length > 0 && !(ord[0] && (ord[0].ph || ord[0].img)), hero = far ? near.shift() : ord[0], used = {}, more = far ? ord.slice(0, 8) : ord.slice(1, 9); [hero].concat(more, near).forEach(function (x) { if (x) used[mlId_(x.id)] = 1; });
+  var last = see.filter(function (x) { return x.rk === 1; }).length, fresh = see.filter(function (x) { return x.rk === 0; }).length, wide = see.length < 4 && (near.length || far), total = wide ? see.length + near.length + (far ? 1 : 0) : see.length, cnt = total.toLocaleString('en-US') + s.unit;
 
   var facts = [fresh ? '새로 시작하는 ' + fresh.toLocaleString('en-US') + s.unit : '', last ? '이번 주에 끝나는 ' + last.toLocaleString('en-US') + s.unit : ''].filter(String).join(', ');
   var band = '<tr><td style="padding:26px 26px 30px;' + VF + 'color:#fff"><div style="font-size:19px;font-weight:900;letter-spacing:-.5px">' + s.name + '</div>'
-    + '<div style="font-size:36px;line-height:1.2;font-weight:900;letter-spacing:-1.5px;margin-top:22px">' + (see.length ? '이번 주말,<br>' + mlEsc_(reg) + (m === 'su' ? '에서 아이와 갈 ' : '에서 볼 ') + cnt : '이번 주말에<br>' + (m === 'su' ? '아이와 갈 곳' : '볼 공연과 전시')) + '</div>'
+    + '<div style="font-size:36px;line-height:1.2;font-weight:900;letter-spacing:-1.5px;margin-top:22px">' + (total ? '이번 주말,<br>' + mlEsc_(reg) + (m === 'su' ? '에서 아이와 갈 ' : wide ? ((reg.charCodeAt(reg.length - 1) - 44032) % 28 ? '과' : '와') + ' 가까운 곳에서<br>볼 ' : '에서 볼 ') + cnt : '이번 주말에<br>' + (m === 'su' ? '아이와 갈 곳' : '볼 공연과 전시')) + '</div>'
     + '<div style="font-size:15px;line-height:1.6;font-weight:700;margin-top:12px">' + vD_(wk.date) + (facts ? ' · ' + facts : '') + '<br>' + mlEsc_(reg + ' · ' + interestLabel_(m, sub[3])) + '</div></td></tr>';
 
   var cov = wk.late ? null : wk.feed.filter(function (a) { return a.no === wk.no && a.aid === 'cover'; })[0];
@@ -362,11 +390,13 @@ function mlMake_(sub, wk) {
     var c = art(cov);
     h += vRow_('<a href="' + c.u + '">' + (/^posters\//.test(cov.img) ? vCrop_(c.img, 588, 520, true) : vWide_(c.img)) + '</a><div style="padding-top:16px"><a href="' + c.u + '" style="font-size:25px;line-height:1.35;font-weight:900;letter-spacing:-.8px;color:#171717;text-decoration:none">' + c.t + '</a></div><div style="font-size:16px;line-height:1.8;color:#333;margin-top:10px">' + c.d + '</div>' + vBtn_(c.u, '커버스토리 읽기', '#171717'), 26);
   }
-  if (hero) h += vRow_(vHead_(mlEsc_(sub[2] ? reg + '에서 먼저 볼 ' : '먼저 볼 ') + (m === 'su' ? '곳' : '한 편'), C) + '<div style="padding-top:16px">' + big(hero) + '</div>', 44);
+  if (hero) h += vRow_(vHead_(mlEsc_(far ? '가까운 곳에서 먼저 볼 ' : sub[2] ? reg + '에서 먼저 볼 ' : '먼저 볼 ') + (m === 'su' ? '곳' : '한 편'), C) + '<div style="padding-top:16px">' + big(hero) + '</div>', 44);
   else h += vRow_(vHead_(mlEsc_(reg) + ' 소식은 다음 주에', C) + '<div style="font-size:16px;line-height:1.8;margin-top:10px">이번 주에는 고르신 조건에 꼭 맞는 소식이 없어, 다른 지역의 추천을 대신 보내 드립니다. <a href="' + mlEsc_(links.setting) + '" style="color:' + C + '">조건 바꾸기</a></div>', 44);
-  if (more.length) h += vRow_(vHead_('함께 볼 ' + (m === 'su' ? '곳' : '공연과 전시'), C) + more.map(function (x) {
+  function rows(L) { return L.map(function (x) {
     return side(x, 104, 140, link(x, 17) + (line(x) ? '<div style="font-size:14.5px;line-height:1.6;font-weight:700;color:' + (x.rk === 1 ? RED : '#333') + ';margin-top:5px">' + mlEsc_(line(x)) + '</div>' : '') + '<div style="font-size:13px;line-height:1.7;color:#666;margin-top:5px">' + info(x) + '</div>', 'border-bottom:1px solid #e6e4de');
-  }).join(''), 44);
+  }).join(''); }
+  if (more.length) h += vRow_(vHead_((far ? mlEsc_(reg) + '에서 볼 ' : '함께 볼 ') + (m === 'su' ? '곳' : '공연과 전시'), C) + rows(more), 44);
+  if (near.length) h += vRow_(vHead_('가까운 ' + near.map(function (x) { return x.r; }).filter(function (r, i, a) { return a.indexOf(r) === i; }).join('·') + '에서 볼 공연과 전시', C) + rows(near), 44);
 
   var perf = see.filter(function (x) { return !/전시/.test(x.g || '') && x.rk !== 3 && vDays_(x) <= 31; });
   var cal = days.map(function (d) {
@@ -376,25 +406,28 @@ function mlMake_(sub, wk) {
       + xs.slice(0, 5).map(function (a) { return '<div style="padding:5px 0">' + link(a[0], 15.5) + (a[1] ? '<div style="font-size:13px;font-weight:700;color:#666">' + mlEsc_(a[1]) + '</div>' : '') + '</div>'; }).join('')
       + (xs.length > 5 ? '<div style="padding:5px 0;font-size:13.5px"><a href="' + mlEsc_(links.site) + '" style="color:' + C + ';font-weight:800;text-decoration:none">이날 ' + (xs.length - 5) + s.unit + ' 더 보기</a></div>' : '') + '</td></tr></table>';
   }).join('');
-  if (cal) h += vRow_(vHead_('날짜별로 고르기', C) + cal, 44);
+  if (cal && (m === 'su' || perf.length > 2)) h += vRow_(vHead_('날짜별로 고르기', C) + cal, 44);
 
   if (ap.length) h += vRow_(vHead_('지금 신청 받는 프로그램', C) + ap.sort(function (a, b) { return (b.sd >= mlToday_()) - (a.sd >= mlToday_()) || vDays_(a) - vDays_(b); }).slice(0, 5).map(function (x) {
     return '<div style="padding:14px 0;border-bottom:1px solid #e6e4de">' + link(x, 16.5) + '<div style="font-size:13.5px;line-height:1.7;color:#666;margin-top:4px">' + mlEsc_(vPlace_(x)) + '<br><b style="color:' + C + '">신청 ' + mlEsc_(vApply_(x.apply)) + '</b></div></div>';
   }).join(''), 44);
 
   // 이번 호 추천(전국): 소개글과 사진이 있는 이번 호 추천 가운데 위에 나오지 않은 것
-  var ints = mlInts_(m, sub[3]), t = mlToday_(), rec = wk.items.filter(function (x) { return x.pick && !used[mlId_(x.id)] && (!x.ed || x.ed >= t) && x.why && (x.ph || x.img) && mlFits_(m, x, ints); });
+  var ints = mlInts_(m, sub[3]), t = mlToday_(), rec = wk.items.filter(function (x) { return x.pick && !x.kid && !used[mlId_(x.id)] && (!x.ed || x.ed >= t) && x.why && (x.ph || x.img) && mlFits_(m, x, ints); });
   rec = rec.sort(function (a, b) { return (!!b.ph) - (!!a.ph); }).filter(function (x) { return pic(x); }).slice(0, 3);
   if (rec.length && sub[2]) h += vRow_(vHead_('이번 호 추천', C) + rec.map(function (x) { return '<div style="padding:18px 0 22px">' + big(x) + '</div>'; }).join(''), 44);
 
-  var arts = wk.feed.filter(function (a) { return a !== cov && a.aid !== 'cover'; }).slice(0, 3).map(art);
+  // 어린이·가족 행사는 빼지 않고 뒤쪽에 짧게 모은다
+  if (kids.length) h += vRow_(vHead_('아이와 함께라면', C) + kids.slice(0, 3).map(function (x) { return '<div style="padding:12px 0;border-bottom:1px solid #e6e4de">' + link(x, 15.5) + '<div style="font-size:13px;line-height:1.7;color:#666;margin-top:3px">' + mlEsc_(vPlace_(x)) + ' · ' + mlEsc_(vWhen_(x)) + '</div></div>'; }).join(''), 44);
+
+  var arts = wk.feed.filter(function (a) { return a !== cov && a.aid !== 'cover' && !(m === 'ci' && /어린이|아이(를|와|가|들)|그림책|동화/.test(a.t)); }).slice(0, 3).map(art);
   if (arts.length) h += vRow_(vHead_('새로 올라온 기사', C) + arts.map(function (a) {
     return '<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;border-bottom:1px solid #e6e4de"><tr><td width="136" valign="top" style="padding:14px 16px 14px 0"><a href="' + a.u + '">' + vCrop_(a.img, 120, 120) + '</a></td><td valign="top" style="padding:14px 0;' + VF + '"><a href="' + a.u + '" style="font-size:16.5px;line-height:1.45;font-weight:900;letter-spacing:-.4px;color:#171717;text-decoration:none">' + a.t + '</a></td></tr></table>';
   }).join(''), 44);
-  h += vRow_('<div style="text-align:center">' + vBtn_(links.site, (see.length ? mlEsc_(reg) + ' ' + cnt + ' 모두 보기' : s.name + '에서 찾아보기'), '#171717') + '</div>', 30);
+  h += vRow_('<div style="text-align:center">' + vBtn_(links.site, (see.length ? mlEsc_(reg) + ' ' + (m === 'su' ? cnt : L.length.toLocaleString('en-US') + s.unit) + ' 모두 보기' : s.name + '에서 찾아보기'), '#171717') + '</div>', 30);
 
   var subject = (R.subject && (R.ids || []).every(function (id) { return see.some(function (x) { return x.id === id; }); })) ? R.subject
-    : !sub[2] && cov ? String(cov.t).replace(/^\[임시\]\s*/, '') : hero ? (sub[2] ? reg + ' ' : '') + '이번 주말, ' + vName_(hero).slice(0, 40) + (see.length > 1 ? ' 외 ' + (see.length - 1).toLocaleString('en-US') + s.unit : '') : '이번 주말 ' + s.name + ' 추천';
+    : !sub[2] && cov ? String(cov.t).replace(/^\[임시\]\s*/, '') : hero ? (!sub[2] ? '' : far ? '이번 주말 ' + reg + ' 가까이, ' : reg + ' ') + (far ? '' : '이번 주말, ') + vName_(hero).slice(0, 40) + (total > 1 ? ' 외 ' + (total - 1).toLocaleString('en-US') + s.unit : '') : '이번 주말 ' + s.name + ' 추천';
   return { subject: '[' + s.name + '] ' + subject, html: vShell_(h, links, hero ? [line(hero), vPlace_(hero)].filter(String).join(' ') : '', band) };
 }
 
