@@ -2,7 +2,7 @@
 사용: python3 export.py <dump폴더> <사이트 out 폴더>
 - 발행 상태가 '보류'인 호는 내보내지 않음. '보류' 칸에 값이 있는 행사·기사도 뺌.
 - 포스터: 저장 경로(Q)가 있으면 그대로, 없으면 KOPIS 원본(P)을 내려받아 posters/<ID>.jpg(가로 600px)로 저장.
-  문화정보원(CULT) 썸네일은 이용 권한 확인 전이라 쓰지 않음.
+  문화정보원(CULT) 썸네일은 여기서 쓰지 않고 photos.json에 출처와 함께 넣음.
 """
 import json, re, sys, os, subprocess, io
 from PIL import Image

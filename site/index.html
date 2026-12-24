@@ -141,7 +141,7 @@ footer{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:30px;padding:56px va
 .anx img,.anx button>span:first-child:empty,.fo img,.fo>span:empty{width:84px;aspect-ratio:3/4;object-fit:cover;background:#dfe4ff;display:block}
 .anx b,.fo b{display:block;font-size:16px;font-weight:800;line-height:1.42;letter-spacing:-.02em;margin-top:4px;word-break:keep-all}.anx button:hover b,.fo:hover b,.fcd:hover b{color:var(--a)}
 .abt{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}.abt button,.abt a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;font-size:15.5px;font-weight:800;box-shadow:inset 0 0 0 2px var(--k);color:var(--k);text-decoration:none}.abt .xx{background:var(--k);color:#fff}
-.phs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;margin:0}.phs img{flex:0 0 100%;width:100%;aspect-ratio:16/9;height:auto;object-fit:cover;scroll-snap-align:start;display:block}.phs.m img{flex-basis:88%;width:88%}.phc{display:block;font-size:12.5px;line-height:1.5;margin:6px 0 18px;color:var(--m)}.phc a{color:inherit}
+.phs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;margin:0}.phs img{flex:0 0 100%;width:100%;aspect-ratio:16/9;height:auto;object-fit:cover;scroll-snap-align:start;display:block}.phs img.por{object-fit:scale-down;aspect-ratio:auto;max-height:min(62vh,560px);background:#f1f0ec}.phs.m img.por{aspect-ratio:16/9}.phs.m img{flex-basis:88%;width:88%}.phc{display:block;font-size:12.5px;line-height:1.5;margin:6px 0 18px;color:var(--m)}.phc a{color:inherit}
 .fea{background:#fff;margin-top:44px;border-top:2px solid var(--k);border-bottom:2px solid var(--k)}.fei{max-width:1360px;margin:0 auto;padding:44px var(--px) 48px}
 .srs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}.srs em{font-style:normal;color:var(--a);margin-left:4px}
 .fgr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 24px}.fcd{display:flex;flex-direction:column;text-align:left;min-width:0}.fcd.ld{grid-column:span 2;grid-row:span 2}
@@ -402,7 +402,7 @@ const calOf=o=>{if(!o.dy)return o;const k=days(o),i=k.includes(5)?5:k.find(i=>wD
 /* 공연·전시 사진(data/photos.json). 이용 조건이 확인된 것만 들어 있고, 출처를 반드시 함께 적는다 */
 let PH={};
 const phc=L=>[...new Map(L.map(x=>[x.cr,x])).values()].map(x=>`<span class="phc">사진 ${x.u?`<a href="${pesc(x.u)}" target="_blank" rel="noopener">${pesc(x.cr)}</a>`:pesc(x.cr)}</span>`).join('');
-const phs=id=>{const L=PH[id]||[];return L.length?`<div class="phb"><div class="phs${L.length>1?' m':''}"${L.length>1?` tabindex="0" role="group" aria-label="사진 ${L.length}장, 옆으로 넘겨 보기"`:''}>${L.map(x=>`<img src="${pesc(x.f)}" alt="" decoding="async">`).join('')}</div>${phc(L)}</div>`:''};
+const phs=id=>{const L=PH[id]||[];return L.length?`<div class="phb"><div class="phs${L.length>1?' m':''}"${L.length>1?` tabindex="0" role="group" aria-label="사진 ${L.length}장, 옆으로 넘겨 보기"`:''}>${L.map(x=>`<img src="${pesc(x.f)}" alt=""${/^포스터/.test(x.cr)||L.length<2&&x.h>x.w?' class="por"':''} decoding="async">`).join('')}</div>${phc(L)}</div>`:''};
 /* 상세 패널: 어느 목록에서 눌러도 같은 화면 */
 const pn=document.createElement('aside');pn.id='pn';pn.setAttribute('role','dialog');pn.setAttribute('aria-modal','true');document.body.append(pn);
 const sh=document.createElement('div');sh.id='shade';document.body.append(sh);let last;
