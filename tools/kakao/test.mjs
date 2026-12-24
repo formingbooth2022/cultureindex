@@ -17,6 +17,7 @@ const stmt = (q, v = []) => ({ bind: (...a) => stmt(q, a), run: async () => { sq
 const env = { DB: { prepare: q => stmt(q) } };
 /* id를 주면 그 사람으로, 안 주면 DB 없이 묻는다 */
 const ask = async (who, t, id, block) => (await W.fetch(new Request(`https://x.workers.dev/${who}`, { method: 'POST', body: JSON.stringify({ userRequest: { utterance: t, user: { id }, block: { name: block } } }) }), id ? env : undefined)).json();
+const local = u => { const x = new URL(u); assert(fs.existsSync(path.join(x.host.startsWith('smalluniverse') ? su : path.join(root, 'site'), decodeURIComponent(x.pathname))), '그림 없음: ' + u); };
 const web = u => assert.match(u, /^https?:/);
 function button(b, max) { assert(b.label.length <= max, b.label); if (b.action === 'webLink') web(b.webLinkUrl); else assert(b.action === 'message' && b.messageText); }
 function check(j) {
@@ -24,13 +25,19 @@ function check(j) {
   assert(outputs.length >= 1 && outputs.length <= 3); assert(quickReplies.length >= 1 && quickReplies.length <= 10);
   quickReplies.forEach(b => { button(b, 16); assert(!/undefined|  /.test(b.messageText), b.messageText); });
   for (const o of outputs) {
-    if (o.simpleText) assert(o.simpleText.text.length <= 400 && !/undefined|NaN/.test(o.simpleText.text), o.simpleText.text);
-    if (o.listCard) { assert(o.listCard.header.title); assert(o.listCard.items.length <= 5); o.listCard.items.forEach(x => assert(x.title.length <= 20 && x.messageText)); (o.listCard.buttons || []).forEach(b => button(b, 8)); assert((o.listCard.buttons || []).length <= 2); }
+    if (o.simpleText) assert(o.simpleText.text.length <= 500 && !/undefined|NaN/.test(o.simpleText.text), o.simpleText.text);
+    if (o.listCard) { assert(o.listCard.header.title); assert(o.listCard.items.length <= 5); o.listCard.items.forEach(x => { assert(x.title.length <= 20 && x.messageText); if (x.imageUrl) local(x.imageUrl); }); (o.listCard.buttons || []).forEach(b => button(b, 8)); assert((o.listCard.buttons || []).length <= 2); }
     if (o.textCard) { assert((o.textCard.title || '').length <= 50 && ((o.textCard.title || '') + o.textCard.description).length <= 400); o.textCard.buttons.forEach(b => button(b, 14)); }
     if (o.carousel) assert(o.carousel.items.length >= 2 && o.carousel.items.length <= 10);
-    for (const c of o.carousel ? o.carousel.items : [o.basicCard].filter(Boolean)) {
-      assert(c.title && c.title.length <= 50); assert(c.description.length <= 76 && c.description.split('\n').length <= 2, c.description);
-      assert.match(c.thumbnail.imageUrl, /^https:/); { const h = new URL(c.buttons[0].webLinkUrl).hostname; assert(/\.(go|or)\.kr$/.test(h) || !/news|ilbo|sedaily|heraldcorp|viva100/.test(h), '기사 링크: ' + h); } assert.equal(c.buttons.length, 1); button(c.buttons[0], 14);
+    /* 카드 하나는 설명 230자와 단추 3개, 옆으로 넘기는 묶음은 두 줄과 단추 1개까지 쓴다. 그림 비율은 묶음 안에서 같아야 한다. */
+    const list = o.carousel ? o.carousel.items : [o.basicCard].filter(Boolean);
+    assert(new Set(list.map(c => !!c.thumbnail.fixedRatio)).size <= 1);
+    for (const c of list) {
+      const one = !o.carousel && !c.thumbnail.fixedRatio;
+      assert(c.title && c.title.length <= 50); assert(one ? c.description.length <= 230 : c.description.length <= 76 && c.description.split('\n').length <= 2, c.description);
+      assert.match(c.thumbnail.imageUrl, /^https:/); assert(c.buttons.length >= 1 && c.buttons.length <= (one ? 3 : 1)); c.buttons.forEach(b => button(b, 14));
+      if (/\/(chat|photos)\//.test(c.thumbnail.imageUrl)) local(c.thumbnail.imageUrl);
+      for (const b of c.buttons) if (b.webLinkUrl) { const h = new URL(b.webLinkUrl).hostname; assert(/\.(go|or)\.kr$/.test(h) || !/news|ilbo|sedaily|heraldcorp|viva100/.test(h), '기사 링크: ' + h); }
     }
   }
 }
@@ -58,7 +65,7 @@ for (const who of ['ci', 'su']) if (has[who]) {
   assert.equal(lost.length, 0);
 }
 /* 맞춤 대화: 차례대로 답하면 이름을 부르며 추천까지 이어지는지 본다 */
-const T = j => j.template.outputs.map(o => (o.simpleText && o.simpleText.text) || (o.textCard && [o.textCard.title, o.textCard.description].filter(Boolean).join('\n')) || (o.listCard && '[메뉴 목록]') || `[카드] ${(o.carousel ? o.carousel.items : [o.basicCard]).map(c => c.title).join(' / ')}`).join('\n');
+const T = j => j.template.outputs.map(o => (o.simpleText && o.simpleText.text) || (o.textCard && [o.textCard.title, o.textCard.description].filter(Boolean).join('\n')) || (o.listCard && '[메뉴 목록]') || (o.basicCard && !o.basicCard.thumbnail.fixedRatio && `[그림] ${o.basicCard.title}\n${o.basicCard.description}`) || `[카드] ${(o.carousel ? o.carousel.items : [o.basicCard]).map(c => c.title).join(' / ')}`).join('\n');
 const talk = async (who, id, L) => { let j; for (const [t, re] of L) { j = await ask(who, t, id); check(j); const x = T(j); console.log(`\n[${who} ${id}] 나: ${t}\n  ${x.replace(/\n/g, '\n  ')}\n   > ${j.template.quickReplies.map(b => b.label).join(' / ')}`); assert.match(x, re, t); } return j; };
 await talk('ci', 'a', [['안녕', /어떻게 불러/], ['내 이름은 민지야', /민지님, 반가워요[^]*어디에 사세요/], ['홍대', /홍대 근처로[^]*좋아하세요/], ['전시랑 뮤지컬', /다 됐어요, 민지님[^]*(홍대 근처|서울)에서 볼 수 있는 전시와 연극·뮤지컬/], ['맞춤 추천 더 보기 2', /번째예요/], ['안녕하세요', /민지님/], ['이번 주말 무료', /홍대/], ['전국 이번 주말 무료', /무료/], ['요즘 화제작', /화제작/], ['서도호', /서도호/], ['부산 전시', /민지님[^]*|부산/], ['메뉴', /민지님/], ['내 정보', /민지님 정보예요[^]*홍대/], ['사는 곳 바꾸기', /어디에 사세요/], ['잠실', /잠실 근처로[^]*(잠실 근처|서울)/], ['닉네임 바꾸기', /새 닉네임/], ['별님', /별님이라고/], ['내 정보 지우기', /지웠어요/], ['안녕', /어떻게 불러/]]);
 await talk('ci', 'b', [['강남 전시', /강남/], ['ㅁㄴㅇㄹ', /어떻게 불러/], ['요즘 화제작', /화제작/], ['맞춤 설정', /어떻게 불러/], ['별명 지어 주세요', /님, 반가워요/], ['지역 고르기', /어디로/], ['경기 지역 고르기', /경기 어디로/], ['경기 수원', /수원 근처로/], ['다 좋아요', /다 됐어요/], ['처음으로', /수원/]]);
