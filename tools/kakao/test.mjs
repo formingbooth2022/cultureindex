@@ -30,7 +30,7 @@ function check(j) {
     if (o.carousel) assert(o.carousel.items.length >= 2 && o.carousel.items.length <= 10);
     for (const c of o.carousel ? o.carousel.items : [o.basicCard].filter(Boolean)) {
       assert(c.title && c.title.length <= 50); assert(c.description.length <= 76 && c.description.split('\n').length <= 2, c.description);
-      assert.match(c.thumbnail.imageUrl, /^https:/); assert.equal(c.buttons.length, 1); button(c.buttons[0], 14);
+      assert.match(c.thumbnail.imageUrl, /^https:/); { const h = new URL(c.buttons[0].webLinkUrl).hostname; assert(/\.(go|or)\.kr$/.test(h) || !/news|ilbo|sedaily|heraldcorp|viva100/.test(h), '기사 링크: ' + h); } assert.equal(c.buttons.length, 1); button(c.buttons[0], 14);
     }
   }
 }
@@ -51,7 +51,7 @@ for (const who of ['ci', 'su']) if (has[who]) {
   const seen = new Set(['처음으로']); let step = ['처음으로'], n = 0; const empty = [], lost = [];
   for (let d = 0; d < 5 && n < 600; d++) {
     const next = [];
-    for (const t of step) { if (n++ >= 600) break; const j = await ask(who, t); check(j); const x = JSON.stringify(j.template.outputs); if (/딱 맞는 곳은 없어요|아직 찾지 못했어요/.test(x)) empty.push(t); if (/못 알아들었어요|불러오지 못했어요/.test(x)) lost.push(t); for (const m of moves(j)) if (!seen.has(m)) { seen.add(m); next.push(m); } }
+    for (const t of step) { if (n++ >= 600) break; const j = await ask(who, t); check(j); const x = JSON.stringify(j.template.outputs); if (/아직 못 찾았어요/.test(x)) empty.push(t); if (/이해하지 못해요|불러오지 못했어요/.test(x)) lost.push(t); for (const m of moves(j)) if (!seen.has(m)) { seen.add(m); next.push(m); } }
     step = next;
   }
   console.log(`\n[${who}] 단추 ${Math.min(n, 600)}개를 따라가 봄. 결과 없음 ${empty.length}개, 못 알아들음 ${lost.length}개`, empty.slice(0, 12), lost.slice(0, 12));
@@ -60,17 +60,17 @@ for (const who of ['ci', 'su']) if (has[who]) {
 /* 맞춤 대화: 차례대로 답하면 이름을 부르며 추천까지 이어지는지 본다 */
 const T = j => j.template.outputs.map(o => (o.simpleText && o.simpleText.text) || (o.textCard && [o.textCard.title, o.textCard.description].filter(Boolean).join('\n')) || (o.listCard && '[메뉴 목록]') || `[카드] ${(o.carousel ? o.carousel.items : [o.basicCard]).map(c => c.title).join(' / ')}`).join('\n');
 const talk = async (who, id, L) => { let j; for (const [t, re] of L) { j = await ask(who, t, id); check(j); const x = T(j); console.log(`\n[${who} ${id}] 나: ${t}\n  ${x.replace(/\n/g, '\n  ')}\n   > ${j.template.quickReplies.map(b => b.label).join(' / ')}`); assert.match(x, re, t); } return j; };
-await talk('ci', 'a', [['안녕', /뭐라고 불러/], ['내 이름은 민지야', /민지님, 반가워요[^]*어디 사세요/], ['홍대', /홍대, 기억[^]*끌리세요/], ['전시랑 뮤지컬', /민지님, 전시, 연극·뮤지컬[^]*🔎 (홍대 근처|서울)/], ['맞춤 추천 더 보기 2', /민지님, 더 가져왔어요/], ['안녕하세요', /민지님/], ['이번 주말 무료', /홍대/], ['전국 이번 주말 무료', /무료/], ['요즘 화제작', /화제작/], ['서도호', /서도호/], ['부산 전시', /민지님[^]*|부산/], ['메뉴', /민지님/], ['내 정보', /민지님에 대해[^]*홍대/], ['사는 곳 바꾸기', /어디 사세요/], ['잠실', /잠실, 기억[^]*🔎 (잠실 근처|서울)/], ['닉네임 바꾸기', /새 닉네임/], ['별님', /별님, 이제/], ['내 정보 지우기', /지웠어요/], ['안녕', /뭐라고 불러/]]);
-await talk('ci', 'b', [['강남 전시', /강남/], ['ㅁㄴㅇㄹ', /뭐라고 불러/], ['요즘 화제작', /화제작/], ['맞춤 설정', /뭐라고 불러/], ['별명 지어 주세요', /님, 반가워요/], ['지역 고르기', /어느 지역/], ['경기 지역 고르기', /경기 어느/], ['경기 수원', /기억/], ['다 좋아요', /골고루/], ['처음으로', /수원/]]);
-await talk('ci', 'c', [['안녕', /뭐라고/], ['그냥 둘러볼게요', /둘러보세요/], ['안녕', /안녕하세요/], ['예매는 어떻게 하나요?', /예매처/]]);
-await talk('ci', 'd', [['안녕', /뭐라고/], ['이거 누가 만든 거예요?', /12자까지/], ['건너뛰기', /이름 없이/], ['건너뛰기', /전국에서/], ['다 좋아요', /골고루/], ['이번 주말', /주말/]]);
-await talk('su', 'a', [['안녕', /뭐라고 불러/], ['서준맘', /서준맘님, 반가워요/], ['잠실', /몇 살/], ['5세', /5세, 한창[^]*끌리세요/], ['체험이랑 공연', /서준맘님[^]*🔎 (잠실 근처|서울) · 5세/], ['이번 주말', /5세/], ['모든 나이 이번 주말', /이번 주말/], ['겨울 놀이터', /겨울 놀이터/], ['아이 나이 바꾸기', /몇 살/], ['초등학생', /초등학생/], ['내 정보', /초등학생/]]);
+await talk('ci', 'a', [['안녕', /어떻게 불러/], ['내 이름은 민지야', /민지님, 반가워요[^]*어디에 사세요/], ['홍대', /홍대 근처로[^]*좋아하세요/], ['전시랑 뮤지컬', /다 됐어요, 민지님[^]*(홍대 근처|서울)에서 볼 수 있는 전시와 연극·뮤지컬/], ['맞춤 추천 더 보기 2', /번째예요/], ['안녕하세요', /민지님/], ['이번 주말 무료', /홍대/], ['전국 이번 주말 무료', /무료/], ['요즘 화제작', /화제작/], ['서도호', /서도호/], ['부산 전시', /민지님[^]*|부산/], ['메뉴', /민지님/], ['내 정보', /민지님 정보예요[^]*홍대/], ['사는 곳 바꾸기', /어디에 사세요/], ['잠실', /잠실 근처로[^]*(잠실 근처|서울)/], ['닉네임 바꾸기', /새 닉네임/], ['별님', /별님이라고/], ['내 정보 지우기', /지웠어요/], ['안녕', /어떻게 불러/]]);
+await talk('ci', 'b', [['강남 전시', /강남/], ['ㅁㄴㅇㄹ', /어떻게 불러/], ['요즘 화제작', /화제작/], ['맞춤 설정', /어떻게 불러/], ['별명 지어 주세요', /님, 반가워요/], ['지역 고르기', /어디로/], ['경기 지역 고르기', /경기 어디로/], ['경기 수원', /수원 근처로/], ['다 좋아요', /다 됐어요/], ['처음으로', /수원/]]);
+await talk('ci', 'c', [['안녕', /어떻게 불러/], ['그냥 둘러볼게요', /둘러보세요/], ['안녕', /안녕하세요/], ['예매는 어떻게 하나요?', /예매처/]]);
+await talk('ci', 'd', [['안녕', /어떻게 불러/], ['이거 누가 만든 거예요?', /12자 안으로/], ['건너뛰기', /바로 시작/], ['건너뛰기', /전국에서/], ['다 좋아요', /다 됐어요/], ['이번 주말', /주말/]]);
+await talk('su', 'a', [['안녕', /어떻게 불러/], ['서준맘', /서준맘님, 반가워요/], ['잠실', /몇 살/], ['5세', /5세에 맞춰[^]*좋아하세요/], ['체험이랑 공연', /서준맘님[^]*(잠실 근처|서울)에서 5세 아이와 갈 수 있는/], ['이번 주말', /5세/], ['모든 나이 이번 주말', /이번 주말/], ['겨울 놀이터', /겨울 놀이터/], ['아이 나이 바꾸기', /몇 살/], ['초등학생', /초등학생/], ['내 정보', /초등학생/]]);
 assert.equal(sql.prepare('SELECT count(*) n FROM friend').get().n, 5);
 for (const x of ['홍대', '용산', '강남', '잠실', '성수', '대학로', '여의도', '광화문', '이태원', '압구정', '신촌', '건대', '명동', '합정', '강남역', '홍대입구']) { const j = await ask('ci', x + ' 전시'); check(j); assert.match(T(j), new RegExp(x.replace(/(입구|역)$/, '')), x + T(j)); }
 /* 정보를 알려 준 사람도 단추만 눌러 막히지 않는지 본다 */
 for (const [who, id] of [['ci', 'b'], ['su', 'a']]) {
   const seen = new Set(['맞춤 추천', '메뉴']); let step = [...seen], n = 0; const bad = [];
-  for (let d = 0; d < 4 && n < 300; d++) { const next = []; for (const t of step) { if (n++ >= 300) break; const j = await ask(who, t, id); check(j); if (/딱 맞는 곳은 없어요|못 알아들었어요|불러오지 못했어요/.test(T(j))) bad.push(t); for (const m of moves(j)) if (!seen.has(m) && !/바꾸기|지우기|맞춤 설정/.test(m)) { seen.add(m); next.push(m); } } step = next; }
+  for (let d = 0; d < 4 && n < 300; d++) { const next = []; for (const t of step) { if (n++ >= 300) break; const j = await ask(who, t, id); check(j); if (/아직 못 찾았어요|이해하지 못해요|불러오지 못했어요/.test(T(j))) bad.push(t); for (const m of moves(j)) if (!seen.has(m) && !/바꾸기|지우기|맞춤 설정/.test(m)) { seen.add(m); next.push(m); } } step = next; }
   console.log(`[${who}] 맞춤 대화 단추 ${n}개, 막힌 답 ${bad.length}개`, bad.slice(0, 8)); assert.equal(bad.filter(t => !/처음으로/.test(t)).length, 0);
 }
 console.log('규격 확인을 모두 통과했습니다.');
