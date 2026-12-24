@@ -33,7 +33,7 @@ function mlSend_(to, subject, html) {
   MailApp.sendEmail({ to: to, subject: subject, htmlBody: html, name: ML[SITE].name, replyTo: ML[SITE].mail });
 }
 
-/* ---------- 지역 판별 (누리집 index.html과 같은 규칙. 누리집을 고치면 여기도 고친다) ---------- */
+/* ---------- 지역 판별 (홈페이지 index.html과 같은 규칙. 홈페이지를 고치면 여기도 고친다) ---------- */
 var MEGU=['동대문','서대문','영등포','강남','강동','강북','강서','관악','광진','구로','금천','노원','도봉','동작','마포','서초','성동','성북','송파','양천','용산','은평','종로','중랑','중구'];
 var MEVGU=[[/예술의전당/,'서초'],[/세종문화회관|성균소극장|북촌창우극장|경복궁아트홀|대학로|혜화|아르코|마로니에/,'종로'],[/국립극장|남산국악당|명동|정동|서울시청|덕수궁/,'중구'],[/꿈의숲아트센터/,'강북'],[/어린이대공원|능동|나루아트센터|유니버설아트센터/,'광진'],[/롯데월드|샤롯데|올림픽공원|잠실/,'송파'],[/국립중앙박물관|블루스퀘어|한남/,'용산'],[/홍대|합정|상암|망원/,'마포'],[/광림아트센터|건설회관|코엑스|삼성동|선릉/,'강남'],[/서울라이티움|서울숲|성수/,'성동'],[/영산아트홀|여의도|문래/,'영등포'],[/마곡|LG아트센터 서울/,'강서'],[/천호/,'강동'],[/신림/,'관악'],[/노원|상계/,'노원'],
 [/링크아트센터|링크더스페이스|나인진홀|봄날아트홀|스케치홀|서연아트홀|유니플렉스|여행자극장|설렘아트홀|서울연극창작센터|레드루즈|라온씨어터|씨어터조이|도토리씨어터|아트포레스트|시윤아트홀|지즐소극장|예스24 ?스테이지|티오엠|예술가의 집|인사아트|아라아트|노화랑|국립현대미술관 서울|국립고궁박물관|서울공예박물관|구름아래소극장|브이씨어터|업스테이지|제이원 씨어터|더 씨어터|한바탕 소극장|동숭|R&J씨어터|씨어터 쿰|소극장 창덕궁|JCC 아트센터|드림아트센터|자유극장|아트원씨어터|대학로|두산아트센터|플러스씨어터|자유소극장|학전|굿씨어터|해오름|열린극장|소극장 혜화당/,'종로'],
@@ -116,7 +116,7 @@ function doGet(e) {
   else if (p.a === 'preview') {
     var row = ['', SITE, mlRegClean_(p.reg), String(p.i || ''), '구독', 'PREVIEW', '', '', '', 0], M = mlMake_(row, mlWeek_(SITE));
     return HtmlService.createHtmlOutput(M.html).setTitle(M.subject);
-  } else o = { title: '주간 맞춤 메일', msg: '메일 신청은 누리집에서 받습니다.' };
+  } else o = { title: '주간 맞춤 메일', msg: '메일은 홈페이지에서 신청하실 수 있습니다.' };
   if (p.j) return mlJson_(o);
   var s = ML[SITE];
   return HtmlService.createHtmlOutput('<div style="max-width:520px;margin:12vh auto;padding:0 20px;font-family:sans-serif;line-height:1.7;color:#171717"><p style="font-weight:900;font-size:20px;color:' + s.color + '">' + s.name + '</p><h1 style="font-size:26px;margin:8px 0 12px">' + o.title + '</h1><p>' + o.msg + '</p><p><a target="_top" href="' + s.site + '" style="color:' + s.color + ';font-weight:800">' + s.name + ' 바로가기 →</a></p></div>')
@@ -126,7 +126,7 @@ function subscribe_(p) {
   if (p.hp) return { ok: true, msg: '확인 메일을 보냈습니다.' };   // 봇 차단용 빈 칸
   var email = String(p.email || '').trim().toLowerCase(), m = SITE;
   if (!/^[a-z0-9][^\s@,;<>"']*@[^\s@,;<>"']+\.[^\s@,;<>"']{2,}$/.test(email) || email.length > 120) return { ok: false, msg: '이메일 주소를 다시 확인해 주세요.' };
-  if (String(p.agree) !== '1') return { ok: false, msg: '개인정보 수집·이용과 메일 수신에 동의해야 신청할 수 있습니다.' };
+  if (String(p.agree) !== '1') return { ok: false, msg: '메일을 보내 드리려면 동의가 필요합니다. 동의 칸을 눌러 주세요.' };
   var reg = mlRegClean_(p.reg), ints = mlInts_(m, p.i).join(',');
   return mlLocked_(function () {
     var sh = subSheet_(), rows = subRows_(), row = -1, tok = Utilities.getUuid().replace(/-/g, ''), now = mlNow_();
@@ -144,20 +144,20 @@ function subscribe_(p) {
 }
 function confirm_(t) {
   return mlLocked_(function () {
-    var f = findTok_(t); if (!f) return { title: '링크가 맞지 않습니다', msg: '이미 처리됐거나 오래된 링크입니다. 누리집에서 다시 신청해 주세요.' };
+    var f = findTok_(t); if (!f) return { title: '지금은 쓸 수 없는 링크입니다', msg: '이미 처리됐거나 오래된 링크입니다. 홈페이지에서 다시 신청하실 수 있습니다.' };
     if (f.r[4] !== '구독') { subSheet_().getRange(f.i + 2, 5).setValue('구독'); subSheet_().getRange(f.i + 2, 8).setValue(mlNow_()); }
-    return { m: SITE, title: '구독을 시작했습니다', msg: '매주 목요일 아침 8시에 <b>' + mlEsc_(mlRegName_(f.r[2]) + ' · ' + interestLabel_(SITE, f.r[3])) + '</b> 소식을 골라 보내 드립니다. 메일 맨 아래에서 언제든 조건을 바꾸거나 수신을 거부할 수 있습니다.' };
+    return { m: SITE, title: '구독을 시작했습니다', msg: '매주 목요일 아침 8시에 <b>' + mlEsc_(mlRegName_(f.r[2]) + ' · ' + interestLabel_(SITE, f.r[3])) + '</b> 소식을 골라 보내 드립니다. 메일 맨 아래에서 언제든 조건을 바꾸거나 그만 받으실 수 있습니다.' };
   });
 }
 function unsub_(t) {
   return mlLocked_(function () {
-    var f = findTok_(t); if (!f) return { title: '이미 수신을 거부했습니다', msg: '더는 메일을 보내지 않습니다.' };
+    var f = findTok_(t); if (!f) return { title: '이미 구독을 해지하셨습니다', msg: '앞으로 메일을 보내 드리지 않습니다.' };
     subSheet_().deleteRow(f.i + 2);   // 수신거부 즉시 이메일·설정을 지운다
-    return { m: SITE, title: '수신을 거부했습니다', msg: '이메일 주소와 조건을 바로 지웠습니다. 그동안 읽어 주셔서 고맙습니다.' };
+    return { m: SITE, title: '구독을 해지했습니다', msg: '이메일 주소와 고르신 조건을 모두 지웠습니다. 그동안 읽어 주셔서 고맙습니다.' };
   });
 }
 function mlLinks_(m, reg, ints, tok) {
-  var s = ML[m], ok = s.site + '/mail/ok.html', a = mlInts_(m, ints);   // 구글 다중 로그인 오류를 피하려고 누리집 페이지를 거친다
+  var s = ML[m], ok = s.site + '/mail/ok.html', a = mlInts_(m, ints);   // 구글 다중 로그인 오류를 피하려고 홈페이지 페이지를 거친다
   var q = '?reg=' + encodeURIComponent(reg) + (m === 'su' ? '&age=' + encodeURIComponent(a[0] || '') : '&g=' + encodeURIComponent(a.join(',')));
   return { unsub: ok + '?a=unsub&t=' + tok, confirm: ok + '?a=confirm&t=' + tok, setting: s.site + '/' + q + '#mail', site: s.site + '/' + q };
 }
@@ -166,7 +166,7 @@ function sendNote_(email, reg, ints, tok, changed) {
   var h = changed
     ? '<div style="font-size:24px;font-weight:900;line-height:1.35">메일 조건을 바꿨습니다</div><p style="font-size:16px;line-height:1.8">새 조건: ' + cond + '<br>다음 목요일 메일부터 이 조건으로 보내 드립니다.</p>'
     : '<div style="font-size:24px;font-weight:900;line-height:1.35">버튼을 누르면 구독이 시작됩니다</div><p style="font-size:16px;line-height:1.8">신청한 조건: ' + cond + '<br>매주 목요일 아침 8시에 이번 주말 소식을 골라 보내 드립니다.</p>' + vBtn_(L.confirm, '구독 확인하기', s.color)
-      + '<p style="font-size:13px;line-height:1.7;color:#777">직접 신청하지 않았다면 이 메일을 지우면 됩니다. 버튼을 누르지 않으면 메일을 보내지 않습니다.</p>';
+      + '<p style="font-size:13px;line-height:1.7;color:#777">직접 신청하지 않으셨다면 이 메일은 무시하셔도 됩니다. 버튼을 누르지 않으시면 메일을 보내 드리지 않습니다.</p>';
   mlSend_(email, '[' + s.name + '] ' + (changed ? '맞춤 메일 조건을 바꿨습니다' : '주간 맞춤 메일 구독을 확인해 주세요'), vShell_(vRow_(h, 30), changed ? L : null));
 }
 
@@ -192,10 +192,32 @@ function mlWeek_(m) {
   items.forEach(function (it) {
     var k = mlId_(it.id), e = ev[k], ph = (photos[k] || []).filter(function (p) { return p.w >= 480; })[0];
     if (ph) { it.ph = s.site + '/' + ph.f; it.cr = String(ph.cr || ''); }
-    if (e) { it.pick = true; it.txt = mlPara_(e.b, 2); it.why = String(e.why || ''); if (!it.img && e.img) it.img = s.site + '/' + e.img; }
+    if (e) { it.pick = true; it.txt = polite(mlPara_(e.b, 2)); it.why = polite(e.why); if (!it.img && e.img) it.img = s.site + '/' + e.img; }
   });
   var feed = (mlTry_(D + 'feed.json', {}).items || []).filter(function (x) { return x.img && (!x.at || x.at <= mlNow_()); });
   return { no: pick.no, date: sat, late: late, items: mlDedup_(items), feed: feed, notes: mlTry_(D + 'mail_notes.json', {}) };
+}
+function vApply_(s) { return String(s).replace(/\d{4}-(\d{1,2})-(\d{1,2})/g, function (_, a, b) { return +a + '월 ' + +b + '일'; }); }
+function polite(s){
+ var ADJ=/(다르|크|바쁘|하|쁘|프|빠르|이르|흐르|느리|비싸|싸|아니|시|되)$/,NI=/(놀이|어린이|아이|나들이|차이|사이|종이|높이|길이|이야기|먹이|맞이)$/;
+ function end(w){
+  var c=w.charCodeAt(w.length-1)-44032,j=c%28,h=w.slice(0,-1);
+  if(c<0||c>11171)return w+'입니다';
+  if(/아니$/.test(w))return h+'닙니다';
+  if(/(니|마|보|바)$/.test(w))return w+'다';
+  if(/(확인|문의)한$/.test(w))return h+'해 주세요';
+  if(/챙긴$/.test(w))return h+'겨 주세요';
+  if(j==4)return /[는]$/.test(w)&&w.length>1?h+'습니다':h+String.fromCharCode(44032+c+13)+'니다';
+  if(j==8)return h+String.fromCharCode(44032+c+9)+'니다';
+  if(j)return w+'습니다';
+  if(NI.test(w))return w+'입니다';
+  if(/이$/.test(w))return h+'입니다';
+  if(ADJ.test(w)&&!/(행사|역사|전시|다시|동시|도시)$/.test(w))return h+String.fromCharCode(44032+c+17)+'니다';
+  return w+'입니다';
+ }
+ return String(s==null?'':s).split(/("[^"]*"|“[^”]*”|‘[^’]*’|'[^']*'|〈[^〉]*〉|《[^》]*》|<[^>]*>)/).map(function(x,i){
+  return i%2?x:x.replace(/^(이)?다(?=[.!](?:\s|$)|$)/,i?'입니다':'$&').replace(/([가-힣A-Za-z0-9%㎡]+)다(?=[.!](?:\s|$)|$)/g,function(_,w){return end(w)}).replace(/누리집이(?=\s)/g,'홈페이지가').replace(/누리집은/g,'홈페이지는').replace(/누리집을/g,'홈페이지를').replace(/누리집으로/g,'홈페이지로').replace(/누리집/g,'홈페이지');
+ }).join('');
 }
 function mlPara_(b, n) {   // 이번 호 소개글에서 앞 문장만
   var t = String(b || '').split(/<br\s*\/?>/)[0].replace(/<[^>]+>/g, '').trim(), a = t.match(/[^.]+(?:\.(?!\s|$)[^.]*)*\.(?=\s|$)/g);
@@ -290,7 +312,7 @@ function vOn_(x, d) {   // 그날 여는지, 몇 시인지. 요일별 자료가 
 function vFoot_(L) {
   var s = ML[SITE], a = 'color:#666;text-decoration:underline';
   return '<tr><td style="background:#fff;padding:30px 26px 34px;' + VF + 'font-size:12.5px;line-height:1.8;color:#777"><div style="border-top:1px solid #ddd;padding-top:16px">'
-    + (L ? '누리집에서 신청하고 확인 버튼을 누른 분께만 보냅니다. 일정과 가격은 바뀔 수 있으니 가기 전에 공식 안내를 확인해 주세요.<br><a href="' + mlEsc_(L.setting) + '" style="' + a + '">조건 바꾸기</a> &nbsp; <a href="' + mlEsc_(L.unsub) + '" style="' + a + '">수신거부</a><br>' : '')
+    + (L ? '홈페이지에서 신청하고 확인 버튼을 누른 분께만 보냅니다. 일정과 가격은 바뀔 수 있으니 가기 전에 공식 안내를 확인해 주세요.<br><a href="' + mlEsc_(L.setting) + '" style="' + a + '">조건 바꾸기</a> &nbsp; <a href="' + mlEsc_(L.unsub) + '" style="' + a + '">수신거부</a><br>' : '')
     + s.name + ' · 발행처 ' + ML_PUB + ' · 인터넷신문 등록 준비 중<br>문의 <a href="mailto:' + s.mail + '" style="' + a + '">' + s.mail + '</a></div></td></tr>';
 }
 function vShell_(rows, L, pre, band) {
@@ -341,7 +363,7 @@ function mlMake_(sub, wk) {
     h += vRow_('<a href="' + c.u + '">' + (/^posters\//.test(cov.img) ? vCrop_(c.img, 588, 520, true) : vWide_(c.img)) + '</a><div style="padding-top:16px"><a href="' + c.u + '" style="font-size:25px;line-height:1.35;font-weight:900;letter-spacing:-.8px;color:#171717;text-decoration:none">' + c.t + '</a></div><div style="font-size:16px;line-height:1.8;color:#333;margin-top:10px">' + c.d + '</div>' + vBtn_(c.u, '커버스토리 읽기', '#171717'), 26);
   }
   if (hero) h += vRow_(vHead_(mlEsc_(sub[2] ? reg + '에서 먼저 볼 ' : '먼저 볼 ') + (m === 'su' ? '곳' : '한 편'), C) + '<div style="padding-top:16px">' + big(hero) + '</div>', 44);
-  else h += vRow_(vHead_(mlEsc_(reg) + ' 소식은 다음 주에', C) + '<div style="font-size:16px;line-height:1.8;margin-top:10px">이번 주에는 고른 조건에 맞는 곳을 찾지 못했습니다. 다른 지역의 추천을 대신 보내 드립니다. <a href="' + mlEsc_(links.setting) + '" style="color:' + C + '">조건 바꾸기</a></div>', 44);
+  else h += vRow_(vHead_(mlEsc_(reg) + ' 소식은 다음 주에', C) + '<div style="font-size:16px;line-height:1.8;margin-top:10px">이번 주에는 고르신 조건에 꼭 맞는 소식이 없어, 다른 지역의 추천을 대신 보내 드립니다. <a href="' + mlEsc_(links.setting) + '" style="color:' + C + '">조건 바꾸기</a></div>', 44);
   if (more.length) h += vRow_(vHead_('함께 볼 ' + (m === 'su' ? '곳' : '공연과 전시'), C) + more.map(function (x) {
     return side(x, 104, 140, link(x, 17) + (line(x) ? '<div style="font-size:14.5px;line-height:1.6;font-weight:700;color:' + (x.rk === 1 ? RED : '#333') + ';margin-top:5px">' + mlEsc_(line(x)) + '</div>' : '') + '<div style="font-size:13px;line-height:1.7;color:#666;margin-top:5px">' + info(x) + '</div>', 'border-bottom:1px solid #e6e4de');
   }).join(''), 44);
@@ -357,7 +379,7 @@ function mlMake_(sub, wk) {
   if (cal) h += vRow_(vHead_('날짜별로 고르기', C) + cal, 44);
 
   if (ap.length) h += vRow_(vHead_('지금 신청 받는 프로그램', C) + ap.sort(function (a, b) { return (b.sd >= mlToday_()) - (a.sd >= mlToday_()) || vDays_(a) - vDays_(b); }).slice(0, 5).map(function (x) {
-    return '<div style="padding:14px 0;border-bottom:1px solid #e6e4de">' + link(x, 16.5) + '<div style="font-size:13.5px;line-height:1.7;color:#666;margin-top:4px">' + mlEsc_(vPlace_(x)) + '<br><b style="color:' + C + '">신청 ' + mlEsc_(x.apply) + '</b></div></div>';
+    return '<div style="padding:14px 0;border-bottom:1px solid #e6e4de">' + link(x, 16.5) + '<div style="font-size:13.5px;line-height:1.7;color:#666;margin-top:4px">' + mlEsc_(vPlace_(x)) + '<br><b style="color:' + C + '">신청 ' + mlEsc_(vApply_(x.apply)) + '</b></div></div>';
   }).join(''), 44);
 
   // 이번 호 추천(전국): 소개글과 사진이 있는 이번 호 추천 가운데 위에 나오지 않은 것
@@ -382,7 +404,7 @@ function weeklyMail() {
   mlLocked_(function () { var sh = subSheet_(), rows = subRows_(), lim = Date.now() - 30 * 864e5; for (var i = rows.length - 1; i >= 0; i--) if (rows[i][4] === '대기' && rows[i][6] && mlTime_(rows[i][6]) < lim) sh.deleteRow(i + 2); });
   var P = PropertiesService.getScriptProperties(), start = Date.now(), sent = 0, skip = 0, fail = 0, later = '', wk;
   try { wk = mlWeek_(SITE); } catch (e) {
-    var n = Number(P.getProperty('RETRY') || 0) + 1; P.setProperty('RETRY', String(n)); mlLog_('메일', '누리집 자료를 읽지 못함(' + n + '번째): ' + e);
+    var n = Number(P.getProperty('RETRY') || 0) + 1; P.setProperty('RETRY', String(n)); mlLog_('메일', '홈페이지 자료를 읽지 못함(' + n + '번째): ' + e);
     if (n <= 3) mlLater_(60); else { P.deleteProperty('RETRY'); MailApp.sendEmail(ML[SITE].mail, '[' + ML[SITE].name + '] 주간 메일을 보내지 못했습니다', String(e)); }
     return;
   }

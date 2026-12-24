@@ -280,7 +280,7 @@ def article_html(no, a, items=()):
         fix = '<div class="box"><h3>정정</h3>' + ''.join(f'<p>{esc(f)}</p>' for f in a['fix']) + '</div>'
     date = (a.get('at') or a.get('date') or '')[:16]
     body = f"""<main><article><p class="kick">{esc(no)} · {esc(series(a) or a.get('s'))}{' · 임시 기사' if TMP.match(a.get('t') or '') else ''}</p><h1>{esc(TMP.sub('', a.get('t') or ''))}</h1>
-<p class="dek">{esc(a.get('d'))}</p><p class="by">글 컬처 인덱스 편집부 · AI 초안, 편집부 검토 · 입력 {esc(date)}</p>
+<p class="dek">{esc(a.get('d'))}</p><p class="by">글 컬처 인덱스 편집부 · 입력 {esc(date)}</p>
 {fig}{key_box(a)}{''.join(paras)}{q_box(a)}{info}{trend_box(no, a, items)}{src}{fix}
 <div class="box"><h3>정정·반론</h3><p>사실과 다른 내용이 있으면 <a href="/pages/correction.html">정정·반론 보도 절차</a>에 따라 알려 주세요.</p></div>{next_html(no, a, items)}</article></main>"""
     return page(a.get('t') or '기사', body, a.get('d') or '', f'/news/{no}-{a["id"]}.html', a.get('img') or top, 'article')
