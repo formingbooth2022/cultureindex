@@ -205,12 +205,12 @@ def key_box(a):
     """긴 기사 앞의 세 줄 요점. 기사 JSON의 k: [[이름, 한 줄], ...]"""
     if not a.get('k'):
         return ''
-    return '<section class="k3"><h3>먼저 읽는 요점</h3><dl>' + ''.join(f'<dt>{esc(x)}</dt><dd>{esc(y)}</dd>' for x, y in a['k']) + '</dl></section>'
+    return '<section class="k3"><h3>알고 가면 더 재미있어요</h3><dl>' + ''.join(f'<dt>{esc(x)}</dt><dd>{esc(y)}</dd>' for x, y in a['k']) + '</dl></section>'
 
 
 def q_box(a):
     """기사 끝의 물음 하나. 기사 JSON의 q"""
-    return f'<aside class="qb"><small>보러 가기 전에</small><b>{esc(a["q"])}</b></aside>' if a.get('q') else ''
+    return f'<aside class="qb"><small>다녀와서 이야기해 볼까요</small><b>{esc(a["q"])}</b></aside>' if a.get('q') else ''
 
 
 def trend_box(no, a, items):
