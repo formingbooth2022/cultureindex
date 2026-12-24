@@ -21,8 +21,7 @@ function polite(s){
   return i%2?x:x.replace(/^(이)?다(?=[.!](?:\s|$)|$)/,i?'입니다':'$&').replace(/([가-힣A-Za-z0-9%㎡]+)다(?=[.!](?:\s|$)|$)/g,function(_,w){return end(w)}).replace(/누리집이(?=\s)/g,'홈페이지가').replace(/누리집은/g,'홈페이지는').replace(/누리집을/g,'홈페이지를').replace(/누리집으로/g,'홈페이지로').replace(/누리집/g,'홈페이지');
  }).join('');
 }
-// '확인 필요'처럼 담당자 메모로 읽히는 값을 안내 문장으로 바꾼다.
+// 확인을 못 했다는 말은 독자에게 내보이지 않는다. 자료에 남아 있어도 여기서 지운다(tools/doubt.py가 먼저 막는다).
 function askOf(s){
- return String(s==null?'':s).replace(/^확인 필요$/,'공식 안내에서 확인해 주세요').replace(/^확인 필요\((.+)\)$/,'$1. 자세한 내용은 공식 안내에서 확인해 주세요')
-  .replace(/([가-힣]+?)(은|는)? 확인 필요/g,function(_,w){return w+((w.charCodeAt(w.length-1)-44032)%28?'은':'는')+' 공식 안내에서 확인해 주세요'}).replace(/누리집/g,'홈페이지');
+ return String(s==null?'':s).split(' · ').map(function(x){return /확인 필요|미확인|(공지|안내|화면|예매처)(에서)? 확인$|미정$/.test(x)?'':x}).filter(Boolean).join(' · ').replace(/누리집/g,'홈페이지');
 }

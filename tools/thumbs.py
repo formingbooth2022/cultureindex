@@ -11,9 +11,11 @@ KOPIS 공연만 다룬다(다른 기관 사진은 이용 조건을 따로 확인
 import io, json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
+import doubt
 
 W = 640
 ROOT, NOS = sys.argv[1], sys.argv[2:]
+doubt.gate(f'{ROOT}/data')
 os.makedirs(f'{ROOT}/thumbs', exist_ok=True)
 
 

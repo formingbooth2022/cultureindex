@@ -20,6 +20,7 @@ import html
 import json
 import pathlib
 import re
+import doubt
 
 SITE = pathlib.Path(__file__).resolve().parent.parent / 'site' / 'data'
 COLS = ['id', 'src', 't', 'g', 'sd', 'ed', 'r', 'v', 'tm', 'p', 'pm', 'age', 'u', 'dy', 'c', 'pi']
@@ -48,7 +49,7 @@ def cell(x):
 
 
 def known(s):
-    return '' if s in ('확인 필요', '미정', '-') else s
+    return '' if s == '-' else doubt.value(s)
 
 
 def closed_days(memo, week):
@@ -106,11 +107,11 @@ def to_row(r, week):
     tm, end = known(r[9]), known(r[10])
     if r[3] == '전시' and re.fullmatch(r'\d\d:\d\d', tm) and end:
         tm = '%s~%s' % (tm, end)
-    price = r[13]
+    price = known(r[13])
     link = r[17] if r[17].startswith(('http://', 'https://')) else ''
     pic = r[15].replace('http://', 'https://') if r[15].startswith('http') else ''
-    return [r[0], r[1], html.unescape(r[2]), r[3] or '기타', r[4], r[5], region, r[8], tm, r[12],
-            int(price) if price.isdigit() else None, r[14], link, schedule(r, week), r[7], pic]
+    return [r[0], r[1], html.unescape(r[2]), r[3] or '기타', known(r[4]), known(r[5]), region, r[8].replace('(미정)', ''), tm, known(r[12]),
+            int(price) if price.isdigit() else None, known(r[14]), link, schedule(r, week), r[7], pic]
 
 
 def norm(t):

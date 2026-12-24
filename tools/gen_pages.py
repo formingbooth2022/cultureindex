@@ -9,6 +9,7 @@ site/data/*.json 을 읽어
 을 만든다. 사용: python3 tools/gen_pages.py site
 """
 import json, sys, os, html, glob, re, urllib.parse
+import doubt
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else 'site'
 SITE = 'https://cultureindex.co.kr'
@@ -289,7 +290,7 @@ def article_html(no, a, items=()):
 PAGES = {
  'ethics': ('윤리강령', '컬처 인덱스가 기사를 만들고 고치는 기준', f"""
 <p>컬처 인덱스는 전국의 공연·전시 정보를 공공데이터로 모으고, 그중 독자에게 필요한 것을 골라 기사로 전합니다. 기사를 만들 때 아래 기준을 지킵니다.</p>
-<h2>1. 확인한 사실만 씁니다</h2><ul><li>날짜·시각·가격·연령·장소는 공연예술통합전산망(KOPIS), 한국문화정보원 공공데이터, 주최 측과 공식 예매처 안내와 대조한 뒤 싣습니다.</li><li>확인하지 못한 내용은 쓰지 않거나, 확인되지 않았다고 밝힙니다.</li><li>다른 매체의 보도를 인용할 때는 매체 이름을 밝힙니다.</li></ul>
+<h2>1. 확인한 사실만 씁니다</h2><ul><li>날짜·시각·가격·연령·장소는 공연예술통합전산망(KOPIS), 한국문화정보원 공공데이터, 주최 측과 공식 예매처 안내와 대조한 뒤 싣습니다.</li><li>확인하지 못한 내용은 쓰지 않습니다.</li><li>다른 매체의 보도를 인용할 때는 매체 이름을 밝힙니다.</li></ul>
 <h2>2. 말과 반응을 지어내지 않습니다</h2><ul><li>인터뷰·소감·관객 반응은 직접 듣거나 공식 자료에 나온 것만 싣고, 출처를 밝힙니다.</li></ul>
 <h2>3. AI 사용을 숨기지 않습니다</h2><ul><li>데이터 수집과 기사 초안 작성에 AI를 씁니다. 편집부는 발행 전에 숫자·일정·출처를 원자료와 대조해 고친 뒤 싣고, 이 사실을 기사마다 표시합니다.</li></ul>
 <h2>4. 기사와 광고를 섞지 않습니다</h2><ul><li>비용을 받고 싣는 보도자료·홍보물에는 '홍보' 표시를 달아 기사와 구분합니다.</li><li>광고주나 주최 측의 요청으로 기사의 사실이나 평가를 바꾸지 않습니다.</li></ul>
@@ -339,6 +340,7 @@ def guide_redirects(root):
 
 
 def main():
+    doubt.gate(f'{ROOT}/data')
     os.makedirs(f'{ROOT}/news', exist_ok=True)
     for f in glob.glob(f'{ROOT}/news/*.html'):
         os.remove(f)
