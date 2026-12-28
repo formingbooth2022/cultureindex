@@ -74,7 +74,7 @@ def page(title, body, desc='', canonical='', img='', kind='website'):
     return f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{robots}
 <title>{html.escape(title)} | 컬처 인덱스</title><link rel="icon" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0d0e10"><meta name="description" content="{html.escape(desc)}">{can}
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:site_name" content="컬처 인덱스">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"><style>{CSS}</style><script src="/exit.js?v=1" defer></script><script src="/count.js?v=1" defer></script></head><body>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"><style>{CSS}</style><script src="/exit.js?v=1" defer></script><script src="/count.js?v=2" defer></script></head><body>
 <header class="top"><a class="wm" href="/">Culture Index<span>.</span></a><nav aria-label="주 메뉴"><a href="/#all">찾기</a><a href="/news/">기사</a><a href="/about.html">소개</a><a href="/#submit">예술가·단체</a><a href="/#iss">지난 호</a></nav></header>
 {body}
 <footer><p>{FOOT_LINKS}</p><p>컬처 인덱스 · 발행처 경험제작소 쿠키 · 인터넷신문 등록 신청 중 · 문의·제보는 <a href="/#submit">제보·보도자료 안내</a>에서</p></footer></body></html>"""
@@ -311,9 +311,9 @@ PAGES = {
 <h2>3. 보유 기간</h2><ul><li>주간 맞춤 메일 정보는 수신거부(메일 아래 링크)를 누르는 즉시 지웁니다. 확인 버튼을 누르지 않은 신청은 30일 뒤 지웁니다.</li><li>카카오톡 챗봇에 알려 주신 정보는 대화방에 '내 정보 지우기'라고 보내면 바로 지웁니다. 1년 동안 챗봇을 쓰지 않은 분의 정보도 지웁니다.</li><li>제보·요청 메일은 요청 처리가 끝난 날부터 1년 동안 보관한 뒤 지웁니다. 법령에 따로 정한 기간이 있으면 그에 따릅니다.</li></ul>
 <h2>4. 제3자 제공과 처리 위탁</h2><ul><li>회사는 이용자의 개인정보를 제3자에게 제공하지 않습니다.</li><li>메일 수신·발송과 구독자 정보 저장에는 Google(Gmail·Google 스프레드시트·Apps Script)을, 사이트 운영에는 GitHub Pages를, 방문 숫자와 카카오톡 챗봇 맞춤 정보 저장에는 Cloudflare를, 챗봇 대화에는 카카오톡 채널을 이용합니다.</li></ul>
 <h2>5. 이용자의 권리</h2><ul><li>이용자는 자신의 개인정보를 열람·정정·삭제·처리정지해 달라고 요청할 수 있습니다. {CONTACT}로 요청하면 지체 없이 처리합니다.</li></ul>
-<h2>6. 쿠키와 접속 기록</h2><ul><li>사이트는 쿠키를 쓰지 않습니다. 화면 설정 같은 편의 정보는 이용자 브라우저에만 저장하며, 회사로 전송되지 않습니다.</li><li>방문자 수와 많이 보는 화면을 알기 위해 화면이 열린 횟수, 머문 시간, 들어온 사이트, 기기 종류(휴대폰·컴퓨터)를 숫자로만 셉니다. 이름, 이메일, 검색어, IP 주소와 이용자를 구별하는 번호는 저장하지 않습니다.</li><li>같은 사람을 하루에 두 번 세지 않도록 마지막으로 방문한 날짜를, 이미 센 화면을 다시 세지 않도록 이번 방문에서 본 화면 목록을 이용자 브라우저에 적어 둡니다. 화면 목록은 탭을 닫으면 지워집니다.</li><li>세지 않기를 원하시면 <a href="/?nocount=1">이 기기의 방문 세지 않기</a>를 눌러 주세요.</li></ul>
+<h2>6. 쿠키와 접속 기록</h2><ul><li>사이트는 쿠키를 쓰지 않습니다. 화면 설정 같은 편의 정보는 이용자 브라우저에만 저장하며, 회사로 전송되지 않습니다.</li><li>방문자 수와 많이 보는 화면을 알기 위해 화면이 열린 횟수, 머문 시간, 들어온 사이트나 앱, 기기 종류(휴대폰·컴퓨터)를 숫자로만 셉니다. 이름, 이메일, 검색어, IP 주소와 이용자를 구별하는 번호는 저장하지 않습니다.</li><li>같은 사람을 하루에 두 번 세지 않도록 마지막으로 방문한 날짜를, 이미 센 화면을 다시 세지 않도록 이번 방문에서 본 화면 목록을 이용자 브라우저에 적어 둡니다. 화면 목록은 탭을 닫으면 지워집니다.</li><li>세지 않기를 원하시면 <a href="/?nocount=1">이 기기의 방문 세지 않기</a>를 눌러 주세요.</li></ul>
 <h2>7. 개인정보 보호책임자</h2><ul><li>경험제작소 쿠키 · 문의는 {CONTACT}로</li></ul>
-<p>시행일: 2026년 12월 23일. 방침이 바뀌면 이 페이지에 시행일과 함께 알립니다.</p>"""),
+<p>시행일: 2026년 12월 28일. 방침이 바뀌면 이 페이지에 시행일과 함께 알립니다.</p>"""),
  'youth': ('청소년보호정책', '청소년이 유해한 정보에 노출되지 않도록 하는 기준', f"""
 <p>컬처 인덱스는 청소년이 유해한 정보에 노출되지 않도록 아래 기준을 지킵니다.</p>
 <h2>1. 게재 기준</h2><ul><li>청소년에게 유해한 음란·폭력·사행성 정보와 광고를 싣지 않습니다.</li><li>관람 연령 제한이 있는 공연·전시는 공식 관람 연령을 함께 표시합니다.</li></ul>

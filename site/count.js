@@ -35,6 +35,9 @@ function start(){
  M={t:now(),s:[],l:''};
  let from='direct';const u=(new URLSearchParams(location.search).get('utm_source')||'').toLowerCase();
  if(/^[a-z0-9_.-]{1,30}$/.test(u))from=u;else try{const h=new URL(document.referrer).hostname.replace(/^(www|m|l|lm)\./,'');if(h)from=!HOST[h]?h:HOST[h]===site?'self':'sister'}catch(_){}
+ /* 앱 안의 브라우저는 들어온 곳을 알려 주지 않는 일이 많아 어느 앱인지로 채운다. 앱 이름만 세고 브라우저 정보는 보내지 않는다 */
+ if(from==='ig')from='instagram';
+ if(from==='direct'){const a=[[/KAKAOTALK/i,'kakaotalk'],[/Instagram/,'instagram'],[/\bNAVER\(/,'naver'],[/FBA[NV]\//,'facebook']].find(x=>x[0].test(navigator.userAgent));if(a)from=a[1]}
  add('v',from,1,0);add('dev',matchMedia('(max-width:760px)').matches?'phone':'pc',1,0);
  const d=new Date(now()+324e5).toISOString().slice(0,10),was=box(localStorage,'ct_d');
  if(was!==d){add('u',was?'back':'new',1,0);box(localStorage,'ct_d',d)}

@@ -28,9 +28,13 @@ function mlGuard_() {
   var me = Session.getEffectiveUser().getEmail();
   if (me !== ML[SITE].mail) throw new Error(ML[SITE].name + ' 메일은 ' + ML[SITE].mail + ' 계정에서만 보냅니다. 지금 계정: ' + me);
 }
+/* 메일에서 온 방문을 셀 수 있게 우리 홈페이지 주소에 utm_source=mail을 붙인다. 구독 확인·해지 주소와 그림은 그대로 둔다 */
+function mlFrom_(html) {
+  return html.replace(/href="(https:\/\/(?:cultureindex|smalluniverse)\.co\.kr(?!\/mail\/)[^"#?]*)(\?[^"#]*)?/g, function (_, u, q) { return 'href="' + u + (q ? q + '&amp;' : '?') + 'utm_source=mail'; });
+}
 function mlSend_(to, subject, html) {
   mlGuard_();
-  MailApp.sendEmail({ to: to, subject: subject, htmlBody: html, name: ML[SITE].name, replyTo: ML[SITE].mail });
+  MailApp.sendEmail({ to: to, subject: subject, htmlBody: mlFrom_(html), name: ML[SITE].name, replyTo: ML[SITE].mail });
 }
 
 /* ---------- 지역 판별 (홈페이지 index.html과 같은 규칙. 홈페이지를 고치면 여기도 고친다) ---------- */
