@@ -339,8 +339,24 @@ def guide_redirects(root):
             f'<script>location.replace({to!r})</script></head><body><p><a href="{to}">찾기 화면으로 이동</a></p></body></html>')
 
 
+def trend_images():
+    """첫 화면 '요즘 흐름'은 흐름마다 큰 사진(img)이 하나씩 있어야 하고 서로 겹치면 안 된다"""
+    p = f'{ROOT}/data/trends.json'
+    if not os.path.exists(p):
+        return
+    seen = {}
+    for t in json.load(open(p))['items']:
+        g = t.get('img')
+        if not g or not os.path.exists(f'{ROOT}/{g}'):
+            sys.exit(f'흐름 사진 없음: {t["t"]}. data/trends.json의 img에 가로로 넓은 사진 경로를 적는다.')
+        if g in seen:
+            sys.exit(f'흐름 사진 겹침: {t["t"]} / {seen[g]}. 서로 다른 사진을 쓴다.')
+        seen[g] = t['t']
+
+
 def main():
     doubt.gate(f'{ROOT}/data')
+    trend_images()
     os.makedirs(f'{ROOT}/news', exist_ok=True)
     for f in glob.glob(f'{ROOT}/news/*.html'):
         os.remove(f)
