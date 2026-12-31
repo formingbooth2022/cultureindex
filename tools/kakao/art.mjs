@@ -8,7 +8,8 @@ const [font, su] = process.argv.slice(2), root = path.resolve(import.meta.dirnam
 const P = { su: { bg: '#FBF8F1', k: '#171717', a: '#F6C445', b: '#EF7D3C', w: '#fff', m: '#5c5a55' }, ci: { bg: '#f3f2ee', k: '#0d0e10', a: '#1d3df2', b: '#1d3df2', w: '#fff', m: '#55544f' } };
 const star = (x, y, r, f, q = .5) => `<polygon fill="${f}" stroke="${f}" stroke-width="${r * .12}" stroke-linejoin="round" points="${[...Array(10)].map((_, i) => { const R = i % 2 ? r * q : r, t = Math.PI * (i / 5 - .5); return `${(x + R * Math.cos(t)).toFixed(1)},${(y + R * Math.sin(t)).toFixed(1)}`; }).join(' ')}"/>`;
 const face = (x, y, s, k) => `<g fill="${k}"><circle cx="${x - 14 * s}" cy="${y - 3 * s}" r="${4.4 * s}"/><circle cx="${x + 14 * s}" cy="${y - 3 * s}" r="${4.4 * s}"/></g><path d="M${x - 11 * s} ${y + 10 * s}q${11 * s} ${11 * s} ${22 * s} 0" fill="none" stroke="${k}" stroke-width="${3.6 * s}" stroke-linecap="round"/>`;
-const pal = (x, y, r, c, f = c.b) => star(x, y, r, f) + face(x, y + r * .02, r / 58, c.k);
+/* 작은 우주의 별이. smalluniverse 저장소의 star.svg와 같은 모양(볼이 있는 통통한 별)이니 함께 고친다 */
+const pal = (x, y, r, c, f = c.b) => { const k = r / 148, p = [...Array(10)].map((_, i) => { const R = i % 2 ? 74 : 148, t = Math.PI * (i / 5 - .5); return `${(R * Math.cos(t)).toFixed(1)},${(R * Math.sin(t)).toFixed(1)}`; }).join(' '), g = (q, w) => `<polygon points="${p}" fill="${q}" stroke="${q}" stroke-width="${w}" stroke-linejoin="round"/>`; return `<g transform="translate(${x} ${y}) scale(${k})">${g(c.w, 38)}${g(f, 16)}<g fill="${c.k}"><ellipse cx="-30" cy="-8" rx="11" ry="13"/><ellipse cx="30" cy="-8" rx="11" ry="13"/></g><g fill="#ff9d8a"><ellipse cx="-52" cy="20" rx="13" ry="9"/><ellipse cx="52" cy="20" rx="13" ry="9"/></g><path d="M-15.3 16.7A16 16 0 0 0 15.3 16.7" fill="none" stroke="${c.k}" stroke-width="7" stroke-linecap="round"/></g>`; };
 /* 아래 그림은 모두 400×400 칸 안에 그린다 */
 const ART = {
   intro: (c, w) => w === 'su'
