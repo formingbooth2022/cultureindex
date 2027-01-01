@@ -492,7 +492,11 @@ const CONDS=[['free','무료'],['cheap','1만원 이하'],['kid','아이와'],['
 let S={q:'',r:'',d:'',g:'전체',c:[],so:'r',m:false},shown=20;
 function readS(h){const p=new URLSearchParams(h),r=p.get('r'),d=p.get('d')||'';S={q:(p.get('q')||'').trim(),r:r==null?REGN:r=='전국'?'':r,d:d=='today'?(PAST?'':TODAY):/^[0-6]$/.test(d)?WK[d]:/^(we|wk|w[1-5])$/.test(d)?d:/^20\d\d-\d\d-\d\d$/.test(d)&&(PAST||d>=TODAY)?d:'',g:GENRES.includes(p.get('g'))?p.get('g'):'전체',c:(p.get('c')||'').split(',').filter(k=>CONDS.some(c=>c[0]==k)),so:/^[pe]$/.test(p.get('s')||'')?p.get('s'):'r',m:p.get('m')=='1'};shown=20}
 function writeS(){const p=new URLSearchParams();if(S.m)p.set('m','1');if(S.q)p.set('q',S.q);if(S.r!=REGN)p.set('r',S.r||'전국');if(S.d)p.set('d',S.d);if(S.g!='전체')p.set('g',S.g);if(S.c.length)p.set('c',S.c.join(','));if(S.so!='r')p.set('s',S.so);const h=p.toString();try{history.replaceState(history.state,'',location.pathname+location.search+'#all'+(h?'?'+h:''))}catch(_){}}
-const hit=(o,s,r)=>{if(s.m)return SAVE.has(o.id);const w=s.q.toLowerCase().split(/\s+/).filter(Boolean);return(o.live||o.up)&&inReg(o,r)&&w.every(x=>o.txt.includes(x))&&(s.g=='전체'||(s.g=='축제·행사'?o.g=='축제'||o.g=='행사':o.g==s.g))&&s.c.every(k=>k=='cheap'?o.free||(o.pm>0&&o.pm<=10000):o[k])};
+/* 검색에만 쓰는 말: 공식 자료에 적힌 참여 작가(data/artists.json)와 밤 8시 이후까지 여는 전시의 '야간', '저녁'. 화면에는 나오지 않는다 */
+let KW={};
+const late=o=>o.g=='전시'&&[o.dy,...Object.values(o.W||{})].some(w=>(w||[]).some(x=>/~2[0-4]:/.test(x||''))),
+ words=o=>o.txt+(KW[o.id]?' '+KW[o.id].toLowerCase():'')+(late(o)?' 야간 개장 야간개장 저녁':'');
+const hit=(o,s,r)=>{if(s.m)return SAVE.has(o.id);const w=s.q.toLowerCase().split(/\s+/).filter(Boolean);return(o.live||o.up)&&inReg(o,r)&&(!w.length||(t=>w.every(x=>t.includes(x)))(words(o)))&&(s.g=='전체'||(s.g=='축제·행사'?o.g=='축제'||o.g=='행사':o.g==s.g))&&s.c.every(k=>k=='cheap'?o.free||(o.pm>0&&o.pm<=10000):o[k])};
 const chip=(k,v,t,on)=>`<button type="button" class="cpx" data-k="${k}" data-v="${v}" aria-pressed="${on}">${t}</button>`;
 function drawChips(){const hol={'12-25':' 성탄절','01-01':' 신정'},cm=/^20/.test(S.d)?wkI(S.d)[0]:/^w\d$/.test(S.d)?addD(MON,7*S.d[1]):MON,D7=wkDays(cm).filter(x=>PAST||x>=TODAY),dn=x=>`${WDN[wkI(x)[1]]} ${cm==MON?'':+x.slice(5,7)+'.'}${+x.slice(8)}${hol[x.slice(5)]||''}`,sp=m=>`${pmd(m)}~${pmd(addD(m,6))}`,NW=[1,2,3,4,5].filter(k=>MONS.has(addD(MON,7*k)));
  $('#fd').innerHTML=PAST?chip('d','','그 주 전체',!S.d)+chip('d','we','주말',S.d=='we'):chip('d','','전체 기간',!S.d)+chip('d',TODAY,`오늘 ${+TODAY.slice(5,7)}.${+TODAY.slice(8)}`,S.d==TODAY)+chip('d','we',PRE?pmd(SAT)+'~'+pmd(SUN):'이번 주말',S.d=='we')+chip('d','wk',PRE?sp(MON):'이번 주',S.d=='wk')+NW.map(k=>chip('d','w'+k,(k==1&&!PRE?'다음 주 ':'')+sp(addD(MON,7*k)),S.d=='w'+k)).join('');
@@ -500,7 +504,7 @@ function drawChips(){const hol={'12-25':' 성탄절','01-01':' 신정'},cm=/^20/
  $('#fc').innerHTML=CONDS.map(([k,t])=>chip('c',k,t,S.c.includes(k))).join('');$('#fg').innerHTML=GENRES.map(g=>chip('g',g,g,S.g==g)).join('')}
 /* 동네 이름을 치면 그 동네가 든 권역을 보인다(dong.js) */
 function find(s){if(s.m)return {L:ROWS.filter(o=>SAVE.has(o.id))};const wh=inWhen(s.d),base=ROWS.filter(o=>hit(o,{...s,q:''},'')&&wh(o));if(!s.q)return {L:base.filter(o=>inReg(o,s.r))};
- if(!Dong.ready)Dong.load().then(()=>{if(S.q)drawAll()});return Dong.search(base,s.q,s.r,o=>o.txt,o=>inReg(o,s.r))}
+ if(!Dong.ready)Dong.load().then(()=>{if(S.q)drawAll()});return Dong.search(base,s.q,s.r,words,o=>inReg(o,s.r))}
 /* 결과가 없을 때 어떤 조건을 풀면 몇 편이 나오는지 단추로 보인다 */
 const relax=()=>{const T=[];if(S.q)T.push(['q',{q:''},'검색어 지우기']);if(S.d)T.push(['d',{d:''},'전체 기간 보기']);if(S.g!='전체')T.push(['g',{g:'전체'},'모든 분야 보기']);if(S.c.length)T.push(['c',{c:[]},CONDS.filter(c=>S.c.includes(c[0])).map(c=>`‘${c[1]}’`).join(', ')+' 빼기']);if(S.r.includes(':'))T.push(['up',{r:S.r.split(':')[0]},S.r.split(':')[0]+' 전체 보기']);if(S.r)T.push(['r',{r:''},'전국 보기']);
  const h=T.map(([k,o,t])=>[k,t,find({...S,...o}).L.length]).filter(x=>x[2]).slice(0,5).map(([k,t,n])=>`<button type="button" class="cpx" data-rx="${k}">${pesc(t)} (${cnt(n)})</button>`).join('');return h?`<span class="rx">${h}</span>`:''};
@@ -561,6 +565,7 @@ Promise.all([getJ('data/trends.json'),getJ('data/features.json'),getJ('data/feed
  const b=$('#trg .tmr');if(b)b.onclick=()=>{const m=$('#trm');m.hidden=!m.hidden;b.setAttribute('aria-expanded',!m.hidden);b.textContent=m.hidden?`다른 흐름 ${r.length}개 더 보기`:'접기';if(m.hidden)$('#trd').scrollIntoView({block:'start'})};
  $('#trd').hidden=false}).catch(()=>{});
 getJ('data/hot.json').then(j=>{HOT=Object.fromEntries((j.items||[]).map((x,i)=>[x.id,{...x,i}]));if(j.items&&j.items.length){drawHome();if(location.hash.startsWith('#all'))drawAll()}});
+getJ('data/artists.json').then(j=>{KW=j;if(S.q&&location.hash.startsWith('#all'))drawAll()});
 getJ('data/photos.json').then(j=>{PH=j;if(Object.keys(j).length){drawHome();drawFeed();if(location.hash.startsWith('#all'))drawAll()}});
 /* 긴 화면에서 맨 위로 */
 {const b=document.createElement('button');b.type='button';b.id='up';b.textContent='↑';b.setAttribute('aria-label','맨 위로');document.body.append(b);b.onclick=()=>scrollTo({top:0,behavior:RM?'auto':'smooth'});const f=()=>b.classList.toggle('on',scrollY>innerHeight*1.5);addEventListener('scroll',f,{passive:true});f()}
